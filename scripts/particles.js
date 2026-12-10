@@ -33,6 +33,11 @@ export class StardustEngine {
     this.connectorSparks = [];
     this.connectorSparkAccum = 0;
 
+    // Option 4: Firefly Guide Spotlight (rotates every ~3.6s across 2 unlit leaves)
+    this.guideTargetIds = [];
+    this.guideTimer = 0;
+    this.guideSparkAccum = 0;
+
     // Pre-rendered offscreen sprites (created once -> ultra-fast GPU drawImage stamps)
     this.spriteBokeh = this._createBokehSprite();
     this.spriteGold  = this._createGlowSprite("#fffbe6", "#f6cb64", "rgba(218, 165, 62, 0)");
@@ -342,6 +347,80 @@ export class StardustEngine {
               maxLife: 1.45 + Math.random() * 1.25,
               tone,
             });
+          }
+        }
+      }
+    }
+
+    // Option 4: Firefly Guide Spotlight — gently highlights 2 unlit leaves every ~3.6s with orbiting golden fireflies
+    if (this.unlitLeafProvider && !this.goldenMode) {
+      const leaves = this.unlitLeafProvider();
+      if (leaves && leaves.length > 0) {
+        this.guideTimer += dt;
+        const validIds = new Set(leaves.map((l) => l.id));
+        this.guideTargetIds = this.guideTargetIds.filter((id) => validIds.has(id));
+
+        const desiredCount = Math.min(2, leaves.length);
+        if (this.guideTargetIds.length < desiredCount || this.guideTimer >= 3.6) {
+          this.guideTimer = 0;
+          const prevSet = new Set(this.guideTargetIds);
+          const pool = leaves.filter((l) => !prevSet.has(l.id));
+          const source = pool.length >= desiredCount ? pool : leaves;
+          const shuffled = source.slice().sort(() => Math.random() - 0.5);
+          this.guideTargetIds = shuffled.slice(0, desiredCount).map((l) => l.id);
+        }
+
+        const fadeIn = Math.min(1, this.guideTimer / 0.55);
+        const fadeOut = this.guideTimer > 3.05 ? Math.max(0, (3.6 - this.guideTimer) / 0.55) : 1;
+        const guideEnv = fadeIn * fadeOut;
+
+        this.guideSparkAccum += dt;
+        const shouldEmitTrail = this.guideSparkAccum >= 0.055 && this.leafPowders.length < 360;
+        if (shouldEmitTrail) this.guideSparkAccum = 0;
+
+        for (let g = 0; g < this.guideTargetIds.length; g++) {
+          const lf = leaves.find((l) => l.id === this.guideTargetIds[g]);
+          if (!lf) continue;
+
+          const rx = Math.max(24, (lf.w || 34) * 0.72);
+          const ry = Math.max(24, (lf.h || 34) * 0.72);
+          const auraSize = Math.max(rx, ry) * 2.55;
+          const auraPulse = 0.78 + 0.22 * Math.sin(t * 3.8 + g * 2.1);
+
+          // Warm golden-pearl spotlight aura on the guided leaf
+          ctx.globalAlpha = 0.52 * guideEnv * auraPulse;
+          ctx.drawImage(this.spriteBokeh, lf.x - auraSize * 0.5, lf.y - auraSize * 0.5, auraSize, auraSize);
+
+          // 5 lively golden & star fireflies orbiting around the guided leaf
+          const orbitCount = 5;
+          for (let f = 0; f < orbitCount; f++) {
+            const phase = (Math.PI * 2 * f) / orbitCount + g * 1.7;
+            const speed = 1.85 + (f % 2) * 0.45;
+            const ang = t * speed + phase;
+            const ox = lf.x + Math.cos(ang) * rx * (0.82 + 0.24 * Math.sin(t * 2.1 + f));
+            const oy = lf.y + Math.sin(ang * 1.15) * ry * (0.78 + 0.22 * Math.cos(t * 1.9 + f));
+            const twinkle = 0.55 + 0.45 * Math.sin(t * 6.5 + f * 1.3);
+            const isStar = f % 2 === 0;
+            const sz = (isStar ? 11.5 : 7.2) * (0.85 + 0.25 * twinkle);
+
+            ctx.globalAlpha = Math.min(1.0, 0.94 * guideEnv * twinkle);
+            ctx.drawImage(isStar ? this.spriteStar : this.spriteGold, ox - sz * 0.5, oy - sz * 0.5, sz, sz);
+
+            if (shouldEmitTrail && f === Math.floor(t * 4) % orbitCount) {
+              this.leafPowders.push({
+                x: ox,
+                y: oy,
+                vx: (Math.random() - 0.5) * 14,
+                vy: -(12 + Math.random() * 18),
+                swayAmp: 5,
+                swayFreq: 1.8,
+                phase: Math.random() * Math.PI * 2,
+                size: 3.4 + Math.random() * 3.0,
+                life: 0,
+                maxLife: 0.75 + Math.random() * 0.45,
+                tone: isStar ? "star" : "gold",
+              });
+            }
           }
         }
       }

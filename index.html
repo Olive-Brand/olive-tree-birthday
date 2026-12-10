@@ -8,8 +8,8 @@
   <link rel="preload" as="image" href="assets/scene1_seedling_alpha.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" /></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="styles/main.css" />
 </head>
 <body data-scene="intro">
@@ -164,6 +164,16 @@
                     <feFuncB type="linear" slope="1.15" intercept="0.01"/>
                   </feComponentTransfer>
                 </filter>
+                <!-- Option 3: Real botanical leaf edge & vein luminous gold filigree rim (zero fake ovals) -->
+                <filter id="leafFiligreeRim" x="-6%" y="-6%" width="112%" height="112%">
+                  <feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true" result="edges"/>
+                  <feColorMatrix in="edges" type="matrix" values="1.55 0.95 0.25 0 0  1.25 0.95 0.22 0 0  0.55 0.45 0.18 0 0  0 0 0 1 0" result="goldEdges"/>
+                  <feGaussianBlur in="goldEdges" stdDeviation="1.35" result="softRim"/>
+                  <feMerge>
+                    <feMergeNode in="softRim"/>
+                    <feMergeNode in="goldEdges"/>
+                  </feMerge>
+                </filter>
                 <!-- Soft velvety diagonal champagne light band for slow shimmer wave -->
                 <linearGradient id="unlitShimmerGrad" x1="0%" y1="0%" x2="100%" y2="35%">
                   <stop offset="0%" stop-color="black"/>
@@ -205,13 +215,28 @@
                 preserveAspectRatio="xMidYMid meet"
               />
 
-              <!-- 100% Real-Leaf-Silhouette Iridescent Prismatic Shimmer on UNLIT 22 Leaves (Zero Fake Ovals!) -->
+              <!-- 100% Real-Leaf-Silhouette Spotlight + Filigree Rim + Iridescent Shimmer on UNLIT 22 Leaves -->
               <g id="unlit-shimmer-layer" class="unlit-shimmer-layer" mask="url(#unlit-leaves-mask)">
+                <!-- Option 1: Persistent sunlit depth-of-field lift so the 22 unlit leaves always pop above dimmed foliage -->
+                <image
+                  data-src="assets/scene2_tree_color_alpha.webp"
+                  x="0" y="0" width="2720" height="1530"
+                  preserveAspectRatio="xMidYMid meet"
+                  class="unlit-leaf-spotlight"
+                />
                 <image
                   data-src="assets/scene2_tree_golden_exact.webp"
                   x="0" y="0" width="2720" height="1530"
                   preserveAspectRatio="xMidYMid meet"
                   class="unlit-leaf-breathe"
+                />
+                <!-- Option 3: Delicate real-leaf contour & vein liquid-gold filigree rim -->
+                <image
+                  data-src="assets/scene2_tree_golden_exact.webp"
+                  x="0" y="0" width="2720" height="1530"
+                  preserveAspectRatio="xMidYMid meet"
+                  filter="url(#leafFiligreeRim)"
+                  class="unlit-leaf-rim"
                 />
                 <g mask="url(#shimmer-wave-mask)">
                   <image
@@ -226,7 +251,7 @@
                     x="0" y="0" width="2720" height="1530"
                     preserveAspectRatio="xMidYMid meet"
                     filter="url(#shimmerBrighten)"
-                    opacity="0.42"
+                    opacity="0.46"
                   />
                 </g>
               </g>
