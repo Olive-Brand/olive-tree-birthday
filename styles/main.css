@@ -1663,9 +1663,17 @@ body[data-scene="golden"] .gallery-hud {
 
 /* ---------- Portrait Mobile Fine-Tuning (iPhone / Android Phones <= 768px) ---------- */
 @media (max-width: 768px) {
+  /* Flexbox centering guarantees symmetrical left/right overflow so all 22 leaves stay inside 390px viewport! */
+  .parallax-tree {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   /* Expand 16:9 canvas to 148vw so the central canopy (21.5%–79.4% X) fills ~94% of phone width with zero leaf clipping! */
   .tree-stage-box {
     width: min(148vw, 680px);
+    flex-shrink: 0;
   }
 
   body[data-scene="intro"] .camera-rig {
