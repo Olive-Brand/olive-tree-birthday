@@ -25,6 +25,7 @@
 html, body {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background-color: var(--bg-deep);
   color: var(--gold);
@@ -32,6 +33,7 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   user-select: none;
+  touch-action: manipulation;
 }
 
 /* ---------- Plane 0: 4K Emerald Sanctuary with 3D Parallax ---------- */
@@ -1499,7 +1501,14 @@ body[data-scene="golden"] .gallery-hud {
   box-shadow: 0 0 8px rgba(255, 232, 154, 0.85);
 }
 
-/* ---------- Responsive Adaptation ---------- */
+/* ---------- Touch Devices: Disable Sticky Cursor Glow ---------- */
+@media (hover: none), (pointer: coarse) {
+  .cursor-lantern {
+    display: none !important;
+  }
+}
+
+/* ---------- Responsive Adaptation (Tablet & Mobile Luxury Editorial Layout) ---------- */
 @media (max-width: 960px) {
   .corner-mark,
   .constellation-dots,
@@ -1508,27 +1517,382 @@ body[data-scene="golden"] .gallery-hud {
     display: none;
   }
 
+  .top-controls {
+    top: max(14px, env(safe-area-inset-top));
+    right: 14px;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Keep masthead cleanly below top controls with zero overlap */
+  .floating-masthead {
+    top: calc(max(14px, env(safe-area-inset-top)) + 44px);
+    width: min(92vw, 460px);
+  }
+
+  body[data-scene="tree"] .floating-masthead {
+    transform: translate3d(-50%, -6px, 0) scale(0.9);
+    opacity: 0.94;
+  }
+
+  /* Fade masthead & bottom HUD cleanly when modal wish card or finale owns the mobile screen */
+  body[data-scene="wish"] .floating-masthead,
+  body[data-scene="golden"] .floating-masthead {
+    opacity: 0;
+    transform: translate3d(-50%, -18px, 0) scale(0.84);
+  }
+
+  body[data-scene="wish"] .gallery-hud {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(-50%, 20px, 0);
+  }
+
+  /* Centered Luxury Editorial Modal Sheet for Department Wish Card */
   .wish-card {
-    right: 50%;
-    top: auto;
-    bottom: 84px;
-    width: min(92vw, 390px);
-    transform: translate3d(50%, 24px, 0) scale(0.95);
+    left: 50%;
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    width: min(92vw, 410px);
+    min-width: 0;
+    max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom)) - 24px);
+    transform: translate3d(-50%, -44%, 0) scale(0.94);
   }
 
   body[data-scene="wish"] .wish-card {
-    transform: translate3d(50%, 0, 0) scale(1);
+    transform: translate3d(-50%, -50%, 0) scale(1);
+  }
+
+  .wish-card-inner {
+    padding: 18px 18px 16px;
+    max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom)) - 24px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Soft mobile backdrop dim behind wish card for crystal-clear editorial focus */
+  body[data-scene="wish"] .sanctuary-stage::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 23;
+    background: radial-gradient(circle at 50% 45%, rgba(2, 12, 8, 0.42) 0%, rgba(1, 8, 5, 0.72) 100%);
+    pointer-events: none;
+  }
+
+  /* Scene ④ Mobile Vertical Poster Composition: Golden Tree Upper Half + Typography Lower Half */
+  body[data-scene="golden"] .camera-rig {
+    --cam-x: 0%;
+    --cam-y: -19%;
+    --cam-s: 0.94;
+  }
+
+  body[data-scene="golden"] .bg-depth-glow {
+    transform: translate3d(0, -14%, 0) scale(1.15);
   }
 
   .finale-panel {
-    right: 50%;
+    left: 50%;
+    right: auto;
     top: auto;
-    bottom: 24px;
-    width: min(92vw, 380px);
-    transform: translate3d(50%, 22px, 0);
+    bottom: calc(max(20px, env(safe-area-inset-bottom)) + 10px);
+    width: min(92vw, 400px);
+    padding: 18px 16px 8px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(2, 14, 9, 0) 0%, rgba(2, 14, 9, 0.62) 26%, rgba(2, 14, 9, 0.84) 100%);
+    transform: translate3d(-50%, 24px, 0);
   }
 
   body[data-scene="golden"] .finale-panel {
-    transform: translate3d(50%, 0, 0);
+    transform: translate3d(-50%, 0, 0);
+  }
+
+  .finale-star {
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+
+  .finale-headline {
+    font-size: clamp(30px, 8.2vw, 40px);
+  }
+
+  .finale-subline {
+    margin-top: 4px;
+    font-size: clamp(15px, 4.1vw, 18px);
+  }
+
+  .finale-rule {
+    margin: 12px 0;
+    width: 96px;
+  }
+
+  .finale-birthday {
+    font-size: clamp(28px, 7.6vw, 38px);
+  }
+
+  .finale-signoff {
+    margin-top: 10px;
+    font-size: 9.5px;
+    letter-spacing: 0.22em;
+    line-height: 1.65;
+  }
+
+  .finale-sprig {
+    margin-top: 8px;
+    width: 36px;
+  }
+
+  .finale-actions {
+    margin-top: 16px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .finale-actions .hud-pill {
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+}
+
+/* ---------- Portrait Mobile Fine-Tuning (iPhone / Android Phones <= 768px) ---------- */
+@media (max-width: 768px) {
+  /* Expand 16:9 canvas to 148vw so the central canopy (21.5%–79.4% X) fills ~94% of phone width with zero leaf clipping! */
+  .tree-stage-box {
+    width: min(148vw, 680px);
+  }
+
+  body[data-scene="intro"] .camera-rig {
+    --cam-x: 0%;
+    --cam-y: 0%;
+    --cam-s: 1.02;
+  }
+
+  body[data-scene="tree"] .camera-rig,
+  body[data-scene="growing"] .camera-rig {
+    --cam-x: 0%;
+    --cam-y: 2%;
+    --cam-s: 1;
+  }
+
+  /* Generous finger-friendly hit targets on all 22 leaves */
+  .leaf-node::before {
+    inset: -12px;
+  }
+
+  .leaf-glint {
+    width: 8px;
+    height: 8px;
+  }
+
+  /* Balanced mobile masthead typography */
+  .eyebrow {
+    gap: 10px;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    margin-bottom: 4px;
+  }
+
+  .eyebrow > span:nth-child(2) {
+    padding-left: 0.22em;
+  }
+
+  .eyebrow-rule {
+    width: 18px;
+  }
+
+  .title-row {
+    gap: 10px;
+  }
+
+  .main-title {
+    font-size: clamp(29px, 8.4vw, 38px);
+  }
+
+  .olive-sprig {
+    width: clamp(24px, 6.8vw, 32px);
+  }
+
+  .subtitle {
+    font-size: clamp(13.5px, 3.8vw, 16px);
+    margin-top: 3px;
+  }
+
+  /* Scene ① Intro HUD */
+  .intro-hud {
+    width: min(88vw, 380px);
+    bottom: calc(max(22px, env(safe-area-inset-bottom)) + 14px);
+  }
+
+  .intro-whisper {
+    font-size: 15.5px;
+    line-height: 1.45;
+    margin-bottom: 14px;
+  }
+
+  .hud-pill-hero {
+    padding: 11px 26px;
+    font-size: 16.5px;
+  }
+
+  /* Scene ② Sleek Compact Mobile Gallery HUD Pill */
+  .gallery-hud {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 6px);
+    max-width: calc(100vw - 20px);
+    padding: 6px 8px 6px 14px;
+    gap: 8px;
+  }
+
+  .hud-progress-label {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    min-width: auto;
+    white-space: nowrap;
+  }
+
+  .gallery-hud .hud-pill {
+    padding: 7px 12px;
+    font-size: 13.5px;
+    gap: 5px;
+  }
+
+  /* Scene ③ Compact Grand Editorial Department Card for Phone Screens */
+  .card-topbar {
+    margin-bottom: 10px;
+  }
+
+  .wish-dept-badge {
+    font-size: 9px;
+    padding: 2.5px 8px;
+    letter-spacing: 0.14em;
+  }
+
+  .wish-division {
+    font-size: 10px;
+  }
+
+  .wish-close {
+    width: 28px;
+    height: 28px;
+    font-size: 18px;
+  }
+
+  .dept-photo-mat {
+    padding: 5px;
+    margin-bottom: 12px;
+  }
+
+  .dept-photo-placeholder {
+    gap: 5px;
+    padding: 12px;
+  }
+
+  .placeholder-botanical {
+    width: 78px;
+  }
+
+  .placeholder-crest {
+    width: 44px;
+    height: 44px;
+    font-size: 17px;
+  }
+
+  .placeholder-caption {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+  }
+
+  .placeholder-sub {
+    font-size: 11.5px;
+  }
+
+  .dept-identity {
+    margin-bottom: 10px;
+  }
+
+  .wish-dept-title {
+    font-size: 24px;
+  }
+
+  .dept-divider {
+    margin-top: 6px;
+  }
+
+  .wish-quote-wrap {
+    padding: 0 4px;
+    margin-bottom: 14px;
+  }
+
+  .quote-ornament {
+    font-size: 36px;
+    top: -14px;
+  }
+
+  .wish-message {
+    font-size: 16.5px;
+    line-height: 1.5;
+  }
+
+  .wish-footer {
+    padding-top: 10px;
+    gap: 8px;
+  }
+
+  .wish-signoff {
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+  }
+
+  .wish-next-btn {
+    font-size: 14.5px;
+    padding: 4px 12px;
+    white-space: nowrap;
+  }
+
+  .card-sprig {
+    display: none;
+  }
+
+  /* Mobile Slide-Out Drawer Safe Areas */
+  .drawer-header {
+    padding: calc(max(16px, env(safe-area-inset-top)) + 6px) 20px 14px;
+  }
+
+  .drawer-list {
+    padding: 10px 14px calc(max(20px, env(safe-area-inset-bottom)) + 16px);
+  }
+}
+
+/* ---------- Extra-Compact / Short Mobile Screens (e.g., iPhone SE 375x667) ---------- */
+@media (max-width: 768px) and (max-height: 700px) {
+  .tree-stage-box {
+    width: min(136vw, 560px);
+  }
+
+  .floating-masthead {
+    top: calc(max(10px, env(safe-area-inset-top)) + 38px);
+  }
+
+  .dept-photo-stage {
+    aspect-ratio: 16 / 9;
+  }
+
+  body[data-scene="golden"] .camera-rig {
+    --cam-y: -22%;
+    --cam-s: 0.84;
+  }
+
+  .finale-rule {
+    margin: 8px 0;
+  }
+
+  .finale-sprig {
+    display: none;
   }
 }

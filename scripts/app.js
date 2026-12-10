@@ -499,8 +499,8 @@ class OliveTreeSanctuary {
       this.cameraRig.style.setProperty("--cam-s", "0.98");
     } else {
       this.cameraRig.style.setProperty("--cam-x", "0%");
-      this.cameraRig.style.setProperty("--cam-y", "-14%");
-      this.cameraRig.style.setProperty("--cam-s", "0.88");
+      this.cameraRig.style.setProperty("--cam-y", "-6%");
+      this.cameraRig.style.setProperty("--cam-s", "0.94");
     }
 
     this._setScene("wish");
