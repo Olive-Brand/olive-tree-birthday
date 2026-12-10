@@ -4,16 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Olive Tree — A Tree Grown Just for You</title>
+  <link rel="preload" as="image" href="assets/bg_sanctuary_4k.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/scene1_seedling_alpha.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="styles/main.css" />
 </head>
 <body data-scene="intro">
 
   <!-- Plane 0: Deep 4K Emerald & Golden Olive Bokeh Sanctuary (3D Parallax Layer) -->
   <div id="parallax-bg" class="sanctuary-bg" aria-hidden="true">
-    <img src="assets/bg_sanctuary_4k.jpg" alt="" class="bg-sanctuary-img" draggable="false" />
+    <img src="assets/bg_sanctuary_4k.webp" alt="" class="bg-sanctuary-img" fetchpriority="high" decoding="async" draggable="false" />
     <div class="bg-depth-glow"></div>
     <div class="bg-vignette"></div>
   </div>
@@ -106,9 +109,11 @@
           <!-- Scene ①: Seamless Transparent-Alpha 4K Glowing Golden Sprout -->
           <div id="seedling-layer" class="seedling-layer">
             <img
-              src="assets/scene1_seedling_alpha.png"
+              src="assets/scene1_seedling_alpha.webp"
               alt="A glowing golden olive sprout"
               class="seedling-img"
+              fetchpriority="high"
+              decoding="async"
               draggable="false"
             />
             <button id="sprout-ritual-btn" class="sprout-ritual-btn" type="button" aria-label="Touch the golden sprout to awaken the Olive Tree">
@@ -190,10 +195,10 @@
                 </mask>
               </defs>
 
-              <!-- Base Seamless Transparent-Alpha 4K Colored Olive Tree -->
+              <!-- Base Seamless Transparent-Alpha 4K Colored Olive Tree (Deferred & Pre-Decoded After Scene 1) -->
               <image
                 id="svg-tree-color"
-                href="assets/scene2_tree_color_alpha.png"
+                data-src="assets/scene2_tree_color_alpha.webp"
                 x="0" y="0" width="2720" height="1530"
                 preserveAspectRatio="xMidYMid meet"
               />
@@ -201,14 +206,14 @@
               <!-- 100% Real-Leaf-Silhouette Slow Flowing Gold Shimmer on UNLIT 22 Leaves (Zero Fake Ovals!) -->
               <g id="unlit-shimmer-layer" class="unlit-shimmer-layer" mask="url(#unlit-leaves-mask)">
                 <image
-                  href="assets/scene2_tree_golden_exact.png"
+                  data-src="assets/scene2_tree_golden_exact.webp"
                   x="0" y="0" width="2720" height="1530"
                   preserveAspectRatio="xMidYMid meet"
                   class="unlit-leaf-breathe"
                 />
                 <g mask="url(#shimmer-wave-mask)">
                   <image
-                    href="assets/scene2_tree_golden_exact.png"
+                    data-src="assets/scene2_tree_golden_exact.webp"
                     x="0" y="0" width="2720" height="1530"
                     preserveAspectRatio="xMidYMid meet"
                     filter="url(#shimmerBrighten)"
@@ -220,7 +225,7 @@
               <!-- 100.000% Pixel-Identical 24K Molten-Gold Olive Tree revealed ONLY on lit leaves or Finale wave -->
               <image
                 id="svg-tree-gold"
-                href="assets/scene2_tree_golden_exact.png"
+                data-src="assets/scene2_tree_golden_exact.webp"
                 x="0" y="0" width="2720" height="1530"
                 preserveAspectRatio="xMidYMid meet"
                 mask="url(#golden-reveal-mask)"

@@ -77,6 +77,7 @@ class OliveTreeSanctuary {
     this.stardust = new StardustEngine(document.getElementById("stardust-canvas"));
     this.audio = new OliveAudio();
 
+    this.scene2Hydrated = false;
     this._build22LeavesAndMasks();
     this._buildConstellationHUD();
     this._bindEvents();
@@ -84,6 +85,51 @@ class OliveTreeSanctuary {
     this.stardust.setUnlitLeafProvider(() => this._getUnlitLeafCenters());
     this.stardust.start();
     this._startParallaxLoop();
+    this._scheduleScene2Preload();
+  }
+
+  /**
+   * Prioritizes Scene 1 (bg + sprout) for instant first paint, then silently
+   * downloads & decodes the 4K Scene 2 tree WebP layers in the background.
+   */
+  _scheduleScene2Preload() {
+    const startPreload = () => this._hydrateScene2Assets();
+    if (document.readyState === "complete") {
+      window.setTimeout(startPreload, 120);
+    } else {
+      window.addEventListener("load", () => window.setTimeout(startPreload, 120), { once: true });
+    }
+  }
+
+  _hydrateScene2Assets() {
+    if (this.scene2Hydrated) return;
+    this.scene2Hydrated = true;
+
+    const deferredImages = document.querySelectorAll("#tree-composite-svg image[data-src]");
+    const uniqueUrls = new Set();
+    deferredImages.forEach((el) => {
+      const url = el.getAttribute("data-src");
+      if (url) uniqueUrls.add(url);
+    });
+
+    uniqueUrls.forEach((url) => {
+      const preloader = new Image();
+      preloader.decoding = "async";
+      preloader.src = url;
+      const applyHref = () => {
+        deferredImages.forEach((el) => {
+          if (el.getAttribute("data-src") === url && !el.getAttribute("href")) {
+            el.setAttribute("href", url);
+          }
+        });
+      };
+      if (typeof preloader.decode === "function") {
+        preloader.decode().then(applyHref).catch(applyHref);
+      } else {
+        preloader.onload = applyHref;
+        preloader.onerror = applyHref;
+      }
+    });
   }
 
   /**
@@ -346,6 +392,7 @@ class OliveTreeSanctuary {
   startGrowthTransition() {
     if (this.scene !== "intro") return;
     if (this.growthTimer) clearTimeout(this.growthTimer);
+    this._hydrateScene2Assets();
 
     this._setScene("growing");
     this.audio.playGrowthSwell();
@@ -678,8 +725,8 @@ class OliveTreeSanctuary {
 
     imgBg.onload = onLoad;
     imgGold.onload = onLoad;
-    imgBg.src = "assets/bg_sanctuary_4k.jpg";
-    imgGold.src = "assets/scene2_tree_golden_exact.png";
+    imgBg.src = "assets/bg_sanctuary_4k.webp";
+    imgGold.src = "assets/scene2_tree_golden_exact.webp";
   }
 }
 
