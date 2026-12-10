@@ -11,7 +11,7 @@ export const OLIVE_WISHES = [
   // --- Upper Crown & Left Canopy Largest Leaves ---
   {
     id: 0,
-    leaf: { x: 29.0, y: 22.4, w: 4.4, h: 2.8, rot: 24 },
+    leaf: { x: 29.1, y: 22.5, w: 4.1, h: 2.3, rot: 26 },
     department: "Investment Research",
     division: "Global Markets · Hong Kong & Singapore",
     initials: "IR",
@@ -20,7 +20,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 1,
-    leaf: { x: 45.2, y: 18.0, w: 4.2, h: 3.0, rot: 16 },
+    leaf: { x: 45.2, y: 18.1, w: 4.1, h: 2.4, rot: 16 },
     department: "Private Wealth Advisory",
     division: "Client Solutions · Hong Kong",
     initials: "PW",
@@ -29,7 +29,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 2,
-    leaf: { x: 49.8, y: 15.8, w: 2.8, h: 5.4, rot: -12 },
+    leaf: { x: 49.8, y: 15.8, w: 2.6, h: 5.2, rot: -14 },
     department: "Equity Portfolio Management",
     division: "Investments · Regional Desk",
     initials: "EP",
@@ -38,7 +38,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 3,
-    leaf: { x: 57.5, y: 14.0, w: 3.0, h: 5.8, rot: 20 },
+    leaf: { x: 57.7, y: 14.2, w: 2.6, h: 5.4, rot: 16 },
     department: "Fixed Income & Credit",
     division: "Investments · Asia Pacific",
     initials: "FI",
@@ -47,7 +47,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 4,
-    leaf: { x: 25.0, y: 27.0, w: 3.0, h: 5.8, rot: -14 },
+    leaf: { x: 25.0, y: 27.0, w: 2.5, h: 5.4, rot: -12 },
     department: "ESG & Sustainable Finance",
     division: "Stewardship · Global Team",
     initials: "ES",
@@ -58,7 +58,7 @@ export const OLIVE_WISHES = [
   // --- Prominent Heroic Canopy Leaves ---
   {
     id: 5,
-    leaf: { x: 39.2, y: 27.6, w: 4.4, h: 7.6, rot: -34 },
+    leaf: { x: 39.2, y: 27.7, w: 3.6, h: 7.4, rot: -34 },
     department: "Quantitative Strategies",
     division: "Alpha Research · Singapore",
     initials: "QS",
@@ -67,7 +67,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 6,
-    leaf: { x: 57.6, y: 24.4, w: 4.0, h: 6.6, rot: 28 },
+    leaf: { x: 57.9, y: 24.4, w: 3.3, h: 6.3, rot: 24 },
     department: "Multi-Asset Solutions",
     division: "Portfolio Strategy · Hong Kong",
     initials: "MA",
@@ -76,7 +76,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 7,
-    leaf: { x: 66.4, y: 30.8, w: 5.0, h: 3.6, rot: 14 },
+    leaf: { x: 66.2, y: 30.6, w: 4.4, h: 2.8, rot: 18 },
     department: "Alternative Investments",
     division: "Private Markets · Global",
     initials: "AI",
@@ -85,7 +85,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 8,
-    leaf: { x: 71.3, y: 27.0, w: 2.8, h: 5.8, rot: -4 },
+    leaf: { x: 71.3, y: 27.1, w: 2.5, h: 5.5, rot: -4 },
     department: "Investor Relations",
     division: "Institutional Partnerships",
     initials: "IR",
@@ -94,7 +94,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 9,
-    leaf: { x: 75.8, y: 31.8, w: 5.0, h: 3.6, rot: -20 },
+    leaf: { x: 75.8, y: 31.8, w: 4.7, h: 3.0, rot: -20 },
     department: "Brand & Marketing",
     division: "Communications · Greater China",
     initials: "BM",
@@ -105,7 +105,7 @@ export const OLIVE_WISHES = [
   // --- Mid Outer & Inner Largest Bough Leaves ---
   {
     id: 10,
-    leaf: { x: 23.0, y: 35.5, w: 5.8, h: 4.2, rot: 20 },
+    leaf: { x: 23.0, y: 35.5, w: 5.5, h: 3.4, rot: 22 },
     department: "Risk Management",
     division: "Enterprise Oversight · Hong Kong",
     initials: "RM",
@@ -114,7 +114,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 11,
-    leaf: { x: 24.4, y: 42.4, w: 4.6, h: 3.2, rot: 34 },
+    leaf: { x: 24.4, y: 42.5, w: 4.3, h: 2.4, rot: 36 },
     department: "Legal & Compliance",
     division: "Governance · Regional Team",
     initials: "LC",
@@ -123,7 +123,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 12,
-    leaf: { x: 31.8, y: 42.6, w: 2.8, h: 5.8, rot: -4 },
+    leaf: { x: 31.8, y: 42.6, w: 2.5, h: 5.5, rot: -2 },
     department: "Product Innovation",
     division: "Strategy & Structuring · Singapore",
     initials: "PI",
@@ -132,7 +132,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 13,
-    leaf: { x: 52.3, y: 30.8, w: 3.2, h: 5.4, rot: 28 },
+    leaf: { x: 52.6, y: 31.0, w: 2.5, h: 4.9, rot: 28 },
     department: "Technology & Engineering",
     division: "Digital Platform · Hong Kong",
     initials: "TE",
@@ -141,7 +141,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 14,
-    leaf: { x: 69.2, y: 36.8, w: 4.0, h: 5.2, rot: 38 },
+    leaf: { x: 69.3, y: 36.9, w: 2.6, h: 5.3, rot: 42 },
     department: "Data & Analytics",
     division: "Intelligence · Shanghai & HK",
     initials: "DA",
@@ -150,7 +150,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 15,
-    leaf: { x: 75.2, y: 38.6, w: 4.6, h: 3.0, rot: -24 },
+    leaf: { x: 75.4, y: 39.0, w: 4.1, h: 2.3, rot: -24 },
     department: "Operations & Fund Admin",
     division: "Middle & Back Office",
     initials: "OP",
@@ -161,7 +161,7 @@ export const OLIVE_WISHES = [
   // --- Lower-Mid & Lower Largest Wing Leaves ---
   {
     id: 16,
-    leaf: { x: 79.4, y: 47.4, w: 4.2, h: 3.0, rot: -16 },
+    leaf: { x: 79.1, y: 48.3, w: 3.7, h: 2.1, rot: -18 },
     department: "Client Experience",
     division: "Service Excellence · Singapore",
     initials: "CX",
@@ -170,7 +170,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 17,
-    leaf: { x: 23.8, y: 50.6, w: 4.8, h: 3.6, rot: 22 },
+    leaf: { x: 23.8, y: 50.7, w: 4.5, h: 2.6, rot: 24 },
     department: "Finance & Treasury",
     division: "Corporate Finance · Hong Kong",
     initials: "FT",
@@ -179,7 +179,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 18,
-    leaf: { x: 21.5, y: 59.5, w: 4.0, h: 4.6, rot: 42 },
+    leaf: { x: 21.5, y: 59.5, w: 2.5, h: 4.8, rot: 42 },
     department: "Human Resources & Talent",
     division: "People & Culture · Global",
     initials: "HR",
@@ -188,7 +188,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 19,
-    leaf: { x: 25.0, y: 58.2, w: 2.6, h: 5.6, rot: 14 },
+    leaf: { x: 25.1, y: 58.2, w: 2.3, h: 5.4, rot: 14 },
     department: "Corporate Strategy",
     division: "Growth & Partnerships",
     initials: "CS",
@@ -197,7 +197,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 20,
-    leaf: { x: 77.8, y: 53.2, w: 4.6, h: 3.2, rot: 18 },
+    leaf: { x: 77.7, y: 53.3, w: 4.2, h: 2.3, rot: 24 },
     department: "Singapore Regional Office",
     division: "Southeast Asia Hub",
     initials: "SG",
@@ -206,7 +206,7 @@ export const OLIVE_WISHES = [
   },
   {
     id: 21,
-    leaf: { x: 74.8, y: 65.5, w: 3.8, h: 5.0, rot: -36 },
+    leaf: { x: 74.8, y: 65.5, w: 2.8, h: 4.9, rot: -34 },
     department: "Executive & Global Office",
     division: "Hong Kong · Singapore · Shanghai",
     initials: "EX",

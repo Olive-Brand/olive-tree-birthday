@@ -148,8 +148,8 @@ class OliveTreeSanctuary {
       // 1. Real 4K SVG mask ellipse (exact pixel coords in 2720x1530 space)
       const cx = (x / 100) * IMG_W;
       const cy = (y / 100) * IMG_H;
-      const rx = ((w / 100) * IMG_W) * 0.54;
-      const ry = ((h / 100) * IMG_H) * 0.54;
+      const rx = ((w / 100) * IMG_W) * 0.50;
+      const ry = ((h / 100) * IMG_H) * 0.50;
 
       const ell = document.createElementNS(SVG_NS, "ellipse");
       ell.setAttribute("cx", cx.toFixed(1));
@@ -409,10 +409,19 @@ class OliveTreeSanctuary {
   replayGrowth() {
     if (this.growthTimer) clearTimeout(this.growthTimer);
     this.closeDrawer();
+    this.discovered.clear();
     this.activeWishId = null;
     this._animateFinaleMask(0, 450);
-    this.leafButtons.forEach((btn) => btn.classList.remove("is-selected"));
-    this.leafMasks.forEach((m) => m.classList.remove("is-selected"));
+    this.leafButtons.forEach((btn) => {
+      btn.classList.remove("is-lit", "is-selected");
+      btn.disabled = false;
+      btn.removeAttribute("aria-disabled");
+    });
+    this.leafMasks.forEach((m) => m.classList.remove("is-lit", "is-selected", "is-hover"));
+    this.unlitLeafMasks.forEach((m) => m.classList.remove("is-lit"));
+    this.constellationDots.forEach((dot) => dot.classList.remove("is-lit"));
+    this.drawerItems.forEach((item) => item.classList.remove("is-lit"));
+    this._updateProgress();
     this.stardust.clearConnectorCurve();
     if (this.connectorRaf) {
       cancelAnimationFrame(this.connectorRaf);
