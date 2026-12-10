@@ -29,10 +29,15 @@ export class StardustEngine {
     this.unlitLeafProvider = null;
     this.leafPowders = [];
     this.leafPowderAccum = 0;
+    this.connectorCurve = null;
+    this.connectorSparks = [];
+    this.connectorSparkAccum = 0;
 
     // Pre-rendered offscreen sprites (created once -> ultra-fast GPU drawImage stamps)
     this.spriteBokeh = this._createBokehSprite();
     this.spriteGold  = this._createGlowSprite("#fffbe6", "#f6cb64", "rgba(218, 165, 62, 0)");
+    this.spriteCyan  = this._createGlowSprite("#ffffff", "#8cf4ff", "rgba(96, 224, 255, 0)");
+    this.spriteRose  = this._createGlowSprite("#ffffff", "#ffb5e6", "rgba(244, 146, 212, 0)");
     this.spriteStar  = this._createStarSprite();
 
     this.resize();
@@ -246,6 +251,19 @@ export class StardustEngine {
     this.unlitLeafProvider = fn;
   }
 
+  /**
+   * Sets the live cubic Bézier curve from the active leaf to the wish card
+   * so a flowing stream of luminous stardust particle dots connects them.
+   */
+  setConnectorCurve(curve) {
+    this.connectorCurve = curve;
+  }
+
+  clearConnectorCurve() {
+    this.connectorCurve = null;
+    this.connectorSparks.length = 0;
+  }
+
   start() {
     if (this.rafId) return;
     this.lastTime = performance.now();
@@ -297,39 +315,39 @@ export class StardustEngine {
       ctx.drawImage(img, p.x - s * 0.5, p.y - s * 0.5, s, s);
     }
 
-    // 2.5 Dedicated Per-Leaf Drifting Golden Powder (EVERY unlit leaf continuously sheds fine golden dust!)
+    // 2.5 Dedicated Per-Leaf Radiant Prismatic & Golden Powder (Stronger, unmistakable beacon around EVERY unlit leaf!)
     if (this.unlitLeafProvider && !this.goldenMode) {
       const leaves = this.unlitLeafProvider();
       if (leaves && leaves.length > 0) {
         this.leafPowderAccum += dt;
-        // Emit a fresh delicate golden powder mote from 4-5 unlit leaves every ~45ms -> every single leaf stays visibly dusted
-        if (this.leafPowderAccum >= 0.045 && this.leafPowders.length < 180) {
+        if (this.leafPowderAccum >= 0.026 && this.leafPowders.length < 340) {
           this.leafPowderAccum = 0;
-          const batch = Math.min(5, leaves.length);
+          const batch = Math.min(8, leaves.length);
           for (let k = 0; k < batch; k++) {
             const lf = leaves[Math.floor(Math.random() * leaves.length)];
-            const spreadX = (lf.w || 26) * 0.42;
-            const spreadY = (lf.h || 26) * 0.42;
-            const isStar = Math.random() > 0.68;
+            const spreadX = (lf.w || 30) * 0.48;
+            const spreadY = (lf.h || 30) * 0.48;
+            const rTone = Math.random();
+            const tone = rTone > 0.72 ? "star" : (rTone > 0.54 ? "cyan" : (rTone > 0.38 ? "rose" : "gold"));
             this.leafPowders.push({
               x: lf.x + (Math.random() - 0.5) * spreadX,
               y: lf.y + (Math.random() - 0.5) * spreadY,
-              vx: (Math.random() - 0.5) * 14,
-              vy: -(10 + Math.random() * 18),
-              swayAmp: 6 + Math.random() * 11,
-              swayFreq: 1.1 + Math.random() * 1.4,
+              vx: (Math.random() - 0.5) * 24,
+              vy: -(16 + Math.random() * 24),
+              swayAmp: 7 + Math.random() * 12,
+              swayFreq: 1.2 + Math.random() * 1.5,
               phase: Math.random() * Math.PI * 2,
-              size: isStar ? (5.0 + Math.random() * 4.8) : (2.6 + Math.random() * 4.2),
+              size: tone === "star" ? (5.8 + Math.random() * 5.2) : (3.0 + Math.random() * 4.6),
               life: 0,
-              maxLife: 1.5 + Math.random() * 1.25,
-              isStar,
+              maxLife: 1.45 + Math.random() * 1.25,
+              tone,
             });
           }
         }
       }
     }
 
-    // Render per-leaf drifting golden fairy-dust powder
+    // Render per-leaf drifting radiant golden & prismatic fairy-dust powder
     for (let i = this.leafPowders.length - 1; i >= 0; i--) {
       const d = this.leafPowders[i];
       d.life += dt;
@@ -340,12 +358,78 @@ export class StardustEngine {
       const p = d.life / d.maxLife;
       d.x += (d.vx + Math.sin(t * d.swayFreq + d.phase) * d.swayAmp) * dt;
       d.y += d.vy * dt;
-      const env = p < 0.18 ? (p / 0.18) : Math.pow(1 - (p - 0.18) / 0.82, 1.35);
-      const twinkle = 0.65 + 0.35 * Math.sin(t * 5.2 + d.phase);
-      ctx.globalAlpha = Math.min(0.98, env * twinkle * 0.94);
-      const sz = d.size * (0.72 + 0.42 * (1 - p));
-      const img = d.isStar ? this.spriteStar : this.spriteGold;
+      const env = p < 0.16 ? (p / 0.16) : Math.pow(1 - (p - 0.16) / 0.84, 1.25);
+      const twinkle = 0.68 + 0.32 * Math.sin(t * 5.8 + d.phase);
+      ctx.globalAlpha = Math.min(1.0, env * twinkle * 0.98);
+      const sz = d.size * (0.76 + 0.44 * (1 - p));
+      const img = d.tone === "star" ? this.spriteStar : (d.tone === "cyan" ? this.spriteCyan : (d.tone === "rose" ? this.spriteRose : this.spriteGold));
       ctx.drawImage(img, d.x - sz * 0.5, d.y - sz * 0.5, sz, sz);
+    }
+
+    // 2.8 Luminous Particle-Dot Stream connecting active leaf -> Wish Card (replaces solid SVG line)
+    if (this.connectorCurve) {
+      const { x1, y1, cx1, cy1, cx2, cy2, x2, y2 } = this.connectorCurve;
+      const evalBezier = (u) => {
+        const m = 1 - u;
+        const m2 = m * m;
+        const u2 = u * u;
+        return {
+          x: m2 * m * x1 + 3 * m2 * u * cx1 + 3 * m * u2 * cx2 + u2 * u * x2,
+          y: m2 * m * y1 + 3 * m2 * u * cy1 + 3 * m * u2 * cy2 + u2 * u * y2,
+        };
+      };
+
+      const beadCount = 26;
+      for (let i = 0; i < beadCount; i++) {
+        const u = (i / beadCount + t * 0.22) % 1;
+        const pt = evalBezier(u);
+        const edgeFade = Math.sin(u * Math.PI);
+        const pulse = 0.68 + 0.32 * Math.sin(t * 4.5 + i * 0.7);
+        const isKey = i % 4 === 0;
+        const sz = (isKey ? 11.5 : 6.2) * (0.58 + 0.52 * edgeFade) * pulse;
+        ctx.globalAlpha = Math.min(0.96, (0.28 + 0.72 * edgeFade) * pulse);
+        const img = isKey ? this.spriteStar : this.spriteGold;
+        ctx.drawImage(img, pt.x - sz * 0.5, pt.y - sz * 0.5, sz, sz);
+      }
+
+      // Soft anchor glow at leaf origin & card arrival
+      const anchorPulse = 0.82 + 0.18 * Math.sin(t * 3.8);
+      ctx.globalAlpha = 0.9 * anchorPulse;
+      ctx.drawImage(this.spriteStar, x1 - 9, y1 - 9, 18, 18);
+      ctx.globalAlpha = 0.78 * anchorPulse;
+      ctx.drawImage(this.spriteGold, x2 - 7, y2 - 7, 14, 14);
+
+      // Subtle drifting stardust sparks peeling off the particle-dot stream
+      this.connectorSparkAccum += dt;
+      if (this.connectorSparkAccum >= 0.045 && this.connectorSparks.length < 36) {
+        this.connectorSparkAccum = 0;
+        const u = 0.06 + Math.random() * 0.88;
+        const pt = evalBezier(u);
+        this.connectorSparks.push({
+          x: pt.x + (Math.random() - 0.5) * 4,
+          y: pt.y + (Math.random() - 0.5) * 4,
+          vx: (Math.random() - 0.5) * 16,
+          vy: -(8 + Math.random() * 18),
+          size: 3.2 + Math.random() * 3.6,
+          life: 0,
+          maxLife: 0.7 + Math.random() * 0.65,
+        });
+      }
+    }
+
+    for (let i = this.connectorSparks.length - 1; i >= 0; i--) {
+      const s = this.connectorSparks[i];
+      s.life += dt;
+      if (s.life >= s.maxLife) {
+        this.connectorSparks.splice(i, 1);
+        continue;
+      }
+      const p = s.life / s.maxLife;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      ctx.globalAlpha = Math.max(0, (1 - p) * 0.85);
+      const sz = s.size * (1 - p * 0.35);
+      ctx.drawImage(this.spriteGold, s.x - sz * 0.5, s.y - sz * 0.5, sz, sz);
     }
 
     // 3. Bursts, growth vortex, unlit-leaf sparks & cursor fairy-dust trail

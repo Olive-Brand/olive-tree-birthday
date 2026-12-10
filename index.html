@@ -179,12 +179,14 @@
                   <g id="unlit-leaf-mask-group" filter="url(#maskFeather)"></g>
                 </mask>
 
-                <!-- Slow-gliding overlapping shimmer wave bands: ultra-slow velvety speed, short ~5.5s interval! -->
+                <!-- Higher-frequency 5-band iridescent shimmer waves (gentle glide every ~2.5s across unlit leaves) -->
                 <mask id="shimmer-wave-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="2720" height="1530">
                   <rect x="0" y="0" width="2720" height="1530" fill="black"/>
-                  <rect class="shimmer-wave-rect shimmer-wave-1" x="-840" y="-300" width="780" height="2200" fill="url(#unlitShimmerGrad)"/>
-                  <rect class="shimmer-wave-rect shimmer-wave-2" x="-840" y="-300" width="780" height="2200" fill="url(#unlitShimmerGrad)"/>
-                  <rect class="shimmer-wave-rect shimmer-wave-3" x="-840" y="-300" width="780" height="2200" fill="url(#unlitShimmerGrad)"/>
+                  <rect class="shimmer-wave-rect shimmer-wave-1" x="-840" y="-300" width="680" height="2200" fill="url(#unlitShimmerGrad)"/>
+                  <rect class="shimmer-wave-rect shimmer-wave-2" x="-840" y="-300" width="680" height="2200" fill="url(#unlitShimmerGrad)"/>
+                  <rect class="shimmer-wave-rect shimmer-wave-3" x="-840" y="-300" width="680" height="2200" fill="url(#unlitShimmerGrad)"/>
+                  <rect class="shimmer-wave-rect shimmer-wave-4" x="-840" y="-300" width="680" height="2200" fill="url(#unlitShimmerGrad)"/>
+                  <rect class="shimmer-wave-rect shimmer-wave-5" x="-840" y="-300" width="680" height="2200" fill="url(#unlitShimmerGrad)"/>
                 </mask>
 
                 <!-- Mask for LIT 24K golden leaves & Finale radial wave -->
@@ -203,7 +205,7 @@
                 preserveAspectRatio="xMidYMid meet"
               />
 
-              <!-- 100% Real-Leaf-Silhouette Slow Flowing Gold Shimmer on UNLIT 22 Leaves (Zero Fake Ovals!) -->
+              <!-- 100% Real-Leaf-Silhouette Iridescent Prismatic Shimmer on UNLIT 22 Leaves (Zero Fake Ovals!) -->
               <g id="unlit-shimmer-layer" class="unlit-shimmer-layer" mask="url(#unlit-leaves-mask)">
                 <image
                   data-src="assets/scene2_tree_golden_exact.webp"
@@ -216,8 +218,15 @@
                     data-src="assets/scene2_tree_golden_exact.webp"
                     x="0" y="0" width="2720" height="1530"
                     preserveAspectRatio="xMidYMid meet"
+                    class="prism-shimmer-img"
+                    opacity="0.96"
+                  />
+                  <image
+                    data-src="assets/scene2_tree_golden_exact.webp"
+                    x="0" y="0" width="2720" height="1530"
+                    preserveAspectRatio="xMidYMid meet"
                     filter="url(#shimmerBrighten)"
-                    opacity="0.92"
+                    opacity="0.42"
                   />
                 </g>
               </g>

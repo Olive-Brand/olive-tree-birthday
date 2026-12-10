@@ -200,8 +200,9 @@ class OliveTreeSanctuary {
       btn.appendChild(halo);
       btn.appendChild(glint);
 
-      // Hover reveals real 4K golden leaf shimmer via SVG mask!
+      // Hover reveals real 4K golden leaf shimmer via SVG mask (unlit leaves only)
       btn.addEventListener("mouseenter", () => {
+        if (this.discovered.has(wish.id)) return;
         const m = this.leafMasks.get(wish.id);
         if (m) m.classList.add("is-hover");
       });
@@ -211,6 +212,8 @@ class OliveTreeSanctuary {
       });
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
+        // Lit leaves cannot be clicked again on the tree to avoid accidental re-opening
+        if (this.discovered.has(wish.id)) return;
         this.openWish(wish.id);
       });
 
@@ -304,22 +307,11 @@ class OliveTreeSanctuary {
       this.wishCardTilt.style.transform = "rotateX(0deg) rotateY(0deg)";
     });
 
-    // Click empty backdrop to dismiss wish card or drawer
+    // Click outside slide-out drawer closes only the drawer; never dismiss wish card on empty backdrop clicks
     document.getElementById("sanctuary-stage").addEventListener("click", (e) => {
       if (this.drawer.classList.contains("is-open") && !e.target.closest("#wish-drawer") && !e.target.closest("#drawer-toggle")) {
         this.closeDrawer();
       }
-      if (this.scene !== "wish") return;
-      if (
-        e.target.closest("#wish-card") ||
-        e.target.closest(".leaf-node") ||
-        e.target.closest("#gallery-hud") ||
-        e.target.closest(".top-controls") ||
-        e.target.closest("#wish-drawer")
-      ) {
-        return;
-      }
-      this.closeWish();
     });
 
     window.addEventListener("keydown", (e) => {
@@ -421,7 +413,7 @@ class OliveTreeSanctuary {
     this._animateFinaleMask(0, 450);
     this.leafButtons.forEach((btn) => btn.classList.remove("is-selected"));
     this.leafMasks.forEach((m) => m.classList.remove("is-selected"));
-    this.connectorSvg.classList.remove("is-visible");
+    this.stardust.clearConnectorCurve();
     if (this.connectorRaf) {
       cancelAnimationFrame(this.connectorRaf);
       this.connectorRaf = null;
@@ -445,8 +437,11 @@ class OliveTreeSanctuary {
     this.activeWishId = wishId;
 
     this.leafButtons.forEach((btn, id) => {
-      btn.classList.toggle("is-lit", this.discovered.has(id));
+      const isLit = this.discovered.has(id);
+      btn.classList.toggle("is-lit", isLit);
       btn.classList.toggle("is-selected", id === wishId);
+      btn.disabled = isLit;
+      if (isLit) btn.setAttribute("aria-disabled", "true");
     });
     this.leafMasks.forEach((m, id) => {
       m.classList.toggle("is-lit", this.discovered.has(id));
@@ -512,7 +507,7 @@ class OliveTreeSanctuary {
     this.activeWishId = null;
     this.leafButtons.forEach((btn) => btn.classList.remove("is-selected"));
     this.leafMasks.forEach((m) => m.classList.remove("is-selected"));
-    this.connectorSvg.classList.remove("is-visible");
+    this.stardust.clearConnectorCurve();
     if (this.connectorRaf) {
       cancelAnimationFrame(this.connectorRaf);
       this.connectorRaf = null;
@@ -545,7 +540,7 @@ class OliveTreeSanctuary {
     this.activeWishId = null;
     this.leafButtons.forEach((btn) => btn.classList.remove("is-selected"));
     this.leafMasks.forEach((m) => m.classList.remove("is-selected"));
-    this.connectorSvg.classList.remove("is-visible");
+    this.stardust.clearConnectorCurve();
     if (this.connectorRaf) {
       cancelAnimationFrame(this.connectorRaf);
       this.connectorRaf = null;
@@ -627,9 +622,9 @@ class OliveTreeSanctuary {
     this.connectorRaf = requestAnimationFrame(step);
   }
 
-  _updateConnector(animateStroke) {
+  _updateConnector() {
     if (window.innerWidth <= 960 || this.activeWishId === null) {
-      this.connectorSvg.classList.remove("is-visible");
+      this.stardust.clearConnectorCurve();
       return;
     }
     const btn = this.leafButtons.get(this.activeWishId);
@@ -642,30 +637,18 @@ class OliveTreeSanctuary {
     const y1 = leafRect.top + leafRect.height * 0.5;
     const x2 = cardRect.left + 2;
     const y2 = Math.max(cardRect.top + 48, Math.min(cardRect.bottom - 48, y1));
-
     const dx = Math.max(54, (x2 - x1) * 0.48);
-    const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1 + dx).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - dx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
 
-    this.connectorPath.setAttribute("d", d);
-    this.connectorGlow.setAttribute("d", d);
-    this.connectorDot.setAttribute("cx", x1.toFixed(1));
-    this.connectorDot.setAttribute("cy", y1.toFixed(1));
-
-    if (animateStroke) {
-      const len = this.connectorPath.getTotalLength();
-      this.connectorPath.style.transition = "none";
-      this.connectorPath.style.strokeDasharray = `${len}`;
-      this.connectorPath.style.strokeDashoffset = `${len}`;
-      this.connectorPath.getBoundingClientRect();
-      this.connectorPath.style.transition = "stroke-dashoffset 0.72s cubic-bezier(0.22, 1, 0.36, 1)";
-      this.connectorPath.style.strokeDashoffset = "0";
-    } else {
-      const len = this.connectorPath.getTotalLength();
-      this.connectorPath.style.strokeDasharray = `${len}`;
-      this.connectorPath.style.strokeDashoffset = "0";
-    }
-
-    this.connectorSvg.classList.add("is-visible");
+    this.stardust.setConnectorCurve({
+      x1,
+      y1,
+      cx1: x1 + dx,
+      cy1: y1,
+      cx2: x2 - dx,
+      cy2: y2,
+      x2,
+      y2,
+    });
   }
 
   /**

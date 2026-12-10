@@ -628,25 +628,41 @@ body[data-scene="wish"] .unlit-shimmer-layer {
 }
 
 .unlit-leaf-breathe {
-  opacity: 0.16;
-  animation: unlitRealLeafBreathe 7.8s ease-in-out infinite alternate;
+  opacity: 0.24;
+  animation: unlitRealLeafBreathe 5.2s ease-in-out infinite alternate;
 }
 
 @keyframes unlitRealLeafBreathe {
-  0%   { opacity: 0.10; }
-  100% { opacity: 0.34; }
+  0%   { opacity: 0.16; }
+  100% { opacity: 0.44; }
 }
 
-/* Ultra-slow, velvety 16.5s glide speed with 3 staggered bands -> gentle wave every ~5.5s, zero dead gap */
+/* Iridescent prismatic hue-cycling shimmer strictly inside real leaf alpha contours */
+.prism-shimmer-img {
+  animation: prismHueCycle 7.2s linear infinite;
+  will-change: filter;
+}
+
+@keyframes prismHueCycle {
+  0%   { filter: saturate(2.3) brightness(1.38) hue-rotate(0deg); }
+  25%  { filter: saturate(2.4) brightness(1.42) hue-rotate(90deg); }
+  50%  { filter: saturate(2.5) brightness(1.42) hue-rotate(195deg); }
+  75%  { filter: saturate(2.35) brightness(1.40) hue-rotate(285deg); }
+  100% { filter: saturate(2.3) brightness(1.38) hue-rotate(360deg); }
+}
+
+/* Graceful 12.5s glide with 5 staggered bands -> luminous iridescent wave every ~2.5s */
 .shimmer-wave-rect {
   transform: translate3d(0, 0, 0);
-  animation: realLeafShimmerGlide 16.5s linear infinite;
+  animation: realLeafShimmerGlide 12.5s linear infinite;
   will-change: transform;
 }
 
 .shimmer-wave-1 { animation-delay: 0s; }
-.shimmer-wave-2 { animation-delay: -5.5s; }
-.shimmer-wave-3 { animation-delay: -11s; }
+.shimmer-wave-2 { animation-delay: -2.5s; }
+.shimmer-wave-3 { animation-delay: -5.0s; }
+.shimmer-wave-4 { animation-delay: -7.5s; }
+.shimmer-wave-5 { animation-delay: -10.0s; }
 
 @keyframes realLeafShimmerGlide {
   0%   { transform: translate3d(0px, 0, 0); }
@@ -700,20 +716,20 @@ body[data-scene="wish"] .leaf-node {
   inset: -8px;
 }
 
-/* Radiant golden dewdrop glint on unlit leaves; intensifies on hover */
+/* Radiant prismatic-gold beacon glint on unlit leaves; locked once lit */
 .leaf-glint {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 9px;
-  height: 9px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle, #ffffff 0%, #ffe89e 42%, rgba(235, 185, 74, 0) 100%);
-  box-shadow: 0 0 10px rgba(255, 234, 152, 0.72);
-  opacity: 0.76;
+  background: radial-gradient(circle, #ffffff 0%, #fff1b8 38%, rgba(162, 245, 255, 0.45) 68%, rgba(235, 185, 74, 0) 100%);
+  box-shadow: 0 0 12px rgba(255, 236, 168, 0.88), 0 0 22px rgba(154, 232, 255, 0.35);
+  opacity: 0.9;
   pointer-events: none;
-  animation: leafGlintTwinkle 3.0s ease-in-out infinite alternate;
+  animation: leafGlintTwinkle 2.4s ease-in-out infinite alternate;
   animation-delay: var(--twinkle-delay, 0s);
   transition: transform 0.35s var(--ease-luxury), opacity 0.35s ease;
   will-change: transform, opacity;
@@ -724,11 +740,17 @@ body[data-scene="wish"] .leaf-node {
   transform: translate(-50%, -50%) scale(1.85);
 }
 
+.leaf-node.is-lit {
+  pointer-events: none;
+  cursor: default;
+}
+
 .leaf-node.is-lit .leaf-glint {
-  width: 7px;
-  height: 7px;
-  opacity: 0.72;
+  width: 6px;
+  height: 6px;
+  opacity: 0.38;
   box-shadow: none;
+  animation: none;
 }
 
 /* Subtle breathing golden halo ONLY on the currently active selected leaf */
@@ -760,35 +782,9 @@ body[data-scene="wish"] .leaf-node {
   100% { opacity: 1;    transform: scale(1.22); }
 }
 
-/* ---------- Animated Golden Filament Connector ---------- */
+/* ---------- Connector SVG Hidden (Replaced by 60 FPS Luminous Particle-Dot Stream on Stardust Canvas) ---------- */
 .connector-svg {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 16;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.45s ease;
-}
-
-body[data-scene="wish"] .connector-svg.is-visible {
-  opacity: 1;
-}
-
-.connector-glow {
-  stroke: rgba(248, 212, 118, 0.32);
-  stroke-width: 5px;
-  stroke-linecap: round;
-}
-
-.connector-path {
-  stroke-width: 1.3px;
-  stroke-linecap: round;
-}
-
-.connector-dot {
-  filter: drop-shadow(0 0 6px rgba(255, 232, 152, 0.92));
+  display: none;
 }
 
 /* ---------- Scene ③: Grand Editorial Department Folio Card (Group Photo + Team Blessing) ---------- */
