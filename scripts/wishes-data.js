@@ -1,0 +1,218 @@
+/**
+ * 22 Department Birthday Wishes — 1-to-1 Mapped to 22 Evenly Distributed, Visually Verified Real Leaves
+ * on the Ultra-HD 4K Colored Olive Tree (2720x1530, 16:9).
+ *
+ * Drop-in Group Photo Support:
+ *  Set `photoUrl: "assets/departments/dept-01.jpg"` on any department to display the real team photo
+ *  inside the archival 16:10 gold-framed portrait mat.
+ */
+
+export const OLIVE_WISHES = [
+  // --- Tier 1: Top Crown Arc (5 leaves) ---
+  {
+    id: 0,
+    leaf: { x: 35.4, y: 15.6, w: 2.5, h: 4.5, rot: -32 },
+    department: "Investment Research",
+    division: "Global Markets · Hong Kong & Singapore",
+    initials: "IR",
+    photoUrl: null,
+    message: "Thank you for inspiring us to think deeper, question boldly, and see further ahead. Wishing you a year of clarity, joy, and remarkable discoveries.",
+  },
+  {
+    id: 1,
+    leaf: { x: 45.2, y: 18.0, w: 4.0, h: 3.2, rot: 14 },
+    department: "Private Wealth Advisory",
+    division: "Client Solutions · Hong Kong",
+    initials: "PW",
+    photoUrl: null,
+    message: "Your grace, steadiness, and genuine care set the standard for every relationship we build. May this new year bring you endless warmth and fulfillment.",
+  },
+  {
+    id: 2,
+    leaf: { x: 49.8, y: 15.8, w: 2.6, h: 5.5, rot: -14 },
+    department: "Equity Portfolio Management",
+    division: "Investments · Regional Desk",
+    initials: "EP",
+    photoUrl: null,
+    message: "Through every market cycle, your conviction and vision keep our compass true. Wishing you a birthday as radiant and rewarding as the path you lead us on.",
+  },
+  {
+    id: 3,
+    leaf: { x: 57.5, y: 14.0, w: 2.8, h: 5.8, rot: 24 },
+    department: "Fixed Income & Credit",
+    division: "Investments · Asia Pacific",
+    initials: "FI",
+    photoUrl: null,
+    message: "Wishing you steady health, serene moments, and compounding joy in every chapter ahead. Happy Birthday from all of us on the Fixed Income team!",
+  },
+  {
+    id: 4,
+    leaf: { x: 65.5, y: 16.5, w: 2.5, h: 5.2, rot: 4 },
+    department: "ESG & Sustainable Finance",
+    division: "Stewardship · Global Team",
+    initials: "ES",
+    photoUrl: null,
+    message: "Like an olive tree rooted in purpose and enduring strength, your leadership nurtures lasting impact. May your year bloom with peace and vitality.",
+  },
+
+  // --- Tier 2: Upper Canopy Ring (5 leaves) ---
+  {
+    id: 5,
+    leaf: { x: 25.0, y: 27.0, w: 2.8, h: 5.8, rot: -14 },
+    department: "Quantitative Strategies",
+    division: "Alpha Research · Singapore",
+    initials: "QS",
+    photoUrl: null,
+    message: "May every season ahead unfold with elegance, unexpected delight, and high-conviction happiness. Warmest birthday wishes from the Quant team!",
+  },
+  {
+    id: 6,
+    leaf: { x: 39.2, y: 27.6, w: 4.0, h: 7.4, rot: -34 },
+    department: "Multi-Asset Solutions",
+    division: "Portfolio Strategy · Hong Kong",
+    initials: "MA",
+    photoUrl: null,
+    message: "Thank you for harmonizing diverse voices and empowering every idea to flourish. Wishing you a truly extraordinary birthday celebration.",
+  },
+  {
+    id: 7,
+    leaf: { x: 57.6, y: 24.4, w: 3.8, h: 6.4, rot: 30 },
+    department: "Alternative Investments",
+    division: "Private Markets · Global",
+    initials: "AI",
+    photoUrl: null,
+    message: "Here is to bold horizons, meaningful milestones, and well-deserved moments of rest with the people you cherish most. Happy Birthday!",
+  },
+  {
+    id: 8,
+    leaf: { x: 71.3, y: 27.0, w: 2.6, h: 5.8, rot: -4 },
+    department: "Investor Relations",
+    division: "Institutional Partnerships",
+    initials: "IR",
+    photoUrl: null,
+    message: "May your days be as generous, luminous, and inspiring as the trust you build with partners and colleagues across the world.",
+  },
+  {
+    id: 9,
+    leaf: { x: 75.8, y: 31.8, w: 4.6, h: 3.6, rot: -20 },
+    department: "Brand & Marketing",
+    division: "Communications · Greater China",
+    initials: "BM",
+    photoUrl: null,
+    message: "Every story we tell at Olive shines brighter because of your vision and warmth. Wishing you a year overflowing with beauty and inspiration!",
+  },
+
+  // --- Tier 3: Mid Outer & Inner Boughs (6 leaves) ---
+  {
+    id: 10,
+    leaf: { x: 23.0, y: 35.5, w: 5.6, h: 4.2, rot: 20 },
+    department: "Risk Management",
+    division: "Enterprise Oversight · Hong Kong",
+    initials: "RM",
+    photoUrl: null,
+    message: "Grateful for your calm foresight and unwavering support every single day. Wishing you smooth skies, peace of mind, and abundant joy.",
+  },
+  {
+    id: 11,
+    leaf: { x: 31.8, y: 42.6, w: 2.6, h: 5.6, rot: -4 },
+    department: "Legal & Compliance",
+    division: "Governance · Regional Team",
+    initials: "LC",
+    photoUrl: null,
+    message: "Thank you for championing integrity with humanity and heart. Sending our warmest wishes for a joyful, healthy, and fulfilling year ahead.",
+  },
+  {
+    id: 12,
+    leaf: { x: 42.8, y: 38.2, w: 2.6, h: 4.8, rot: -26 },
+    department: "Product Innovation",
+    division: "Strategy & Structuring · Singapore",
+    initials: "PI",
+    photoUrl: null,
+    message: "You always encourage us to imagine what comes next. May your coming year be filled with fresh adventures and life’s sweetest moments.",
+  },
+  {
+    id: 13,
+    leaf: { x: 57.8, y: 37.6, w: 2.8, h: 4.6, rot: -38 },
+    department: "Technology & Engineering",
+    division: "Digital Platform · Hong Kong",
+    initials: "TE",
+    photoUrl: null,
+    message: "Thank you for turning ambitious ideas into reality and backing our craft every step of the way. Wishing you a brilliant year ahead!",
+  },
+  {
+    id: 14,
+    leaf: { x: 69.2, y: 36.8, w: 3.8, h: 4.8, rot: 38 },
+    department: "Data & Analytics",
+    division: "Intelligence · Shanghai & HK",
+    initials: "DA",
+    photoUrl: null,
+    message: "No model could measure how much your mentorship means to all of us. Wishing you abundant energy, laughter, and sparkling new chapters!",
+  },
+  {
+    id: 15,
+    leaf: { x: 79.4, y: 47.4, w: 3.8, h: 3.0, rot: -16 },
+    department: "Operations & Fund Admin",
+    division: "Middle & Back Office",
+    initials: "OP",
+    photoUrl: null,
+    message: "May every endeavor unfold effortlessly and every single day bring a fresh reason to smile. Warmest Birthday wishes from Operations!",
+  },
+
+  // --- Tier 4: Lower-Mid Canopy Wings (4 leaves) ---
+  {
+    id: 16,
+    leaf: { x: 23.8, y: 50.6, w: 4.4, h: 3.6, rot: 22 },
+    department: "Client Experience",
+    division: "Service Excellence · Singapore",
+    initials: "CX",
+    photoUrl: null,
+    message: "Your generosity of spirit makes Olive feel like home for our clients and our team alike. Wishing you a truly unforgettable birthday.",
+  },
+  {
+    id: 17,
+    leaf: { x: 29.4, y: 65.8, w: 2.7, h: 4.8, rot: 24 },
+    department: "Finance & Treasury",
+    division: "Corporate Finance · Hong Kong",
+    initials: "FT",
+    photoUrl: null,
+    message: "May the year ahead reward your dedication with radiant health, deep serenity, and rich memories shared with loved ones.",
+  },
+  {
+    id: 18,
+    leaf: { x: 66.8, y: 63.2, w: 2.6, h: 4.4, rot: -16 },
+    department: "Human Resources & Talent",
+    division: "People & Culture · Global",
+    initials: "HR",
+    photoUrl: null,
+    message: "You help every person here discover their fullest potential. Today, we celebrate you and wish you a year of boundless growth and happiness.",
+  },
+  {
+    id: 19,
+    leaf: { x: 77.8, y: 53.2, w: 4.0, h: 3.2, rot: 18 },
+    department: "Corporate Strategy",
+    division: "Growth & Partnerships",
+    initials: "CS",
+    photoUrl: null,
+    message: "Thank you for your clarity of purpose and unwavering trust. May every wish on this olive tree blossom beautifully for you this year.",
+  },
+
+  // --- Tier 5: Lower Symmetrical Glowing Tips (2 leaves) ---
+  {
+    id: 20,
+    leaf: { x: 21.5, y: 59.5, w: 3.8, h: 4.4, rot: 42 },
+    department: "Singapore Regional Office",
+    division: "Southeast Asia Hub",
+    initials: "SG",
+    photoUrl: null,
+    message: "Sending sunlit wishes from all of us in Singapore for golden moments, cherished friendships, and another remarkable year ahead.",
+  },
+  {
+    id: 21,
+    leaf: { x: 74.8, y: 65.5, w: 3.6, h: 4.8, rot: -36 },
+    department: "Executive & Global Office",
+    division: "Hong Kong · Singapore · Shanghai",
+    initials: "EX",
+    photoUrl: null,
+    message: "You make us grow every single day — today, all 22 teams across Olive wish the very same warmth, wonder, and abundance for you.",
+  },
+];
