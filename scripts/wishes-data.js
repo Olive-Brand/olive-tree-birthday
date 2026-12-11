@@ -174,7 +174,7 @@ export const OLIVE_WISHES = [
     department: "纽约房地产团队",
     division: "New York Real Estate · 12 · 25",
     initials: "纽约",
-    photoUrl: null,
+    photoUrl: "assets/departments/dept-18-ny-real-estate.webp",
     message: "一起登过的山、看过的秋色，都化作了这棵橄榄树上的年轮。愿您新的一岁扎根深远，枝繁叶茂，四季常青。",
   },
   {
