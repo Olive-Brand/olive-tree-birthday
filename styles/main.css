@@ -1576,6 +1576,11 @@ body[data-scene="golden"] .gallery-hud {
     transform: translate3d(-50%, 20px, 0);
   }
 
+  /* Keep tree stardust/particles strictly behind the modal wish card on mobile & narrow screens */
+  body[data-scene="wish"] #stardust-canvas {
+    z-index: 5;
+  }
+
   /* Centered Luxury Editorial Modal Sheet for Department Wish Card */
   .wish-card {
     left: 50%;

@@ -350,12 +350,12 @@ export class StardustEngine {
       }
     }
 
-    // Option 4: Understated Single-Leaf Pearl-Ivory Halo Ring + Silk-Tail Orbit (100% synced to Discover a Team order)
+    // Option 4: Understated yet Clear Single-Leaf Pearl-Ivory Halo Ring + Silk-Tail Orbit (100% synced to Discover a Team order)
     if (this.unlitLeafProvider && !this.goldenMode) {
       const leaves = this.unlitLeafProvider();
       if (leaves && leaves.length > 0) {
         const target = leaves[0]; // Exact next leaf for Discover a Team
-        const targetR = Math.max(22, Math.min(44, Math.max(target.w || 34, target.h || 34) * 0.62));
+        const targetR = Math.max(24, Math.min(46, Math.max(target.w || 34, target.h || 34) * 0.66));
         if (!this.guidePos) {
           this.guidePos = { x: target.x, y: target.y, r: targetR };
         } else {
@@ -368,40 +368,50 @@ export class StardustEngine {
         const gx = this.guidePos.x;
         const gy = this.guidePos.y;
         const gr = this.guidePos.r;
-        const breathe = 1 + 0.045 * Math.sin(t * 2.1);
+        const breathe = 1 + 0.055 * Math.sin(t * 2.4);
         const ringR = gr * breathe;
 
         ctx.save();
         ctx.globalCompositeOperation = "source-over";
 
-        // 1. Quiet, razor-thin pearl-ivory halo ring (clearly distinct from golden particle dust)
+        // 1a. Soft pearl-white halo bloom behind the crisp ring for instant readability on bright leaves
         ctx.beginPath();
         ctx.arc(gx, gy, ringR, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(255, 252, 240, 0.56)";
-        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = "rgba(255, 253, 244, 0.22)";
+        ctx.lineWidth = 5.0;
         ctx.stroke();
 
-        // 2. Slow, restrained outer ripple expanding gently every 3.2s
-        const rip = (t / 3.2) % 1;
-        const ripEase = 1 - Math.pow(1 - rip, 2);
+        // 1b. Crisp, refined pearl-ivory halo ring (clearly distinct from golden particle dust)
         ctx.beginPath();
-        ctx.arc(gx, gy, ringR * (1 + 0.56 * ripEase), 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(255, 250, 232, ${(0.36 * (1 - rip)).toFixed(3)})`;
-        ctx.lineWidth = 0.9;
+        ctx.arc(gx, gy, ringR, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255, 254, 248, 0.86)";
+        ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        // 3. Single delicate pearl silk-tail comet gliding smoothly along the halo ring
-        const headAng = t * 1.15;
-        const tailSteps = 10;
-        const tailSpan = 0.82;
+        // 2. Dual staggered slow-expanding pearl ripples (gentle, unmistakable focus cue)
+        for (let rIdx = 0; rIdx < 2; rIdx++) {
+          const rip = (t / 2.6 + rIdx * 0.5) % 1;
+          const ripEase = 1 - Math.pow(1 - rip, 2);
+          const alpha = (rIdx === 0 ? 0.54 : 0.34) * (1 - rip);
+          ctx.beginPath();
+          ctx.arc(gx, gy, ringR * (1 + 0.68 * ripEase), 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 252, 240, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = rIdx === 0 ? 1.3 : 1.0;
+          ctx.stroke();
+        }
+
+        // 3. Single luminous pearl silk-tail comet gliding smoothly along the halo ring
+        const headAng = t * 1.28;
+        const tailSteps = 12;
+        const tailSpan = 1.05;
         for (let s = 0; s < tailSteps; s++) {
           const frac = s / tailSteps;
           const a1 = headAng - frac * tailSpan;
           const a2 = headAng - ((s + 1) / tailSteps) * tailSpan;
           ctx.beginPath();
           ctx.arc(gx, gy, ringR, a2, a1);
-          ctx.strokeStyle = `rgba(255, 253, 246, ${(0.72 * Math.pow(1 - frac, 1.7)).toFixed(3)})`;
-          ctx.lineWidth = 1.8 * (1 - frac * 0.6);
+          ctx.strokeStyle = `rgba(255, 254, 250, ${(0.92 * Math.pow(1 - frac, 1.6)).toFixed(3)})`;
+          ctx.lineWidth = 2.4 * (1 - frac * 0.58);
           ctx.lineCap = "round";
           ctx.stroke();
         }
@@ -409,8 +419,12 @@ export class StardustEngine {
         const hx = gx + Math.cos(headAng) * ringR;
         const hy = gy + Math.sin(headAng) * ringR;
         ctx.beginPath();
-        ctx.arc(hx, hy, 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255, 254, 248, 0.96)";
+        ctx.arc(hx, hy, 6.2, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 254, 248, 0.34)";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(hx, hy, 3.0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 255, 252, 0.98)";
         ctx.fill();
 
         ctx.restore();
