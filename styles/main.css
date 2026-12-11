@@ -3,7 +3,7 @@
    Full-bleed 3D spatial sanctuary, volumetric light, true 4K masked golden leaves
    ========================================================================== */
 
-@import url("https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500&display=swap");
 
 :root {
   --bg-deep: #020e09;
@@ -1066,13 +1066,19 @@ body[data-scene="wish"] .wish-card {
 }
 
 .wish-dept-title {
-  font-family: "Cormorant Garamond", "ZCOOL XiaoWei", "Kaiti SC", "STKaiti", "BiauKai", "KaiTi", serif;
-  font-size: clamp(26px, 2.35vw, 34px);
+  font-family: "Cormorant Garamond", "Noto Serif SC", "Songti SC", "STSong", serif;
+  font-size: clamp(24px, 2.2vw, 31px);
   font-weight: 400;
   font-style: normal;
-  line-height: 1.2;
-  color: #2b1e0e;
-  letter-spacing: 0.08em;
+  line-height: 1.22;
+  letter-spacing: 0.15em;
+  padding-left: 0.15em;
+  color: #241a0d;
+  background: linear-gradient(180deg, #4b3516 0%, #1e1509 54%, #63471c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 252, 240, 0.72));
 }
 
 .dept-divider {
@@ -1861,7 +1867,9 @@ body[data-scene="golden"] .gallery-hud {
   }
 
   .wish-dept-title {
-    font-size: 26px;
+    font-size: 23px;
+    letter-spacing: 0.12em;
+    padding-left: 0.12em;
   }
 
   .dept-divider {
