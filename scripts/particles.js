@@ -33,10 +33,8 @@ export class StardustEngine {
     this.connectorSparks = [];
     this.connectorSparkAccum = 0;
 
-    // Option 4: Firefly Guide Spotlight (rotates every ~3.6s across 2 unlit leaves)
-    this.guideTargetIds = [];
-    this.guideTimer = 0;
-    this.guideSparkAccum = 0;
+    // Option 4: Understated single-leaf pearl-ivory halo ring + silk-tail orbit (strictly synced to Discover a Team order)
+    this.guidePos = null;
 
     // Pre-rendered offscreen sprites (created once -> ultra-fast GPU drawImage stamps)
     this.spriteBokeh = this._createBokehSprite();
@@ -352,78 +350,75 @@ export class StardustEngine {
       }
     }
 
-    // Option 4: Firefly Guide Spotlight — gently highlights 2 unlit leaves every ~3.6s with orbiting golden fireflies
+    // Option 4: Understated Single-Leaf Pearl-Ivory Halo Ring + Silk-Tail Orbit (100% synced to Discover a Team order)
     if (this.unlitLeafProvider && !this.goldenMode) {
       const leaves = this.unlitLeafProvider();
       if (leaves && leaves.length > 0) {
-        this.guideTimer += dt;
-        const validIds = new Set(leaves.map((l) => l.id));
-        this.guideTargetIds = this.guideTargetIds.filter((id) => validIds.has(id));
-
-        const desiredCount = Math.min(2, leaves.length);
-        if (this.guideTargetIds.length < desiredCount || this.guideTimer >= 3.6) {
-          this.guideTimer = 0;
-          const prevSet = new Set(this.guideTargetIds);
-          const pool = leaves.filter((l) => !prevSet.has(l.id));
-          const source = pool.length >= desiredCount ? pool : leaves;
-          const shuffled = source.slice().sort(() => Math.random() - 0.5);
-          this.guideTargetIds = shuffled.slice(0, desiredCount).map((l) => l.id);
+        const target = leaves[0]; // Exact next leaf for Discover a Team
+        const targetR = Math.max(22, Math.min(44, Math.max(target.w || 34, target.h || 34) * 0.62));
+        if (!this.guidePos) {
+          this.guidePos = { x: target.x, y: target.y, r: targetR };
+        } else {
+          const k = 1 - Math.exp(-7.5 * dt);
+          this.guidePos.x += (target.x - this.guidePos.x) * k;
+          this.guidePos.y += (target.y - this.guidePos.y) * k;
+          this.guidePos.r += (targetR - this.guidePos.r) * k;
         }
 
-        const fadeIn = Math.min(1, this.guideTimer / 0.55);
-        const fadeOut = this.guideTimer > 3.05 ? Math.max(0, (3.6 - this.guideTimer) / 0.55) : 1;
-        const guideEnv = fadeIn * fadeOut;
+        const gx = this.guidePos.x;
+        const gy = this.guidePos.y;
+        const gr = this.guidePos.r;
+        const breathe = 1 + 0.045 * Math.sin(t * 2.1);
+        const ringR = gr * breathe;
 
-        this.guideSparkAccum += dt;
-        const shouldEmitTrail = this.guideSparkAccum >= 0.055 && this.leafPowders.length < 360;
-        if (shouldEmitTrail) this.guideSparkAccum = 0;
+        ctx.save();
+        ctx.globalCompositeOperation = "source-over";
 
-        for (let g = 0; g < this.guideTargetIds.length; g++) {
-          const lf = leaves.find((l) => l.id === this.guideTargetIds[g]);
-          if (!lf) continue;
+        // 1. Quiet, razor-thin pearl-ivory halo ring (clearly distinct from golden particle dust)
+        ctx.beginPath();
+        ctx.arc(gx, gy, ringR, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255, 252, 240, 0.56)";
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
 
-          const rx = Math.max(24, (lf.w || 34) * 0.72);
-          const ry = Math.max(24, (lf.h || 34) * 0.72);
-          const auraSize = Math.max(rx, ry) * 2.55;
-          const auraPulse = 0.78 + 0.22 * Math.sin(t * 3.8 + g * 2.1);
+        // 2. Slow, restrained outer ripple expanding gently every 3.2s
+        const rip = (t / 3.2) % 1;
+        const ripEase = 1 - Math.pow(1 - rip, 2);
+        ctx.beginPath();
+        ctx.arc(gx, gy, ringR * (1 + 0.56 * ripEase), 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255, 250, 232, ${(0.36 * (1 - rip)).toFixed(3)})`;
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
 
-          // Warm golden-pearl spotlight aura on the guided leaf
-          ctx.globalAlpha = 0.52 * guideEnv * auraPulse;
-          ctx.drawImage(this.spriteBokeh, lf.x - auraSize * 0.5, lf.y - auraSize * 0.5, auraSize, auraSize);
-
-          // 5 lively golden & star fireflies orbiting around the guided leaf
-          const orbitCount = 5;
-          for (let f = 0; f < orbitCount; f++) {
-            const phase = (Math.PI * 2 * f) / orbitCount + g * 1.7;
-            const speed = 1.85 + (f % 2) * 0.45;
-            const ang = t * speed + phase;
-            const ox = lf.x + Math.cos(ang) * rx * (0.82 + 0.24 * Math.sin(t * 2.1 + f));
-            const oy = lf.y + Math.sin(ang * 1.15) * ry * (0.78 + 0.22 * Math.cos(t * 1.9 + f));
-            const twinkle = 0.55 + 0.45 * Math.sin(t * 6.5 + f * 1.3);
-            const isStar = f % 2 === 0;
-            const sz = (isStar ? 11.5 : 7.2) * (0.85 + 0.25 * twinkle);
-
-            ctx.globalAlpha = Math.min(1.0, 0.94 * guideEnv * twinkle);
-            ctx.drawImage(isStar ? this.spriteStar : this.spriteGold, ox - sz * 0.5, oy - sz * 0.5, sz, sz);
-
-            if (shouldEmitTrail && f === Math.floor(t * 4) % orbitCount) {
-              this.leafPowders.push({
-                x: ox,
-                y: oy,
-                vx: (Math.random() - 0.5) * 14,
-                vy: -(12 + Math.random() * 18),
-                swayAmp: 5,
-                swayFreq: 1.8,
-                phase: Math.random() * Math.PI * 2,
-                size: 3.4 + Math.random() * 3.0,
-                life: 0,
-                maxLife: 0.75 + Math.random() * 0.45,
-                tone: isStar ? "star" : "gold",
-              });
-            }
-          }
+        // 3. Single delicate pearl silk-tail comet gliding smoothly along the halo ring
+        const headAng = t * 1.15;
+        const tailSteps = 10;
+        const tailSpan = 0.82;
+        for (let s = 0; s < tailSteps; s++) {
+          const frac = s / tailSteps;
+          const a1 = headAng - frac * tailSpan;
+          const a2 = headAng - ((s + 1) / tailSteps) * tailSpan;
+          ctx.beginPath();
+          ctx.arc(gx, gy, ringR, a2, a1);
+          ctx.strokeStyle = `rgba(255, 253, 246, ${(0.72 * Math.pow(1 - frac, 1.7)).toFixed(3)})`;
+          ctx.lineWidth = 1.8 * (1 - frac * 0.6);
+          ctx.lineCap = "round";
+          ctx.stroke();
         }
+
+        const hx = gx + Math.cos(headAng) * ringR;
+        const hy = gy + Math.sin(headAng) * ringR;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 254, 248, 0.96)";
+        ctx.fill();
+
+        ctx.restore();
+      } else {
+        this.guidePos = null;
       }
+    } else {
+      this.guidePos = null;
     }
 
     // Render per-leaf drifting radiant golden & prismatic fairy-dust powder

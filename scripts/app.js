@@ -532,13 +532,12 @@ class OliveTreeSanctuary {
       this.startGrowthTransition();
       return;
     }
-    const undiscovered = OLIVE_WISHES.filter((w) => !this.discovered.has(w.id));
-    if (undiscovered.length === 0) {
+    const nextWish = OLIVE_WISHES.find((w) => !this.discovered.has(w.id));
+    if (!nextWish) {
       this.enterGoldenFinale();
       return;
     }
-    const pick = undiscovered[Math.floor(Math.random() * undiscovered.length)];
-    this.openWish(pick.id);
+    this.openWish(nextWish.id);
   }
 
   /**
