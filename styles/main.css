@@ -3,6 +3,8 @@
    Full-bleed 3D spatial sanctuary, volumetric light, true 4K masked golden leaves
    ========================================================================== */
 
+@import url("https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap");
+
 :root {
   --bg-deep: #020e09;
   --gold-bright: #fff6d6;
@@ -1064,12 +1066,13 @@ body[data-scene="wish"] .wish-card {
 }
 
 .wish-dept-title {
-  font-size: clamp(24px, 2.15vw, 31px);
-  font-weight: 600;
+  font-family: "Cormorant Garamond", "ZCOOL XiaoWei", "Kaiti SC", "STKaiti", "BiauKai", "KaiTi", serif;
+  font-size: clamp(26px, 2.35vw, 34px);
+  font-weight: 400;
   font-style: normal;
-  line-height: 1.18;
-  color: #261d11;
-  letter-spacing: 0.04em;
+  line-height: 1.2;
+  color: #2b1e0e;
+  letter-spacing: 0.08em;
 }
 
 .dept-divider {
@@ -1111,7 +1114,7 @@ body[data-scene="wish"] .wish-card {
 
 .wish-message {
   font-size: clamp(16.5px, 1.32vw, 19px);
-  font-style: normal;
+  font-style: italic;
   line-height: 1.72;
   letter-spacing: 0.03em;
   color: #342818;
@@ -1858,7 +1861,7 @@ body[data-scene="golden"] .gallery-hud {
   }
 
   .wish-dept-title {
-    font-size: 24px;
+    font-size: 26px;
   }
 
   .dept-divider {
