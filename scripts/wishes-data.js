@@ -181,10 +181,10 @@ export const OLIVE_WISHES = [
     id: 18,
     leaf: { x: 21.5, y: 59.5, w: 2.5, h: 4.8, rot: 42 },
     department: "Olive JP",
-    division: "Japan Regional Team · Olive",
+    division: "Tokyo Team · 2026.12.25",
     initials: "JP",
-    photoUrl: null,
-    message: "来自 Olive JP 的诚挚祝福：愿彭总新的一岁风和日丽、身心愉悦、所行皆美景！",
+    photoUrl: "assets/departments/dept-19-olive-jp.webp",
+    message: "彭総、お誕生日おめでとうございます！\n健康と幸せに満ちた一年になりますように。\nOliveが日本に根を張り、さらなる成長を遂げ、世界の仲間とともに新たな未来へ歩んでいけますように！\n\n—— Olive JP 東京チーム一同",
   },
   {
     id: 19,
