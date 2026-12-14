@@ -2134,6 +2134,7 @@ body[data-scene="wish"] .has-photo .dept-photo-expand:not([hidden]) {
 }
 @media (max-width: 350px) {
   [data-variant="real-estate"] .is-letter span:last-child {
+    max-width: none;
     margin-inline: -7px;
     letter-spacing: 0;
   }
