@@ -1951,7 +1951,7 @@ body[data-scene="golden"] .gallery-hud {
   }
 }
 
-/* The Canadian artwork includes its own heading above the photograph. */
+/* Keep the original headings and signatures on department posters in frame. */
 .wish-card.has-poster .wish-card-inner {
   max-height: calc(100vh - 80px);
   max-height: calc(100dvh - max(40px, env(safe-area-inset-top)) - max(40px, env(safe-area-inset-bottom)));
@@ -1979,6 +1979,34 @@ body[data-scene="golden"] .gallery-hud {
 }
 .has-poster .wish-message span { display: inline-block; max-width: 100%; }
 .has-poster .wish-card-inner:hover .card-foil-sheen { opacity: .15; }
+
+/* Portrait posters sit above the letter on phones and beside it on desktop. */
+.has-portrait .dept-photo-stage { aspect-ratio: 3 / 4; }
+.has-portrait .dept-photo-mat {
+  width: min(100%, clamp(204px, 75dvh - 345px, 340px));
+}
+.has-portrait .wish-message span:first-child { font-weight: 600; }
+@media (min-width: 961px) {
+  .wish-card.has-portrait { width: min(52vw, 720px); }
+  .has-portrait .wish-card-inner {
+    display: grid;
+    grid-template-columns: 51% minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto 1fr auto;
+    column-gap: clamp(16px, 1.8vw, 28px);
+  }
+  .has-portrait .card-topbar, .has-portrait .wish-footer { grid-column: 1 / -1; }
+  .wish-card.has-portrait .dept-photo-mat {
+    grid-area: 2 / 1 / 6 / 2;
+    align-self: center;
+    width: min(100%, max(200px, 75dvh - 190px));
+    margin-bottom: 0;
+  }
+  .has-portrait .dept-identity { grid-area: 3 / 2; }
+  .wish-card.has-portrait .wish-quote-wrap { grid-area: 4 / 2; padding: 0; margin-bottom: 0; }
+  .has-portrait .wish-message { font-size: clamp(16px, 1.42vw, 19px); }
+  .has-portrait .wish-footer { grid-row: 6; margin-top: 16px; }
+  .has-portrait .card-sprig { display: none; }
+}
 @media (max-height: 790px) {
   .has-poster .dept-photo-mat { margin-bottom: 10px; }
   .has-poster .dept-identity { margin-bottom: 9px; }
