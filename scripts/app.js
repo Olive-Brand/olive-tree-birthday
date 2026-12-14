@@ -8,6 +8,34 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const IMG_W = 2720;
 const IMG_H = 1530;
 
+/** Keep the current department's crest visible until its own artwork is ready. */
+function watchPhotos(frame, images, onChange) {
+  function refresh() {
+    const ready = images.map(image => {
+      const loaded = image.complete && image.naturalWidth > 0;
+      image.classList.toggle("is-ready", loaded);
+      return loaded;
+    });
+    const visible = ready.some(Boolean);
+    frame.classList.toggle("has-photo", visible);
+    frame.setAttribute("aria-busy", String(!visible && images.some(image => !image.complete)));
+    onChange?.(...ready);
+  }
+  for (const image of images) {
+    image.addEventListener("load", refresh);
+    image.addEventListener("error", refresh);
+  }
+  refresh(); // A preloaded or cached image may already be complete.
+  return () => {
+    for (const image of images) {
+      image.removeEventListener("load", refresh);
+      image.removeEventListener("error", refresh);
+    }
+    frame.classList.remove("has-photo");
+    frame.removeAttribute("aria-busy");
+  };
+}
+
 /** Keep the ordinary department card and caption stationary while two illustrations alternate. */
 function startPhotoPair(frame, first, alternate) {
   const second = document.createElement("img");
@@ -49,28 +77,18 @@ function startPhotoPair(frame, first, alternate) {
     buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
     schedule();
   }
-  // Never fade to an unloaded image. If only one loads, keep that one visible.
-  function ready() {
-    if (!first.complete || !second.complete) return;
-    controls.hidden = !(first.naturalWidth && second.naturalWidth);
-    select(first.naturalWidth ? 0 : 1);
-  }
-  select(0);
-  for (const image of [first, second]) {
-    image.addEventListener("load", ready);
-    image.addEventListener("error", ready);
-  }
   second.src = alternate.src;
-  ready();
+  const unwatch = watchPhotos(frame, [first, second], (firstReady, secondReady) => {
+    controls.hidden = !(firstReady && secondReady);
+    // If the alternate arrived first, let it finish its turn without a flash.
+    select(controls.hidden ? Number(secondReady) : selected);
+  });
   document.addEventListener("visibilitychange", schedule);
 
   return () => {
     window.clearTimeout(timer);
     document.removeEventListener("visibilitychange", schedule);
-    for (const image of [first, second]) {
-      image.removeEventListener("load", ready);
-      image.removeEventListener("error", ready);
-    }
+    unwatch();
     first.removeAttribute("aria-hidden");
     frame.classList.remove("has-photo-pair", "show-alternate");
     second.remove();
@@ -437,8 +455,8 @@ class OliveTreeSanctuary {
   _setScene(next) {
     if (next !== "wish") {
       this.memory.close();
-      this.stopPhotoPair?.();
-      this.stopPhotoPair = null;
+      this.stopPhotos?.();
+      this.stopPhotos = null;
     }
     this.scene = next;
     this.body.dataset.scene = next;
@@ -550,8 +568,8 @@ class OliveTreeSanctuary {
 
     const badge = `DEPT ${String(wishId + 1).padStart(2, "0")} / ${TOTAL_LEAVES}`;
     const nextLabel = this.discovered.size < TOTAL_LEAVES ? "Next Department →" : "Reveal Golden Finale ✦";
-    this.stopPhotoPair?.();
-    this.stopPhotoPair = null;
+    this.stopPhotos?.();
+    this.stopPhotos = null;
     this.wishCard.classList.toggle("has-poster", wish.photoLayout === "poster");
     this.wishCard.classList.toggle("has-portrait", wish.photoOrientation === "portrait");
     this.wishCardTilt.scrollTop = 0;
@@ -560,12 +578,22 @@ class OliveTreeSanctuary {
     } else {
       this.memory.close();
       if (wish.photoUrl) {
-        this.wishPhotoImg.src = wish.photoUrl;
-        this.wishPhotoImg.alt = wish.photoAlt || `${wish.department} Group Photo`;
-        this.wishPhotoFrame.classList.add("has-photo");
-        if (wish.alternatePhoto) {
-          this.stopPhotoPair = startPhotoPair(this.wishPhotoFrame, this.wishPhotoImg, wish.alternatePhoto);
-        }
+        // Changing src on a painted <img> can keep the previous pixels visible.
+        // Only mount a fresh image or the one prepared for this exact URL.
+        const warm = this.upcomingPhoto;
+        const useWarm = warm?.getAttribute("src") === wish.photoUrl && !(warm.complete && !warm.naturalWidth);
+        const image = useWarm ? warm : new Image();
+        image.id = "wish-photo-img";
+        image.className = "dept-photo-img";
+        image.alt = wish.photoAlt || `${wish.department} Group Photo`;
+        image.fetchPriority = "high";
+        if (useWarm) this.upcomingPhoto = null;
+        else image.src = wish.photoUrl;
+        this.wishPhotoImg.replaceWith(image);
+        this.wishPhotoImg = image;
+        this.stopPhotos = wish.alternatePhoto
+          ? startPhotoPair(this.wishPhotoFrame, image, wish.alternatePhoto)
+          : watchPhotos(this.wishPhotoFrame, [image]);
       } else {
         this.wishPhotoImg.removeAttribute("src");
         this.wishPhotoImg.alt = "";
@@ -617,6 +645,7 @@ class OliveTreeSanctuary {
 
     this._setScene("wish");
     this._animateConnectorTracking(920);
+    this._warmNextPhoto();
   }
 
   closeWish() {
@@ -635,12 +664,30 @@ class OliveTreeSanctuary {
     this._setScene("tree");
   }
 
+  _nextWish() {
+    return OLIVE_WISHES.find(wish => !this.discovered.has(wish.id));
+  }
+
+  _warmNextPhoto() {
+    // One low-priority request, following the same order as Next Department.
+    const src = this._nextWish()?.photoUrl;
+    if (!src || window.navigator.connection?.saveData) {
+      this.upcomingPhoto = null;
+      return;
+    }
+    if (this.upcomingPhoto?.getAttribute("src") === src) return;
+    this.upcomingPhoto = new Image();
+    this.upcomingPhoto.fetchPriority = "low";
+    this.upcomingPhoto.decoding = "async";
+    this.upcomingPhoto.src = src;
+  }
+
   discoverNextWish() {
     if (this.scene === "intro") {
       this.startGrowthTransition();
       return;
     }
-    const nextWish = OLIVE_WISHES.find((w) => !this.discovered.has(w.id));
+    const nextWish = this._nextWish();
     if (!nextWish) {
       this.enterGoldenFinale();
       return;

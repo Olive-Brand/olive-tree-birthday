@@ -992,11 +992,13 @@ body[data-scene="wish"] .wish-card {
   display: none;
 }
 
-.dept-photo-mat.has-photo .dept-photo-img {
+.dept-photo-mat.has-photo .dept-photo-img.is-ready {
   display: block;
 }
 
-.dept-photo-mat.has-photo .dept-photo-placeholder {
+.dept-photo-mat.has-photo .dept-photo-placeholder,
+.dept-photo-mat[aria-busy="true"] .placeholder-caption,
+.dept-photo-mat[aria-busy="true"] .placeholder-sub {
   display: none;
 }
 
@@ -1967,8 +1969,8 @@ body[data-scene="golden"] .gallery-hud {
 }
 .has-poster .dept-photo-stage {
   aspect-ratio: 1200 / 896;
-  background: #fff;
 }
+.has-poster .has-photo .dept-photo-stage { background: #fff; }
 .has-poster .dept-photo-img { object-fit: contain; }
 .has-poster .wish-message {
   font-size: clamp(15px, 4.2vw, 18px);
@@ -2047,7 +2049,8 @@ body[data-scene="golden"] .gallery-hud {
 
 /* Dual landscape cards use the standard wish frame, with controls clear of the artwork. */
 .dept-photo-mat.has-photo-pair { margin-bottom: 0; }
-.has-photo-pair .dept-photo-stage { aspect-ratio: 16 / 9; background: #fff9ed; }
+.has-photo-pair .dept-photo-stage { aspect-ratio: 16 / 9; }
+.has-photo-pair.has-photo .dept-photo-stage { background: #fff9ed; }
 .has-photo-pair .dept-photo-img { object-fit: contain; background: #fff9ed; }
 .has-photo-pair .photo-alternate { opacity: 0; transition: opacity .9s ease-in-out; }
 .has-photo-pair.show-alternate .photo-alternate { opacity: 1; }
