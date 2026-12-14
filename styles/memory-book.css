@@ -273,7 +273,7 @@ button.memory-enlarge {
   background: linear-gradient(to right, transparent, #c5a263);
 }
 .note-divider::after { transform: rotate(180deg); }
-.note-divider .memory-branch { width: 45px; margin: 0; }
+.memory-note .note-divider .memory-branch { width: 45px; margin: 0; }
 .note-copy {
   font-size: 19px;
   font-size: clamp(17px, 4.95cqw, 21px);
@@ -290,7 +290,23 @@ button.memory-enlarge {
   text-align: center;
   text-wrap: balance;
 }
-.detailed .note-inner { padding: clamp(18px, 3.8cqh, 28px) 6%; }
+/* Keep the author and theme in view through the last line of long wishes. */
+.detailed .note-inner { padding: 0 6% clamp(18px, 3.8cqh, 28px); }
+.detailed .note-mast {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fffdf8;
+  padding: clamp(14px, 3.8cqh, 26px) 0 9px;
+}
+.detailed .note-mast::after {
+  position: absolute;
+  content: "";
+  inset: 100% 0 auto;
+  height: 9px;
+  background: linear-gradient(#fffdf8, transparent);
+  pointer-events: none;
+}
 .detailed .note-header {
   flex-direction: row;
   justify-content: center;
@@ -300,9 +316,9 @@ button.memory-enlarge {
 .detailed .note-portrait { width: clamp(50px, 15.5cqw, 68px); }
 .detailed .note-credit h3 { font-size: clamp(26px, 8cqw, 36px); }
 .detailed .note-from { margin-top: 3px; }
-.detailed .note-divider { margin: 12px 0; }
+.detailed .note-divider { margin: 10px 0 0; }
 .detailed .note-divider::before, .detailed .note-divider::after { flex: 1; }
-.detailed .note-divider .memory-branch { width: 35px; }
+.memory-note.detailed .note-divider .memory-branch { width: 35px; }
 .detailed .note-copy { font-size: clamp(17px, 4.6cqw, 19px); line-height: 1.73; letter-spacing: .005em; }
 .detailed .note-copy p + p { margin-top: .68em; }
 .memory-pager { position: relative; }
@@ -350,7 +366,11 @@ button.memory-enlarge {
 @container (max-height: 360px) {
   .note-inner { padding: 14px 6%; }
   .note-header { flex-direction: row; justify-content: center; text-align: left; gap: 15px; }
-  .note-portrait { width: 48px; }
+  .note-portrait, .detailed .note-portrait { width: 48px; }
+  .detailed .note-mast { padding-block: 10px 6px; }
+  .detailed .note-divider { margin-top: 6px; }
+  .detailed .note-credit h3 { font-size: 23px; }
+  .detailed .note-from { font-size: 15px; }
   .note-credit h3 { font-size: 24px; }
   .note-from { margin-top: 3px; }
   .note-divider { margin: 8px 0; }
