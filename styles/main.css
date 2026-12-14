@@ -1983,7 +1983,7 @@ body[data-scene="golden"] .gallery-hud {
 /* Portrait posters sit above the letter on phones and beside it on desktop. */
 .has-portrait .dept-photo-stage { aspect-ratio: 3 / 4; }
 .has-portrait .dept-photo-mat {
-  width: min(100%, clamp(204px, 75dvh - 345px, 340px));
+  width: min(100%, clamp(204px, 75dvh - 360px, 340px));
 }
 .has-portrait .wish-message span:first-child { font-weight: 600; }
 @media (min-width: 961px) {
