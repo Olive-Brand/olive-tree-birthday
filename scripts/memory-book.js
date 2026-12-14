@@ -2,7 +2,7 @@ import { AlbumMotion } from "./album-motion.js?v=f66647f91609";
 
 // Start the reading clock after the package opens. Only time on the visible
 // page counts toward a card's duration or the letter's scroll position.
-const CARD_MS = 3000;
+const CARD_MS = 4500;
 const BOTTOM_MS = 1500;
 const PAPER_PX_PER_SECOND = 16;
 const CARD_LEAD_MS = 1450;
@@ -99,7 +99,7 @@ class AlbumReading {
     const end = a.index ? Math.max(0, a.note.scrollHeight - a.note.clientHeight) : 0;
     let fraction;
     if (end <= 1) {
-      // The cover and every message that fits use the same three-second beat.
+      // The cover and every message that fits use the same interval.
       fraction = this.elapsed / CARD_MS;
       if (fraction >= 1) return a.showCard(a.index + 1, true, true);
     } else {

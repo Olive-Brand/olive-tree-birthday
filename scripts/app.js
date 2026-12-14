@@ -1,6 +1,6 @@
 import { OLIVE_WISHES } from "./wishes-data.js?v=35f7e9a21812";
 import { StardustEngine } from "./particles.js";
-import { MemoryBook } from "./memory-book.js?v=85c9ecea22ba";
+import { MemoryBook } from "./memory-book.js?v=080dd7d14515";
 import { OliveAudio } from "./audio.js";
 
 const TOTAL_LEAVES = OLIVE_WISHES.length; // 22

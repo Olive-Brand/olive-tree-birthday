@@ -367,7 +367,7 @@ button.memory-enlarge {
   .note-inner { padding-inline: 6%; }
 }
 /* Use the same horizontal byline on shorter laptops, so a short note
-   fits in the three-second interval without scrolling away its portrait. */
+   fits on one screen without scrolling away its portrait. */
 @container (max-height: 590px) {
   .note-inner { padding: 0 6% 18px; }
   .note-mast { padding-top: 18px; }
