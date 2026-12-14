@@ -1950,3 +1950,117 @@ body[data-scene="golden"] .gallery-hud {
     display: none;
   }
 }
+
+/* The Canadian artwork includes its own heading above the photograph. */
+.wish-card.has-poster .wish-card-inner {
+  max-height: calc(100vh - 80px);
+  max-height: calc(100dvh - max(40px, env(safe-area-inset-top)) - max(40px, env(safe-area-inset-bottom)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bea56a transparent;
+}
+.has-poster .dept-photo-mat {
+  width: min(100%, max(220px, 54vh));
+  width: min(100%, max(220px, 54dvh));
+  margin-inline: auto;
+}
+.has-poster .dept-photo-stage {
+  aspect-ratio: 1200 / 896;
+  background: #fff;
+}
+.has-poster .dept-photo-img { object-fit: contain; }
+.has-poster .wish-message {
+  font-size: clamp(15px, 4.2vw, 18px);
+  font-style: normal;
+  line-height: 1.65;
+  letter-spacing: .015em;
+  text-wrap: balance;
+}
+.has-poster .wish-message span { display: inline-block; max-width: 100%; }
+.has-poster .wish-card-inner:hover .card-foil-sheen { opacity: .15; }
+@media (max-height: 790px) {
+  .has-poster .dept-photo-mat { margin-bottom: 10px; }
+  .has-poster .dept-identity { margin-bottom: 9px; }
+  .has-poster .dept-divider { margin-top: 5px; }
+  .has-poster .wish-quote-wrap { margin-bottom: 12px; }
+  .has-poster .wish-message { line-height: 1.52; }
+}
+@media (max-width: 520px) {
+  .has-poster .wish-message { font-size: clamp(15px, 4.2vw, 17px); }
+}
+@media (max-width: 374px) {
+  .has-poster .wish-signoff { display: none; }
+  .has-poster .wish-footer { justify-content: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-scene="wish"] .has-poster .dept-photo-mat {
+    transform-origin: 50% 85%;
+    animation: poster-settle .85s var(--ease-luxury) both;
+  }
+  body[data-scene="wish"] .has-poster .dept-photo-stage::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(113deg, transparent 26%, #fff3c22e 43%, #fffae69c 50%, transparent 67%);
+    animation: poster-glint 1.1s .24s ease-in-out both;
+  }
+  body[data-scene="wish"] .has-poster .wish-quote-wrap {
+    animation: poster-words .68s .34s var(--ease-luxury) both;
+  }
+}
+@keyframes poster-settle {
+  from { opacity: 0; transform: perspective(950px) rotateX(-25deg) rotateZ(-3deg) translateY(8%); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes poster-glint { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes poster-words { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Dual landscape cards use the standard wish frame, with controls clear of the artwork. */
+.dept-photo-mat.has-photo-pair { margin-bottom: 0; }
+.has-photo-pair .dept-photo-stage { aspect-ratio: 16 / 9; background: #fff9ed; }
+.has-photo-pair .dept-photo-img { object-fit: contain; background: #fff9ed; }
+.has-photo-pair .photo-alternate { opacity: 0; transition: opacity .9s ease-in-out; }
+.has-photo-pair.show-alternate .photo-alternate { opacity: 1; }
+.photo-pair-controls:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  gap: 2px;
+  margin: 2px 0;
+}
+.photo-pair-controls button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  color: #745628;
+}
+.photo-pair-controls button:focus-visible { outline: 2px solid #876734; }
+.photo-pair-dot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #c6ac7c;
+  border-radius: 8px;
+  transition: width .35s ease, background-color .35s ease;
+}
+.photo-pair-dot[aria-pressed="true"]::before { width: 23px; background: #655123; }
+.has-photo-pair ~ .wish-quote-wrap .wish-message { text-wrap: balance; }
+@media (min-width: 961px) {
+  .wish-card:has(.has-photo-pair) .wish-card-inner {
+    max-height: calc(100dvh - 76px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .has-photo-pair .photo-alternate, .photo-pair-dot::before { transition: none; }
+}

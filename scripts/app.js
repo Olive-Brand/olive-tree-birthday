@@ -1,11 +1,82 @@
 import { OLIVE_WISHES } from "./wishes-data.js";
 import { StardustEngine } from "./particles.js";
+import { MemoryBook } from "./memory-book.js";
 import { OliveAudio } from "./audio.js";
 
 const TOTAL_LEAVES = OLIVE_WISHES.length; // 22
 const SVG_NS = "http://www.w3.org/2000/svg";
 const IMG_W = 2720;
 const IMG_H = 1530;
+
+/** Keep the ordinary department card and caption stationary while two illustrations alternate. */
+function startPhotoPair(frame, first, alternate) {
+  const second = document.createElement("img");
+  second.className = "dept-photo-img photo-alternate";
+  second.alt = alternate.alt;
+  second.draggable = false;
+  first.after(second);
+  frame.classList.add("has-photo-pair");
+
+  const controls = document.createElement("div");
+  controls.className = "photo-pair-controls";
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", "祝福图片轮播");
+  controls.hidden = true;
+  frame.after(controls);
+
+  let selected = 0;
+  let timer;
+  const schedule = () => {
+    window.clearTimeout(timer);
+    if (!document.hidden && !controls.hidden) {
+      timer = window.setTimeout(() => select(1 - selected), 2500);
+    }
+  };
+  const buttons = [first, second].map((image, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "photo-pair-dot";
+    button.setAttribute("aria-label", "显示第 " + (index + 1) + " 张祝福图");
+    button.onclick = () => select(index);
+    controls.append(button);
+    return button;
+  });
+  function select(index) {
+    selected = index;
+    frame.classList.toggle("show-alternate", index === 1);
+    first.setAttribute("aria-hidden", String(index !== 0));
+    second.setAttribute("aria-hidden", String(index !== 1));
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+    schedule();
+  }
+  // Never fade to an unloaded image. If only one loads, keep that one visible.
+  function ready() {
+    if (!first.complete || !second.complete) return;
+    controls.hidden = !(first.naturalWidth && second.naturalWidth);
+    select(first.naturalWidth ? 0 : 1);
+  }
+  select(0);
+  for (const image of [first, second]) {
+    image.addEventListener("load", ready);
+    image.addEventListener("error", ready);
+  }
+  second.src = alternate.src;
+  ready();
+  document.addEventListener("visibilitychange", schedule);
+
+  return () => {
+    window.clearTimeout(timer);
+    document.removeEventListener("visibilitychange", schedule);
+    for (const image of [first, second]) {
+      image.removeEventListener("load", ready);
+      image.removeEventListener("error", ready);
+    }
+    first.removeAttribute("aria-hidden");
+    frame.classList.remove("has-photo-pair", "show-alternate");
+    second.remove();
+    controls.remove();
+  };
+}
 
 class OliveTreeSanctuary {
   constructor() {
@@ -72,6 +143,11 @@ class OliveTreeSanctuary {
     this.connectorPath = document.getElementById("connector-path");
     this.connectorGlow = document.getElementById("connector-glow");
     this.connectorDot = document.getElementById("connector-dot");
+
+    this.memory = new MemoryBook({
+      onDismiss: () => this.closeWish(),
+      onContinue: () => this.discoverNextWish(),
+    });
 
     // Engines
     this.stardust = new StardustEngine(document.getElementById("stardust-canvas"));
@@ -315,6 +391,7 @@ class OliveTreeSanctuary {
     });
 
     window.addEventListener("keydown", (e) => {
+      if (this.memory.book.open) return;
       if (e.key === "Escape") {
         if (this.drawer.classList.contains("is-open")) this.closeDrawer();
         else if (this.scene === "wish") this.closeWish();
@@ -358,9 +435,14 @@ class OliveTreeSanctuary {
   }
 
   _setScene(next) {
+    if (next !== "wish") {
+      this.memory.close();
+      this.stopPhotoPair?.();
+      this.stopPhotoPair = null;
+    }
     this.scene = next;
     this.body.dataset.scene = next;
-    this.wishCard.setAttribute("aria-hidden", String(next !== "wish"));
+    this.wishCard.setAttribute("aria-hidden", String(next !== "wish" || this.memory.book.open));
     this.finalePanel.setAttribute("aria-hidden", String(next !== "golden"));
     this.stardust.setGoldenMode(next === "golden");
   }
@@ -466,23 +548,48 @@ class OliveTreeSanctuary {
       item.classList.toggle("is-lit", this.discovered.has(id));
     });
 
-    // Populate Grand Editorial Department Folio Card
-    if (wish.photoUrl) {
-      this.wishPhotoImg.src = wish.photoUrl;
-      this.wishPhotoImg.alt = `${wish.department} Group Photo`;
-      this.wishPhotoFrame.classList.add("has-photo");
+    const badge = `DEPT ${String(wishId + 1).padStart(2, "0")} / ${TOTAL_LEAVES}`;
+    const nextLabel = this.discovered.size < TOTAL_LEAVES ? "Next Department →" : "Reveal Golden Finale ✦";
+    this.stopPhotoPair?.();
+    this.stopPhotoPair = null;
+    this.wishCard.classList.toggle("has-poster", wish.photoLayout === "poster");
+    this.wishCardTilt.scrollTop = 0;
+    if (wish.memoryBook) {
+      this.memory.open(wish, badge, nextLabel);
     } else {
-      this.wishPhotoImg.removeAttribute("src");
-      this.wishPhotoFrame.classList.remove("has-photo");
+      this.memory.close();
+      if (wish.photoUrl) {
+        this.wishPhotoImg.src = wish.photoUrl;
+        this.wishPhotoImg.alt = wish.photoAlt || `${wish.department} Group Photo`;
+        this.wishPhotoFrame.classList.add("has-photo");
+        if (wish.alternatePhoto) {
+          this.stopPhotoPair = startPhotoPair(this.wishPhotoFrame, this.wishPhotoImg, wish.alternatePhoto);
+        }
+      } else {
+        this.wishPhotoImg.removeAttribute("src");
+        this.wishPhotoImg.alt = "";
+        this.wishPhotoFrame.classList.remove("has-photo");
+      }
+      this.wishAvatar.textContent = wish.initials;
+      this.wishName.textContent = wish.department;
+      this.wishOffice.textContent = wish.division;
+      this.wishMessage.textContent = wish.message;
+      if (wish.photoLayout === "poster") {
+        // Keep the submitted line breaks and prefer wrapping at sentence boundaries.
+        const lines = wish.message.split("\n");
+        this.wishMessage.replaceChildren();
+        lines.forEach((line, n) => {
+          if (n) this.wishMessage.append("\n");
+          for (const sentence of line.match(/[^！。]+[！。]?/gu) || [line]) {
+            const phrase = document.createElement("span");
+            phrase.textContent = sentence;
+            this.wishMessage.append(phrase);
+          }
+        });
+      }
+      this.wishLeafIndex.textContent = badge;
+      this.wishNext.textContent = nextLabel;
     }
-    this.wishAvatar.textContent = wish.initials;
-    this.wishName.textContent = wish.department;
-    this.wishOffice.textContent = wish.division;
-    this.wishMessage.textContent = wish.message;
-    this.wishLeafIndex.textContent = `DEPT ${String(wishId + 1).padStart(2, "0")} / ${TOTAL_LEAVES}`;
-
-    const remaining = TOTAL_LEAVES - this.discovered.size;
-    this.wishNext.textContent = remaining > 0 ? "Next Department →" : "Reveal Golden Finale ✦";
 
     this._updateProgress();
     this.audio.playLeafChime(wishId);
@@ -631,7 +738,7 @@ class OliveTreeSanctuary {
   }
 
   _updateConnector() {
-    if (window.innerWidth <= 960 || this.activeWishId === null) {
+    if (this.memory.book.open || window.innerWidth <= 960 || this.activeWishId === null) {
       this.stardust.clearConnectorCurve();
       return;
     }

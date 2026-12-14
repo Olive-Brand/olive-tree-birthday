@@ -34,7 +34,64 @@ export const OLIVE_WISHES = [
     division: "Secondary Markets · Olive",
     initials: "二级",
     photoUrl: null,
-    message: "穿越周期，初心如磐。感谢您的信任与指引，祝愿彭总新的一岁健康常伴、万事胜意、常怀欢喜。",
+    // The first image is the illustrated index. Coordinates refer to each portrait on it.
+    memoryBook: {
+      cover: "assets/departments/secondary/cover.webp",
+      cards: [
+        { name: "Carl", word: "Visionary & Supportive", x: 17, y: 40 },
+        { name: "Kevin", word: "Inspire", x: 76, y: 40 },
+        { name: "Sherlock", word: "Brilliant", x: 77, y: 57 },
+        { name: "Isaac", word: "Compass", x: 15, y: 57 },
+        { name: "Diana", word: "Graceful", x: 64, y: 19 },
+        { name: "Jon", word: "Happiness", x: 59, y: 65 },
+        { name: "Jian", word: "Belief", x: 32, y: 65 },
+        { name: "Eddie", word: "Strong", x: 88, y: 23 },
+        { name: "Alan", word: "Energetic", x: 13, y: 23 },
+        { name: "Hao", word: "Evergreen", x: 31, y: 18 },
+      ].map(card => ({ ...card, src: `assets/departments/secondary/${card.name.toLowerCase()}.webp` })),
+    },
+    message: `The Olive Tree of Memories
+
+Words for You, Leaves from Us.
+
+亲爱的彭女神：
+
+有人与您同行了十二年，有人相伴了八年，也有人才刚刚加入这个大家庭。
+
+在不同的时间、不同的故事里，我们看见了您不同的样子。
+
+是面对不确定性时的敏锐与笃定，是眺望远方的眼光与格局；是在市场风浪中让人安心的定海神针，也是那个在健身房里不断挑战自己、深蹲100KG指日可待的活力女神。
+
+是分享一块低糖抹茶蛋糕的快乐，是旅行归来特意带回的苹果派饼干，也是在香港这个新的城市里，一句希望我们早点安顿下来、有一点家的感觉的惦念。
+
+更是那些年，在我们人生与职业的重要路口，您一次又一次递来的橄榄枝。
+
+您愿意相信尚未被证明的潜力，尊重每个人不同的兴趣，给予我们探索未知的勇气、试错的空间，以及不断成为自己的自由。
+
+我们也在这份信任中努力扎根、舒展枝叶，逐渐成为能够独当一面的人，与您一起支撑着 Olive 的生长。
+
+这一次，我们把眼中的您、心中的感谢，以及想送给您的美好祝愿，化作一棵独一无二的橄榄树。
+
+Energetic · Visionary · Supportive
+Graceful · Strong · Evergreen
+Compass · Belief · Happiness
+Inspire · Brilliant
+
+愿新的一岁，您依然锋芒与温柔兼具，智慧与活力常在；既有奔赴远方的力量，也有享受当下的从容。
+
+愿您拥有更多属于自己的时间与自由，去探索好奇的世界，去做真正喜欢的事情，去享受每一个平凡而美好的日子。
+
+愿您生命常青，岁岁欢愉，永远光彩照人。
+
+生日快乐，我们的彭女神！
+
+Every leaf has a story.
+Together, we grow.
+
+With love,
+Olive Secondary Markets Team
+Hedge Fund · FCN · DPM
+December 25, 2026`,
   },
   {
     id: 3,
@@ -154,8 +211,13 @@ export const OLIVE_WISHES = [
     department: "合规部",
     division: "Compliance & Governance · Olive",
     initials: "合规",
-    photoUrl: null,
-    message: "以专业守护初心，以温度凝聚人心。合规部全体同事祝彭总生日快乐，新岁安康顺遂！",
+    photoUrl: "assets/departments/dept-16-compliance-birthday.webp",
+    photoAlt: "合规部生日贺图，大家围着蛋糕，举起通过印章、同意文件和禁止说不的横幅。",
+    alternatePhoto: {
+      src: "assets/departments/dept-16-compliance-train.webp",
+      alt: "合规部女神号专列驶过花田，愿新的一年，绿灯多、刹车少、风景好！",
+    },
+    message: "女神，生日快乐！\n愿新的一年，您带领我们走得又快又稳\n监管皆是绿灯，前路皆是坦途！",
   },
 
   // --- 17 ~ 22 ---
@@ -192,8 +254,10 @@ export const OLIVE_WISHES = [
     department: "Olive CA",
     division: "Canada Regional Team · Olive",
     initials: "CA",
-    photoUrl: null,
-    message: "来自 Olive CA 的温暖问候：祝彭总生日快乐，愿新岁枫叶般绚烂丰盈、自在安康！",
+    photoUrl: "assets/departments/dept-20-olive-ca.jpg",
+    photoLayout: "poster",
+    photoAlt: "加拿大团队生日贺图，金色 Happy Birthday 题字下，两人手捧烛光蛋糕为彭总庆生。",
+    message: "Happy Birthday，彭总！波动交给市场，从容交给您。\n感谢您每一次的判断与担当。\n生日快乐，一岁一礼，一寸欢喜。祝您：事业有锋芒，生活有余温。",
   },
   {
     id: 20,
