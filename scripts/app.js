@@ -607,10 +607,11 @@ class OliveTreeSanctuary {
       if (wish.photoLayout === "poster") {
         // Keep the submitted line breaks and prefer wrapping at sentence boundaries.
         const lines = wish.message.split("\n");
+        const phrasePattern = wish.cardVariant === "risk" ? /[^！。：]+[！。：]?/gu : /[^！。]+[！。]?/gu;
         this.wishMessage.replaceChildren();
         lines.forEach((line, n) => {
           if (n) this.wishMessage.append("\n");
-          for (const sentence of line.match(/[^！。]+[！。]?/gu) || [line]) {
+          for (const sentence of line.match(phrasePattern) || [line]) {
             const phrase = document.createElement("span");
             phrase.textContent = sentence;
             this.wishMessage.append(phrase);

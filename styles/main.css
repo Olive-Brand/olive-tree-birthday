@@ -2010,6 +2010,7 @@ body[data-scene="golden"] .gallery-hud {
   border-top: 1px solid rgba(174, 132, 54, .44);
 }
 @media (min-width: 961px) and (max-height: 790px) {
+  .wish-card[data-variant="risk"] .dept-photo-mat { width: min(100%, max(220px, 49dvh)); }
   .wish-card[data-variant="risk"] .wish-message { font-size: 16.5px; }
 }
 
