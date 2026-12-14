@@ -1,4 +1,4 @@
-import { OLIVE_WISHES } from "./wishes-data.js?v=5a83cb6718e0";
+import { OLIVE_WISHES } from "./wishes-data.js?v=25cd1672b990";
 import { StardustEngine } from "./particles.js";
 import { MemoryBook } from "./memory-book.js?v=080dd7d14515";
 import { OliveAudio } from "./audio.js";
@@ -572,6 +572,7 @@ class OliveTreeSanctuary {
     this.stopPhotos = null;
     this.wishCard.classList.toggle("has-poster", wish.photoLayout === "poster");
     this.wishCard.classList.toggle("has-portrait", wish.photoOrientation === "portrait");
+    this.wishCard.dataset.variant = wish.cardVariant || "";
     this.wishCardTilt.scrollTop = 0;
     if (wish.memoryBook) {
       this.memory.open(wish, badge, nextLabel);
