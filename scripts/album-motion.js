@@ -75,7 +75,6 @@ export class AlbumMotion {
       if (this[key] === seq) this[key] = null;
       cleanup();
     }, reverseAt);
-    if (key === "pack") seq.speed = .74;
     if (key === "folding" && !reverseAt) seq.speed = .8;
     this[key] = seq;
     return seq;
@@ -87,9 +86,10 @@ export class AlbumMotion {
   }
 
   unwrap(src) {
-    this.finish("pack");
+    this.stop();
     if (!this.enabled) return;
     const packet = this.packet;
+    const pages = this.book.querySelector(".memory-pages");
     const art = packet.querySelector(".pack-face img");
     const stack = packet.querySelector(".pack-stack");
     art.src = src;
@@ -100,27 +100,29 @@ export class AlbumMotion {
     const dy = to.top + to.height / 2 - from.top - from.height / 2;
     const scale = to.width / from.width;
     const arrive = `translate3d(${dx}px,${dy}px,0) scale(${scale})`;
-    // The packet only covers the card stage. Both pages remain interactive.
-    stack.style.visibility = "hidden";
+    packet.focus({ preventScroll: true });
+    pages.inert = true;
+    pages.style.visibility = "hidden";
     this.face.style.visibility = "hidden";
     let timer;
     const seq = this.sequence("pack", () => {
       window.clearTimeout(timer);
       const restoreFocus = document.activeElement === packet;
       packet.hidden = true;
-      stack.style.visibility = this.face.style.visibility = "";
+      pages.inert = false;
+      pages.style.visibility = this.face.style.visibility = "";
       if (restoreFocus) this.book.querySelector(".memory-forward").focus({ preventScroll: true });
     });
+    // Lift the wrapped stack immediately, even while the artwork decodes.
+    seq.add(stack, [
+      { opacity: 0, transform: "translateY(24%) rotate(-9deg) scale(.68)" },
+      { opacity: 1, transform: "translateY(-2%) rotate(1.5deg) scale(1.025)", offset: .74 },
+      { opacity: 1, transform: "none" },
+    ], 570, 0, PAPER_LAND);
     const start = () => {
-      if (this.pack !== seq || seq.tracks.length) return;
+      if (this.pack !== seq || seq.tracks.length > 1) return;
       window.clearTimeout(timer);
-      stack.style.visibility = "";
-      // Seat the wrapped pack, then peel the seal away from its centre.
-      seq.add(stack, [
-        { opacity: 0, transform: "translateY(24%) rotate(-9deg) scale(.68)" },
-        { opacity: 1, transform: "translateY(-2%) rotate(1.5deg) scale(1.025)", offset: .74 },
-        { opacity: 1, transform: "none" },
-      ], 570, 0, PAPER_LAND);
+      pages.style.visibility = "";
       seq.add(packet.querySelector(".pack-gloss"), [
         { transform: "translateX(-95%)" }, { transform: "translateX(95%)" },
       ], 690, 235);
@@ -159,6 +161,16 @@ export class AlbumMotion {
         { transform: "perspective(1100px) translateY(-8%) rotateX(-11deg) rotateZ(-3deg) scale(1.06)", offset: .34 },
         { transform: arrive },
       ], 810, 1140);
+      seq.add(pages, [
+        { opacity: 0, transform: "perspective(1600px) rotateX(12deg) scale(.76)" },
+        { opacity: 1, transform: "none" },
+      ], 620, 1220);
+      if (!window.matchMedia("(max-width: 740px)").matches) {
+        seq.add(this.book.querySelector(".memory-letter"), [
+          { opacity: 0, transform: "perspective(1200px) rotateY(-58deg) translateX(-15%)", transformOrigin: "left center" },
+          { opacity: 1, transform: "none", transformOrigin: "left center" },
+        ], 600, 1380);
+      }
       seq.play();
     };
     // Avoid playing the whole reveal over a blank cover on slow connections.
@@ -167,6 +179,7 @@ export class AlbumMotion {
       timer = window.setTimeout(start, 450);
       art.decode().then(start, start);
     } else start();
+    return seq.settled;
   }
 
   capture(image, direction) {
@@ -319,10 +332,10 @@ export class AlbumMotion {
     const s = Math.min(.9 * jacket.width / w, jacket.height * 2.75 / h);
     const lift = Math.max(5, top - h * s / 3 - 12);
     seq.add(wash, [{ opacity: 1 }, { opacity: 1, offset: .92 }, { opacity: 0 }], 1640);
-    // The envelope arrives first on mobile. On desktop it stays under the pointer.
+    // Start lifting the seal as soon as the pack lands, even on phones.
     for (const part of [back, pocket]) {
       seq.add(part, [
-        { opacity: narrow ? 0 : 1, transform: narrow ? "translateY(52%) rotate(-9deg) scale(.76)" : "none" },
+        { opacity: 1, transform: narrow ? "translateY(14%) rotate(-4deg) scale(.9)" : "none" },
         { opacity: 1, transform: "none", offset: .19 },
         { opacity: 1, transform: "none", offset: .57 },
         { opacity: 0, transform: "translateY(105%) rotate(5deg)" },
@@ -332,17 +345,17 @@ export class AlbumMotion {
       { opacity: 1, transform: "translate(-50%,-50%) rotate(-8deg)" },
       { opacity: 1, transform: "translate(-50%,-76%) rotate(10deg) scale(1.32)", offset: .54 },
       { opacity: 0, transform: "translate(-16%,-158%) rotate(42deg) scale(1.42)" },
-    ], 355, narrow ? 205 : 0);
+    ], 355);
     seq.add(flap, [
       { transform: "rotateX(0deg)" }, { transform: "rotateX(176deg)" },
-    ], 430, narrow ? 318 : 183);
-    for (const node of [address, label]) seq.add(node, [{ opacity: 1 }, { opacity: 0 }], 180, narrow ? 245 : 105);
+    ], 430, 183);
+    for (const node of [address, label]) seq.add(node, [{ opacity: 1 }, { opacity: 0 }], 180, 105);
     seq.add(inside, [
       { opacity: 0, transform: `translate(${cx}px,${top + jacket.height * .18}px) scale(${s})` },
       { opacity: 1, transform: `translate(${cx}px,${top - jacket.height * .1}px) scale(${s})`, offset: .18 },
       { opacity: 1, transform: `translate(${cx}px,${lift}px) rotate(-2deg) scale(${s})`, offset: .54 },
       { opacity: 1, transform: "none" },
-    ], 690, narrow ? 507 : 405);
+    ], 690, 405);
     seq.add(inside.firstElementChild, [
       { opacity: 1 }, { opacity: 0 },
     ], 100, 1540);

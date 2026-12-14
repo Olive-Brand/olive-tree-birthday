@@ -1,7 +1,7 @@
-import { AlbumMotion } from "./album-motion.js?v=30203a51f342";
+import { AlbumMotion } from "./album-motion.js?v=f66647f91609";
 
-// Only time spent on the visible page counts. The letter and the pack have
-// independent clocks: a slow cover download never delays the envelope.
+// Start the reading clock after the package opens. Only time on the visible
+// page counts toward a card's duration or the letter's scroll position.
 const CARD_MS = 3000;
 const BOTTOM_MS = 1500;
 const PAPER_PX_PER_SECOND = 16;
@@ -212,7 +212,7 @@ export class MemoryBook {
       dialog.querySelector(".memory-prev").onclick = () => this.showCard(this.index - 1);
       dialog.querySelector(".memory-forward").onclick = () => this.showCard(this.index + 1);
       dialog.addEventListener("keydown", event => {
-        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (this.motion.pack || event.altKey || event.ctrlKey || event.metaKey) return;
         if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
         if (dialog === this.viewer && this.viewport.classList.contains("zoomed")) return;
         if (dialog === this.book && this.narrow.matches && !this.letter.hidden) return;
@@ -264,15 +264,24 @@ export class MemoryBook {
   }
 
   reveal() {
-    this.reading.start();
-    this.pendingPack = this.narrow.matches;
-    // The seal lifts in the very same interaction that opens this leaf.
-    this.setLetter(true, true, true);
-    if (!this.pendingPack) this.motion.unwrap(this.pages[0].src);
+    this.reading.stop();
+    const opening = this.motion.unwrap(this.pages[0].src);
+    this.opening = opening;
+    const openLetter = () => {
+      // Ignore a previous run that ended because the book closed or restarted.
+      if (this.opening !== opening || !this.book.open) return;
+      this.opening = null;
+      this.setLetter(true, true, true);
+      this.reading.start();
+    };
+    // Natural completion and tapping to skip share the very same handoff.
+    // No timeout or extra animation frame between the pack and the seal.
+    if (opening) opening.then(openLetter);
+    else openLetter();
   }
 
   close() {
-    this.pendingPack = false;
+    this.opening = null;
     this.reading.stop();
     this.motion.stop();
     if (this.viewer.open) this.viewer.close();
@@ -288,16 +297,6 @@ export class MemoryBook {
   setLetter(open, animate = true, automatic = false) {
     if (animate && open === this.letter.hidden) {
       this.motion.fold(open, this.paper, this.envelope, () => this.setLetter(open, false, automatic));
-      if (!open && this.pendingPack) {
-        this.pendingPack = false;
-        // On narrow screens, reveal the pack the first time the cards appear.
-        const show = () => {
-          if (this.book.open && this.narrow.matches && this.letter.hidden && !this.index && !this.viewer.open)
-            this.motion.unwrap(this.pages[0].src);
-        };
-        if (this.motion.folding) this.motion.folding.settled.then(show);
-        else show();
-      }
       return;
     }
     this.book.classList.toggle("reading", open);

@@ -661,7 +661,6 @@ button.memory-replay {
 }
 .memory-replay:hover { color: #224b2e; }
 button.memory-packet {
-  overflow: hidden;
   display: grid;
   place-items: center;
   position: absolute;
@@ -677,7 +676,7 @@ button.memory-packet {
   position: relative;
   display: block;
   width: min(68vw, 48vh, 410px);
-  width: min(75cqw, 58cqh, 370px);
+  width: min(78cqw, 54cqh, 422px);
   aspect-ratio: 3 / 4;
   isolation: isolate;
 }
@@ -745,6 +744,7 @@ button.memory-packet {
 }
 .pack-stamp svg { width: 73%; filter: drop-shadow(1px 1px 1px #5a2d05); }
 .pack-spark {
+  opacity: 0;
   position: absolute;
   left: 50%;
   top: 79.25%;
