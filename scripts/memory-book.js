@@ -1,5 +1,129 @@
 import { AlbumMotion } from "./album-motion.js";
 
+// One visible-time clock for both pages. It never advances behind the original
+// artwork, during the pack reveal, or while the tab is in the background.
+const COVER_MS = 6500;
+const CARD_MS = 14000;
+const PAPER_PX_PER_SECOND = 11;
+const READ_DELAY_MS = 3200;
+
+class AlbumReading {
+  constructor(album) {
+    this.album = album;
+    this.progress = album.book.querySelector(".note-progress");
+    this.frame = time => {
+      if (!album.book.open) return;
+      const dt = this.last == null ? 0 : Math.min(time - this.last, 100);
+      this.last = time;
+      if (!document.hidden && !album.viewer.open && !album.motion.pack) this.tick(dt);
+      if (album.book.open) this.id = requestAnimationFrame(this.frame);
+    };
+    const interact = (element, hold) => {
+      for (const event of ["wheel", "pointerdown", "touchmove"]) {
+        element.addEventListener(event, hold, { passive: true });
+      }
+      element.addEventListener("keydown", event => {
+        if (["ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown", " "].includes(event.key)) hold();
+      });
+    };
+    interact(album.paper, () => this.letterWait = 10000);
+    interact(album.note, () => this.cardWait = 10000);
+    album.book.addEventListener("pointerdown", event => {
+      this.held = event.target.closest(".memory-album, .memory-letter");
+    });
+    const release = () => { this.held = null; };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    window.addEventListener("blur", release);
+    document.addEventListener("visibilitychange", () => { this.last = null; release(); });
+  }
+
+  start() {
+    this.stop();
+    this.resetCard();
+    this.openIn = 620;
+    this.last = null;
+    this.id = requestAnimationFrame(this.frame);
+  }
+
+  stop() {
+    if (this.id != null) cancelAnimationFrame(this.id);
+    this.id = null;
+    this.held = null;
+    this.openIn = null;
+  }
+
+  resetCard() {
+    this.elapsed = 0;
+    this.cardWait = 0;
+    this.cardY = 0;
+    this.cardFrom = 0;
+    const { index, pages, note } = this.album;
+    const length = pages[index].text?.length || 0;
+    this.duration = !index ? COVER_MS : CARD_MS + (length > 210 ? 2000 : length > 100 ? 1000 : 0);
+    note.scrollTop = 0;
+    this.progress.style.transform = "scaleX(0)";
+  }
+
+  resetLetter() {
+    this.openIn = null;
+    this.letterY = 0;
+    this.letterWait = READ_DELAY_MS;
+  }
+
+  tick(dt) {
+    const a = this.album;
+    const still = a.motion.reduced.matches && !a.motion.optIn;
+    if (this.openIn != null && !this.held) {
+      this.openIn -= dt;
+      if (this.openIn <= 0 || still) a.setLetter(true, true, true);
+    }
+    if (still) return;
+    const selection = window.getSelection();
+    const busy = el => el === this.held || (selection && !selection.isCollapsed && el.contains(selection.anchorNode));
+
+    if (!a.letter.hidden && !a.motion.folding && !busy(a.paper.parentElement)) {
+      // Accumulate sub-pixel offsets separately. scrollTop can round to whole pixels.
+      if (this.letterWait > 0) {
+        this.letterWait -= dt;
+        this.letterY = a.paper.scrollTop;
+      } else {
+        const bottom = a.paper.scrollHeight - a.paper.clientHeight;
+        if (this.letterY < bottom) {
+          this.letterY = Math.min(bottom, this.letterY + dt * PAPER_PX_PER_SECOND / 1000);
+          if (Math.round(this.letterY) !== a.paper.scrollTop) a.paper.scrollTop = Math.round(this.letterY);
+        }
+      }
+    }
+
+    // On phones, a hidden album keeps its place until the reader returns to it.
+    if ((a.narrow.matches && (!a.letter.hidden || a.motion.folding)) ||
+        busy(a.album) || a.motion.dragged || a.motion.snap) return;
+    if (this.cardWait > 0) {
+      this.cardWait -= dt;
+      this.cardY = a.note.scrollTop;
+      this.cardFrom = this.elapsed;
+      return;
+    }
+    this.elapsed += dt;
+    if (this.elapsed >= this.duration) {
+      a.showCard(a.index + 1, true, true);
+      return;
+    }
+    this.progress.style.transform = "scaleX(" + (this.elapsed / this.duration) + ")";
+    // A long message must reach its last line before the card turns. Leave
+    // quiet time at both ends, and adapt the distance to the actual type size.
+    if (a.index && this.elapsed > 2400 && !a.motion.slide) {
+      const end = a.note.scrollHeight - a.note.clientHeight;
+      if (end <= this.cardY) return;
+      const start = Math.max(this.cardFrom, 2400);
+      const fraction = Math.min(1, (this.elapsed - start) / Math.max(1, this.duration - start - 2500));
+      const y = Math.round(this.cardY + (end - this.cardY) * fraction);
+      if (a.note.scrollTop !== y) a.note.scrollTop = y;
+    }
+  }
+}
+
 /** One department, one discovered leaf. Browsing the album never advances the tree. */
 export class MemoryBook {
   constructor({ onDismiss, onContinue }) {
@@ -11,6 +135,11 @@ export class MemoryBook {
     this.envelope = find(".memory-envelope");
     this.fold = find(".memory-fold");
     this.image = find(".memory-image img");
+    this.album = find(".memory-album");
+    this.note = find(".memory-note");
+    this.original = find(".note-original");
+    this.enlarge = find(".memory-enlarge");
+    find(".note-divider").append(find(".memory-branch").cloneNode(true));
     this.portraits = find(".memory-portraits");
     this.caption = find(".memory-caption");
     this.viewport = this.viewer.querySelector(".memory-viewport");
@@ -18,6 +147,8 @@ export class MemoryBook {
     this.fullImage = this.viewport.querySelector("img");
     this.narrow = window.matchMedia("(max-width: 740px)");
     this.motion = new AlbumMotion(this.book, this.viewer);
+    this.reading = new AlbumReading(this);
+    this.narrow.addEventListener?.("change", () => this.labelFold());
     this.replay = find(".memory-replay");
     this.replay.onclick = () => {
       // An explicit replay also lets reduced-motion users opt into the effects.
@@ -26,19 +157,25 @@ export class MemoryBook {
       this.setLetter(false, false);
       this.showCard(0, false);
       this.motion.unwrap(this.pages[0].src);
+      this.reading.start();
     };
     find(".memory-close").onclick = onDismiss;
     find(".memory-department-next").onclick = onContinue;
     this.envelope.onclick = () => this.setLetter(true);
     this.fold.onclick = () => this.setLetter(this.letter.hidden);
     this.caption.onclick = () => this.showCard(this.index ? 0 : 1);
-    find(".memory-image").onclick = find(".memory-enlarge").onclick = () => {
+    find(".memory-image").onclick = this.original.onclick = this.enlarge.onclick = () => {
       this.motion.stop();
       this.updateViewer();
       this.viewer.showModal();
     };
     this.viewer.querySelector(".memory-close").onclick = () => this.viewer.close();
-    this.viewer.addEventListener("close", () => this.motion.stop());
+    this.viewer.addEventListener("close", () => {
+      if (!this.book.open || this.motion.pack) return;
+      this.motion.stop();
+      this.reading.resetCard();
+      (this.index ? this.original : this.enlarge).focus({ preventScroll: true });
+    });
     this.zoom.onclick = () => this.setZoom(!this.viewport.classList.contains("zoomed"));
     // On wide screens, a reader can drag a magnified card as well as scroll.
     let drag = null;
@@ -90,6 +227,7 @@ export class MemoryBook {
   }
 
   open(wish, badge, nextLabel) {
+    this.motion.optIn = false;
     const { cover, cards } = wish.memoryBook;
     this.pages = [{ name: "封面", src: cover }, ...cards];
     const [title, subtitle, ...paragraphs] = wish.message.split("\n\n");
@@ -125,17 +263,25 @@ export class MemoryBook {
     this.showCard(0, false);
     this.book.showModal();
     this.motion.unwrap(cover);
+    this.reading.start();
   }
 
   close() {
+    this.reading.stop();
     this.motion.stop();
     if (this.viewer.open) this.viewer.close();
     if (this.book.open) this.book.close();
   }
 
-  setLetter(open, animate = true) {
+  labelFold() {
+    const open = !this.letter.hidden;
+    this.fold.querySelector("span").textContent = this.narrow.matches
+      ? (open ? "看祝福卡" : "读联名信") : (open ? "收起信纸" : "展开信纸");
+  }
+
+  setLetter(open, animate = true, automatic = false) {
     if (animate && open === this.letter.hidden) {
-      this.motion.fold(open, this.paper, this.envelope, () => this.setLetter(open, false));
+      this.motion.fold(open, this.paper, this.envelope, () => this.setLetter(open, false, automatic));
       return;
     }
     this.book.classList.toggle("reading", open);
@@ -143,16 +289,49 @@ export class MemoryBook {
     this.envelope.hidden = open;
     this.envelope.setAttribute("aria-expanded", String(open));
     this.fold.setAttribute("aria-expanded", String(open));
-    this.fold.querySelector("span").textContent = open ? "收起信纸" : "展开信纸";
+    this.labelFold();
+    this.reading.resetLetter();
     this.paper.tabIndex = open ? 0 : -1;
     this.paper.scrollTop = 0;
-    if (this.book.open) {
+    if (this.book.open && (!automatic || this.narrow.matches || document.activeElement === this.envelope)) {
       const target = open ? this.paper : this.narrow.matches ? this.fold : this.envelope;
       target.focus({ preventScroll: true });
     }
   }
 
-  showCard(index, animate = true) {
+  renderNote(page) {
+    const isNote = this.index !== 0;
+    this.note.hidden = !isNote;
+    this.image.parentElement.hidden = isNote;
+    this.enlarge.hidden = isNote;
+    this.original.hidden = !isNote;
+    if (!isNote) return;
+    const { text, portrait: [cx, cy, diameter], name, signature, word } = page;
+    const portrait = this.note.querySelector(".note-portrait img");
+    // A small viewport inside the illustrated oval keeps the real face intact.
+    portrait.style.width = 94100 / diameter + "%";
+    portrait.style.left = (50 - 100 * cx / diameter) + "%";
+    portrait.style.top = (50 - 100 * cy / diameter) + "%";
+    portrait.hidden = false;
+    portrait.onerror = () => { portrait.hidden = true; };
+    portrait.src = page.src;
+    portrait.parentElement.dataset.initial = name[0];
+    this.note.classList.toggle("detailed", text.length > 100);
+    this.note.classList.toggle("brief", text.length < 70);
+    this.note.querySelector("h3").textContent = word;
+    this.note.querySelector(".note-from").textContent = "From " + name + (signature ? " · " + signature : "");
+    this.note.setAttribute("aria-label", name + " · " + word);
+    this.note.querySelector(".note-copy").replaceChildren(...text.split("\n\n").map(line => {
+      const p = document.createElement("p");
+      p.textContent = line;
+      return p;
+    }));
+  }
+
+  showCard(index, animate = true, automatic = false) {
+    if (animate && this.narrow.matches) this.reading.openIn = null;
+    const moveFocus = !this.viewer.open && (this.portraits.contains(document.activeElement)
+      || [this.note, this.original, this.enlarge, this.image.parentElement].includes(document.activeElement));
     const count = this.pages.length;
     const current = this.index;
     const next = (index + count) % count;
@@ -164,13 +343,17 @@ export class MemoryBook {
     this.image.src = page.src;
     this.portraits.hidden = this.index !== 0;
     this.book.classList.toggle("cover", !this.index);
+    this.renderNote(page);
+    this.reading.resetCard();
+    this.caption.setAttribute("aria-live", automatic ? "off" : "polite");
+    if (moveFocus) this.caption.focus({ preventScroll: true });
     this.caption.querySelector("span").textContent = this.index
       ? page.name + " · " + page.word : "封面 · " + (count - 1) + " 张祝福卡";
     this.caption.querySelector("small").textContent = this.index
       ? String(this.index).padStart(2, "0") + " / " + (count - 1) + "　回到封面" : "轻点头像或翻页，读我们的祝福";
     this.caption.title = this.index ? "回到封面" : "打开第一张卡片";
     if (this.viewer.open) this.updateViewer();
-    this.motion.turn(snapshot, this.caption);
+    this.motion.turn(snapshot, this.caption, automatic);
     // Only fetch this album after the leaf opens and warm just the next page.
     this.upcoming = new Image();
     this.upcoming.fetchPriority = "low";

@@ -449,6 +449,19 @@
                 <img draggable="false" alt="" />
               </button>
               <div class="memory-portraits"></div>
+              <article class="memory-note" hidden tabindex="0" aria-label="个人祝福">
+                <div class="note-inner">
+                  <header class="note-header">
+                    <div class="note-portrait"><img draggable="false" alt="" /></div>
+                    <div class="note-credit">
+                      <h3 lang="en"></h3>
+                      <p class="note-from"></p>
+                    </div>
+                  </header>
+                  <div class="note-divider" aria-hidden="true"></div>
+                  <div class="note-copy"></div>
+                </div>
+              </article>
             </div>
             <button class="memory-icon memory-enlarge" type="button" aria-label="放大查看" title="放大查看">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
@@ -458,9 +471,11 @@
             <button class="memory-icon memory-prev" type="button" aria-label="上一张">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
             </button>
-            <button class="memory-caption" type="button" aria-live="polite" aria-atomic="true">
+            <button class="memory-caption" type="button" aria-live="off" aria-atomic="true">
               <span></span><small></small>
             </button>
+            <button class="note-original" type="button" aria-label="放大查看原图" hidden>看原图</button>
+            <span class="note-progress" aria-hidden="true"></span>
             <button class="memory-icon memory-forward" type="button" aria-label="下一张" autofocus>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
             </button>

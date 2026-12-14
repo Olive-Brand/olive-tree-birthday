@@ -191,14 +191,25 @@ export class AlbumMotion {
     const host = expanded ? this.viewer : this.face.parentElement;
     const box = bounds(target);
     if (!box.width || !box.height) return null;
-    const card = layer(host, "card-leaving", "img");
-    card.src = image.src;
-    card.alt = "";
+    const note = this.face.querySelector(".memory-note");
+    const hasNote = !expanded && !note.hidden;
+    const card = layer(host, "card-leaving", hasNote ? "div" : "img");
+    if (hasNote) {
+      // Animate the exact text layout being read, including its scroll position.
+      const copy = note.cloneNode(true);
+      copy.removeAttribute("tabindex");
+      card.inert = true;
+      card.append(copy);
+      copy.scrollTop = note.scrollTop;
+    } else {
+      card.src = image.src;
+      card.alt = "";
+    }
     place(card, box, bounds(host));
     return { card, target, direction, drag, expanded };
   }
 
-  turn(snapshot, caption) {
+  turn(snapshot, caption, automatic = false) {
     if (!snapshot) return;
     const { card, target, direction: side, drag, expanded } = snapshot;
     const seq = this.sequence("slide", () => card.remove());
@@ -206,12 +217,12 @@ export class AlbumMotion {
       { transform: drag || "none", opacity: 1 },
       { transform: `perspective(1050px) translate3d(${-side * 29}%,-7%,36px) rotateY(${side * 19}deg) rotateZ(${-side * 9}deg)`, opacity: 1, offset: .50 },
       { transform: `perspective(1050px) translate3d(${-side * 87}%,2%,0) rotateY(${side * 56}deg) rotateZ(${-side * 16}deg)`, opacity: 0 },
-    ], 560);
+    ], automatic ? 960 : 560);
     seq.add(target, [
       { transform: `perspective(1100px) translate3d(${side * 24}%,5%,-105px) rotateY(${-side * 22}deg) rotateZ(${side * 7}deg)`, opacity: .45 },
       { transform: `perspective(1100px) translate3d(${side * 8}%,-2%,0) rotateY(${-side * 8}deg) rotateZ(${side * 2}deg)`, opacity: 1, offset: .63 },
       { transform: "none", opacity: 1 },
-    ], 610);
+    ], automatic ? 1030 : 610);
     seq.add(expanded ? this.viewer.querySelector(".memory-viewer-title") : caption,
       [{ transform: `translateX(${side * 16}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], 320, 180, PAPER_LAND);
     seq.play();

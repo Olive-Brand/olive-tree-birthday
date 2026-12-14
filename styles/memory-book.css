@@ -24,9 +24,9 @@ body[data-scene="wish"] .wish-card[aria-hidden="true"] { display: none; }
   backdrop-filter: blur(7px);
 }
 .memory-book[open] {
-  width: min(960px, 94vw);
+  width: min(1080px, 94vw);
   height: min(850px, 94vh);
-  width: min(960px, 94vw, 132dvh);
+  width: min(1080px, 94vw, 154dvh);
   height: min(850px, 94dvh);
   display: block;
   overflow: visible;
@@ -184,6 +184,178 @@ button.memory-enlarge {
   color: #7d6031;
 }
 .memory-book.cover .memory-caption span { font: 600 16px "Songti SC", "Noto Serif SC", serif; letter-spacing: .06em; }
+
+/* Individual leaves use live type. The decorated illustration remains in the
+   full-size viewer. The circle is a window into that same original artwork. */
+.memory-book:not(.cover) .memory-print {
+  width: 96%;
+  height: 96%;
+  aspect-ratio: auto;
+}
+.memory-book:not(.cover) .memory-print::before,
+.memory-book:not(.cover) .memory-print::after { content: none; }
+.memory-note {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bc9c5e88 transparent;
+  border: 1px solid #ceba8c;
+  border-radius: 6px;
+  background: linear-gradient(155deg, #fffefa, #fffaf0 78%, #fcf5e3);
+  box-shadow: 0 7px 18px #68451715, 0 1px 2px #aa823c20;
+  color: #382e1f;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.memory-note:focus-visible { outline: 2px solid #b08a42; outline-offset: 2px; }
+.note-inner {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(22px, 6cqh, 48px) 7%;
+}
+.note-inner > * { flex: none; }
+.note-header {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(13px, 3.8cqh, 25px);
+  align-items: center;
+  text-align: center;
+}
+.note-portrait {
+  position: relative;
+  flex: none;
+  width: clamp(64px, min(23cqw, 19cqh), 96px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: #f7edc8;
+  background: #395236;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #fffdf3, 0 0 0 4px #c4a15e, 0 4px 12px #724e181e;
+}
+.note-portrait::before { content: attr(data-initial); font: italic 500 34px var(--roman); }
+.note-portrait img {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.note-credit h3 {
+  font: italic 600 32px/1.06 var(--roman);
+  font-size: clamp(26px, 8.3cqw, 40px);
+  letter-spacing: -.023em;
+  color: #254931;
+  text-wrap: balance;
+}
+.note-from {
+  margin-top: 7px;
+  font: 500 17px/1.24 var(--roman), "Songti SC", STSong, "Noto Serif SC", serif;
+  font-size: clamp(16px, 4.9cqw, 20px);
+  color: #805b23;
+}
+.note-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: clamp(14px, 3.4cqh, 26px) 0;
+}
+.note-divider::before, .note-divider::after {
+  content: "";
+  width: 17%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, #c5a263);
+}
+.note-divider::after { transform: rotate(180deg); }
+.note-divider .memory-branch { width: 45px; margin: 0; }
+.note-copy {
+  font-size: 19px;
+  font-size: clamp(17px, 4.95cqw, 21px);
+  font-weight: 500;
+  line-height: 1.87;
+  letter-spacing: .016em;
+  line-break: strict;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+.note-copy p + p { margin-top: .84em; }
+.brief .note-copy {
+  font-size: clamp(18px, 5.25cqw, 23px);
+  text-align: center;
+  text-wrap: balance;
+}
+.detailed .note-inner { padding: clamp(18px, 3.8cqh, 28px) 6%; }
+.detailed .note-header {
+  flex-direction: row;
+  justify-content: center;
+  gap: 20px;
+  text-align: left;
+}
+.detailed .note-portrait { width: clamp(50px, 15.5cqw, 68px); }
+.detailed .note-credit h3 { font-size: clamp(26px, 8cqw, 36px); }
+.detailed .note-from { margin-top: 3px; }
+.detailed .note-divider { margin: 12px 0; }
+.detailed .note-divider::before, .detailed .note-divider::after { flex: 1; }
+.detailed .note-divider .memory-branch { width: 35px; }
+.detailed .note-copy { font-size: clamp(17px, 4.6cqw, 19px); line-height: 1.73; letter-spacing: .005em; }
+.detailed .note-copy p + p { margin-top: .68em; }
+.memory-pager { position: relative; }
+.memory-book:not(.cover) .memory-caption span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.memory-book:not(.cover) .memory-caption {
+  margin-left: auto;
+  min-height: 42px;
+  padding: 0 10px;
+}
+.memory-book:not(.cover) .memory-caption small,
+.memory-pager .note-original { margin-top: 0; font: 13px var(--sans); color: #735328; }
+.memory-pager .note-original { margin-right: auto; padding: 0 10px; min-height: 42px; }
+.note-original::before {
+  display: inline-block;
+  margin: 0 16px 0 -9px;
+  height: .86em;
+  width: 1px;
+  content: "";
+  background: var(--rule);
+}
+.note-original:hover, .memory-caption:hover small { color: #254931; text-decoration: underline; text-underline-offset: 4px; }
+.note-progress {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: 2%;
+  width: 96%;
+  height: 1.5px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, #bc995477, #ae823c);
+}
+@media (max-width: 410px) {
+  .memory-book:not(.cover) .memory-caption small, .memory-pager .note-original { font-size: 12px; letter-spacing: 0; }
+  .memory-book:not(.cover) .memory-caption, .memory-pager .note-original { padding-inline: 3px; }
+  .note-original::before { margin: 0 7px 0 0; }
+  .note-inner { padding-inline: 6%; }
+}
+@container (max-height: 360px) {
+  .note-inner { padding: 14px 6%; }
+  .note-header { flex-direction: row; justify-content: center; text-align: left; gap: 15px; }
+  .note-portrait { width: 48px; }
+  .note-credit h3 { font-size: 24px; }
+  .note-from { margin-top: 3px; }
+  .note-divider { margin: 8px 0; }
+  .note-copy, .brief .note-copy { font-size: 17px; line-height: 1.64; }
+}
 
 /* The letter unfolds into its own scrollable page. The photo keeps its place. */
 .memory-letter {

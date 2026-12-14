@@ -37,17 +37,95 @@ export const OLIVE_WISHES = [
     // The first image is the illustrated index. Coordinates refer to each portrait on it.
     memoryBook: {
       cover: "assets/departments/secondary/cover.webp",
+      // The cover hotspots use percentages. Each portrait is a circular window
+      // [centre X, centre Y, diameter] in the original 941 × 1672 artwork.
       cards: [
-        { name: "Carl", word: "Visionary & Supportive", x: 17, y: 40 },
-        { name: "Kevin", word: "Inspire", x: 76, y: 40 },
-        { name: "Sherlock", word: "Brilliant", x: 77, y: 57 },
-        { name: "Isaac", word: "Compass", x: 15, y: 57 },
-        { name: "Diana", word: "Graceful", x: 64, y: 19 },
-        { name: "Jon", word: "Happiness", x: 59, y: 65 },
-        { name: "Jian", word: "Belief", x: 32, y: 65 },
-        { name: "Eddie", word: "Strong", x: 88, y: 23 },
-        { name: "Alan", word: "Energetic", x: 13, y: 23 },
-        { name: "Hao", word: "Evergreen", x: 31, y: 18 },
+        {
+          name: "Carl", word: "Visionary & Supportive", x: 17, y: 40,
+          portrait: [208, 223, 240],
+          text: `愿您始终拥有眺望远方的眼光，也拥有享受眼前风景的从容。
+
+感谢您给予团队探索的空间与成长的支持。`,
+        },
+        {
+          name: "Kevin", signature: "刘腾飞", word: "Inspire", x: 76, y: 40,
+          portrait: [179, 218, 226],
+          text: `2014年我来到公司的时候，还是一个做了七年注册会计师的人。当时因为我对股票投资感兴趣，您就愿意给一个没有二级市场从业经验的人机会，支持我去探索自己喜欢的领域。
+
+十多年来，从国内市场到全球市场，从分享成功的喜悦到共同面对失败的挑战，您始终给了我信任、空间和探索新事物的自由。
+
+这十多年，我觉得自己职业生涯中非常幸运的一件事，就是遇到了一位愿意尊重下属的兴趣、给下属充分的空间，并且支持大家不断探索新的可能性的领导。
+
+一个人能够把自己的兴趣变成事业，是一种幸运；而遇到一位愿意支持你把兴趣变成事业的领导，则是另一种幸运。
+
+所以，我想送给您的词是 Inspire。真正的 Inspire，不只是激励别人取得更好的成绩，更是帮助别人发现自己真正喜欢的事情，实现人生更多的可能性。
+
+祝您生日快乐，愿未来的日子里，您也有更多的时间和自由，去做自己喜欢的事情，去享受自己喜欢的生活。`,
+        },
+        {
+          name: "Sherlock", word: "Brilliant", x: 77, y: 57,
+          portrait: [203, 221, 248],
+          text: `定海神针，光彩照人，别人靠对冲管理风险，我们靠彭总。有您在，再大的波动也不慌。
+
+祝彭总生日快乐，谢谢您一直做团队的定海神针，愿您岁岁光彩照人，如橄榄树一样常青！`,
+        },
+        {
+          name: "Isaac", word: "Compass", x: 15, y: 57,
+          portrait: [204, 220, 227],
+          text: `今年9月，我们要和 Leonteq 谈一个赔付方案。还在梳理各种可能时，彭总已经把思路和底线给得很清楚——方案拿过去，对方当天就答应了。
+
+那一次我真正体会到什么是“快”和“准”：真正的判断力，不是在信息齐全后才敢拍板，而是在不确定里依然能定下方向，并且定得住。`,
+        },
+        {
+          name: "Diana", word: "Graceful", x: 64, y: 19,
+          portrait: [233, 234, 248],
+          text: `五月加入团队时，您留给我的第一印象就是沉稳、亲切、包容。
+
+有一次我新手做了一个低糖抹茶蛋糕，没想到您吃得很开心；后来您旅行回来，还特意给我带了星野的苹果派饼干，我把它分给了团队，大家都很开心。
+
+从那以后，我记住了您偏爱低糖、爱喝茶，也常常被您每周坚持去公司健身房锻炼的自律打动。您待人温和、做事从容，正是我心中 graceful 的样子。
+
+愿新的一岁，您有好茶相伴、身体健康，一如既往地优雅美好。`,
+        },
+        {
+          name: "Jon", word: "Happiness", x: 59, y: 65,
+          portrait: [212, 218, 250],
+          text: `“祝彭总生日快乐，岁岁欢愉，万事顺遂！也祝愿 Olive 在您的带领下蒸蒸日上，再创佳绩！”`,
+        },
+        {
+          name: "Jian", word: "Belief", x: 32, y: 65,
+          portrait: [201, 227, 211],
+          text: `2018年入职时，就被彭女神犀利的眼神、极快的思维和惊人的记忆力所折服。八年过去，发生了无数的事情，依然佩服您旺盛的生命力和面对压力时的韧性。
+
+回顾我入司这八年，几次重要的职业转折都有您递来的橄榄枝。2020年，从非标走向标准化二级；2024年，从研究走向团队管理；2026年，从人民币二级走向全球市场。
+
+每一次都是新的挑战，也都有您的信任、鼓励与支持。
+
+今年来到香港，您还惦记着让我早点租好房子，有一点家的感觉。这些工作之外的小小关心，我也一直记得。
+
+很幸运，在努力成为自己的路上，遇到了一位愿意相信我、给我机会的伯乐。
+
+愿新的一岁，彭女神依然锋芒与温柔兼具，有探索世界的无限能量，也有享受生活的自由与从容。`,
+        },
+        {
+          name: "Eddie", signature: "许家逸", word: "Strong", x: 88, y: 23,
+          portrait: [207, 236, 226],
+          text: `彭总，
+
+深蹲100KG指日可待！`,
+        },
+        {
+          name: "Alan", signature: "顾屿", word: "Energetic", x: 13, y: 23,
+          portrait: [219, 352, 166],
+          text: `愿彭女神永远活力满满，对世界保持好奇，对生活保持热爱。工作时能量无限，生活中也有玩不完的快乐！`,
+        },
+        {
+          name: "Hao", signature: "朱昊", word: "Evergreen", x: 31, y: 18,
+          portrait: [244, 348, 281],
+          text: `愿您如橄榄树一样，四季常青，岁月常新。
+
+始终拥有健康、平静与生生不息的力量。`,
+        },
       ].map(card => ({ ...card, src: `assets/departments/secondary/${card.name.toLowerCase()}.webp` })),
     },
     message: `The Olive Tree of Memories
