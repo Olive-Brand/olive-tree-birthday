@@ -24,8 +24,10 @@ export const OLIVE_WISHES = [
     department: "一级基金部",
     division: "Primary Markets · Olive",
     initials: "一级",
-    photoUrl: null,
-    message: "愿时光赋予您源源不断的灵感与从容，在每一个重要节点都收获丰盈与喜悦。祝彭总生日快乐！",
+    photoUrl: "assets/departments/dept-02-primary-five-flower-lake.webp",
+    photoLayout: "poster",
+    photoAlt: "一级基金部五位同事在五花海湖畔的水彩合影。",
+    message: "十年同行，有幸一起看过最美的风景，也一起走过最好的时光。祝我们的彭女士生日快乐，愿往后的日子，继续闪闪发光，被爱包围，也拥有更多美好与远方！",
   },
   {
     id: 2,

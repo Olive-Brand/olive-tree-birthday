@@ -1,4 +1,4 @@
-import { OLIVE_WISHES } from "./wishes-data.js?v=6936164dadba";
+import { OLIVE_WISHES } from "./wishes-data.js?v=35f7e9a21812";
 import { StardustEngine } from "./particles.js";
 import { MemoryBook } from "./memory-book.js?v=e8cfde5a5ed3";
 import { OliveAudio } from "./audio.js";
