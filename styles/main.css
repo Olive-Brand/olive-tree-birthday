@@ -2128,6 +2128,16 @@ body[data-scene="wish"] .has-photo .dept-photo-expand:not([hidden]) {
   text-align: center;
   text-wrap: balance;
 }
+[data-variant="real-estate"] .is-letter span:nth-child(2) {
+  max-width: 20.5em;
+  margin-inline: auto;
+}
+@media (max-width: 350px) {
+  [data-variant="real-estate"] .is-letter span:last-child {
+    margin-inline: -7px;
+    letter-spacing: 0;
+  }
+}
 [data-variant="olive-ai"] .is-letter span:last-child {
   color: #795720;
   font-size: .94em;
