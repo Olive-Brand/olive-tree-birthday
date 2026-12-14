@@ -11,7 +11,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="styles/main.css" />
-  <link rel="stylesheet" href="styles/memory-book.css?v=8c3a6a26b711" />
+  <link rel="stylesheet" href="styles/memory-book.css?v=2316b75231a5" />
 </head>
 <body data-scene="intro">
 
@@ -465,6 +465,19 @@
                 </div>
               </article>
             </div>
+            <button type="button" class="memory-packet" aria-label="跳过拆封动画" hidden>
+              <span class="pack-stack" aria-hidden="true">
+                <span class="pack-back pack-back-left"></span>
+                <span class="pack-back pack-back-right"></span>
+                <span class="pack-face">
+                  <img alt="" draggable="false">
+                  <span class="pack-gloss"></span>
+                </span>
+                <span class="pack-ribbon ribbon-left"></span>
+                <span class="pack-ribbon ribbon-right"></span>
+                <span class="pack-stamp"></span>
+              </span>
+            </button>
             <button class="memory-icon memory-enlarge" type="button" aria-label="放大查看" title="放大查看">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
             </button>
@@ -520,19 +533,6 @@
         <button class="memory-department-next" type="button" lang="en"></button>
       </footer>
     </div>
-    <button type="button" class="memory-packet" aria-label="跳过拆封动画" hidden>
-      <span class="pack-stack" aria-hidden="true">
-        <span class="pack-back pack-back-left"></span>
-        <span class="pack-back pack-back-right"></span>
-        <span class="pack-face">
-          <img alt="" draggable="false">
-          <span class="pack-gloss"></span>
-        </span>
-        <span class="pack-ribbon ribbon-left"></span>
-        <span class="pack-ribbon ribbon-right"></span>
-        <span class="pack-stamp"></span>
-      </span>
-    </button>
   </dialog>
   <dialog id="memory-viewer" class="memory-viewer" aria-label="放大查看祝福卡" lang="zh-CN">
     <div class="memory-viewport" tabindex="0"><img draggable="false" alt="" /></div>
@@ -545,6 +545,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="scripts/app.js"></script>
+  <script type="module" src="scripts/app.js?v=88813c25ac94"></script>
 </body>
 </html>

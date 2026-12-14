@@ -245,6 +245,7 @@ button.memory-enlarge {
   max-width: none;
   pointer-events: none;
   -webkit-user-drag: none;
+  display: block;
 }
 .note-credit h3 {
   font: italic 600 32px/1.06 var(--roman);
@@ -644,6 +645,7 @@ button.memory-replay {
 }
 .memory-replay:hover { color: #224b2e; }
 button.memory-packet {
+  overflow: hidden;
   display: grid;
   place-items: center;
   position: absolute;
@@ -659,7 +661,7 @@ button.memory-packet {
   position: relative;
   display: block;
   width: min(68vw, 48vh, 410px);
-  width: min(78cqw, 54cqh, 422px);
+  width: min(75cqw, 58cqh, 370px);
   aspect-ratio: 3 / 4;
   isolation: isolate;
 }

@@ -1,11 +1,11 @@
-import { AlbumMotion } from "./album-motion.js";
+import { AlbumMotion } from "./album-motion.js?v=30203a51f342";
 
-// One visible-time clock for both pages. It never advances behind the original
-// artwork, during the pack reveal, or while the tab is in the background.
-const COVER_MS = 6500;
-const CARD_MS = 14000;
-const PAPER_PX_PER_SECOND = 11;
-const READ_DELAY_MS = 3200;
+// Only time spent on the visible page counts. The letter and the pack have
+// independent clocks: a slow cover download never delays the envelope.
+const CARD_MS = 3000;
+const BOTTOM_MS = 1500;
+const PAPER_PX_PER_SECOND = 16;
+const CARD_LEAD_MS = 1450;
 
 class AlbumReading {
   constructor(album) {
@@ -13,9 +13,9 @@ class AlbumReading {
     this.progress = album.book.querySelector(".note-progress");
     this.frame = time => {
       if (!album.book.open) return;
-      const dt = this.last == null ? 0 : Math.min(time - this.last, 100);
+      const dt = this.last == null ? 0 : Math.max(0, time - this.last);
       this.last = time;
-      if (!document.hidden && !album.viewer.open && !album.motion.pack) this.tick(dt);
+      if (!document.hidden && !album.viewer.open) this.tick(dt);
       if (album.book.open) this.id = requestAnimationFrame(this.frame);
     };
     const interact = (element, hold) => {
@@ -26,8 +26,11 @@ class AlbumReading {
         if (["ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown", " "].includes(event.key)) hold();
       });
     };
-    interact(album.paper, () => this.letterWait = 10000);
-    interact(album.note, () => this.cardWait = 10000);
+    interact(album.paper, () => this.letterWait = 2400);
+    interact(album.note, () => {
+      this.cardWait = 2400;
+      this.atBottom = 0;
+    });
     album.book.addEventListener("pointerdown", event => {
       this.held = event.target.closest(".memory-album, .memory-letter");
     });
@@ -41,7 +44,6 @@ class AlbumReading {
   start() {
     this.stop();
     this.resetCard();
-    this.openIn = 620;
     this.last = null;
     this.id = requestAnimationFrame(this.frame);
   }
@@ -50,77 +52,74 @@ class AlbumReading {
     if (this.id != null) cancelAnimationFrame(this.id);
     this.id = null;
     this.held = null;
-    this.openIn = null;
   }
 
   resetCard() {
     this.elapsed = 0;
     this.cardWait = 0;
+    this.atBottom = 0;
     this.cardY = 0;
-    this.cardFrom = 0;
-    const { index, pages, note } = this.album;
-    const length = pages[index].text?.length || 0;
-    this.duration = !index ? COVER_MS : CARD_MS + (length > 210 ? 2000 : length > 100 ? 1000 : 0);
-    note.scrollTop = 0;
+    this.album.note.scrollTop = 0;
     this.progress.style.transform = "scaleX(0)";
   }
 
   resetLetter() {
-    this.openIn = null;
     this.letterY = 0;
-    this.letterWait = READ_DELAY_MS;
+    this.letterWait = 550;
   }
 
   tick(dt) {
     const a = this.album;
-    const still = a.motion.reduced.matches && !a.motion.optIn;
-    if (this.openIn != null && !this.held) {
-      this.openIn -= dt;
-      if (this.openIn <= 0 || still) a.setLetter(true, true, true);
-    }
-    if (still) return;
+    if (a.motion.reduced.matches && !a.motion.optIn) return;
     const selection = window.getSelection();
     const busy = el => el === this.held || (selection && !selection.isCollapsed && el.contains(selection.anchorNode));
 
     if (!a.letter.hidden && !a.motion.folding && !busy(a.paper.parentElement)) {
-      // Accumulate sub-pixel offsets separately. scrollTop can round to whole pixels.
       if (this.letterWait > 0) {
         this.letterWait -= dt;
         this.letterY = a.paper.scrollTop;
       } else {
         const bottom = a.paper.scrollHeight - a.paper.clientHeight;
         if (this.letterY < bottom) {
-          this.letterY = Math.min(bottom, this.letterY + dt * PAPER_PX_PER_SECOND / 1000);
+          this.letterY = Math.min(bottom, this.letterY + Math.min(dt, 100) * PAPER_PX_PER_SECOND / 1000);
           if (Math.round(this.letterY) !== a.paper.scrollTop) a.paper.scrollTop = Math.round(this.letterY);
         }
       }
     }
 
-    // On phones, a hidden album keeps its place until the reader returns to it.
-    if ((a.narrow.matches && (!a.letter.hidden || a.motion.folding)) ||
+    if (a.motion.pack || (a.narrow.matches && (!a.letter.hidden || a.motion.folding)) ||
         busy(a.album) || a.motion.dragged || a.motion.snap) return;
     if (this.cardWait > 0) {
       this.cardWait -= dt;
       this.cardY = a.note.scrollTop;
-      this.cardFrom = this.elapsed;
       return;
     }
+
     this.elapsed += dt;
-    if (this.elapsed >= this.duration) {
-      a.showCard(a.index + 1, true, true);
-      return;
+    const end = a.index ? Math.max(0, a.note.scrollHeight - a.note.clientHeight) : 0;
+    let fraction;
+    if (end <= 1) {
+      // The cover and every message that fits use the same three-second beat.
+      fraction = this.elapsed / CARD_MS;
+      if (fraction >= 1) return a.showCard(a.index + 1, true, true);
+    } else {
+      // Measure the rendered card, not its character count. Allow the heading
+      // and the first lines to settle, and show the last line for a full 1.5 s.
+      const speed = Math.max(36, end / 8.8);
+      const lead = Math.min(this.elapsed, CARD_LEAD_MS);
+      const started = this.elapsed > CARD_LEAD_MS && !a.motion.slide;
+      if (started && a.note.scrollTop >= end - .5) {
+        this.atBottom += dt;
+        if (this.atBottom >= BOTTOM_MS) return a.showCard(a.index + 1, true, true);
+      } else if (started) {
+        this.atBottom = 0;
+        this.cardY = Math.min(end, this.cardY + Math.min(dt, this.elapsed - lead, 100) * speed / 1000);
+        if (Math.round(this.cardY) !== a.note.scrollTop) a.note.scrollTop = Math.round(this.cardY);
+      }
+      fraction = (lead + a.note.scrollTop * 1000 / speed + this.atBottom) /
+        (CARD_LEAD_MS + end * 1000 / speed + BOTTOM_MS);
     }
-    this.progress.style.transform = "scaleX(" + (this.elapsed / this.duration) + ")";
-    // A long message must reach its last line before the card turns. Leave
-    // quiet time at both ends, and adapt the distance to the actual type size.
-    if (a.index && this.elapsed > 2400 && !a.motion.slide) {
-      const end = a.note.scrollHeight - a.note.clientHeight;
-      if (end <= this.cardY) return;
-      const start = Math.max(this.cardFrom, 2400);
-      const fraction = Math.min(1, (this.elapsed - start) / Math.max(1, this.duration - start - 2500));
-      const y = Math.round(this.cardY + (end - this.cardY) * fraction);
-      if (a.note.scrollTop !== y) a.note.scrollTop = y;
-    }
+    this.progress.style.transform = "scaleX(" + Math.min(1, fraction) + ")";
   }
 }
 
@@ -156,8 +155,7 @@ export class MemoryBook {
       this.motion.stop();
       this.setLetter(false, false);
       this.showCard(0, false);
-      this.motion.unwrap(this.pages[0].src);
-      this.reading.start();
+      this.reveal();
     };
     find(".memory-close").onclick = onDismiss;
     find(".memory-department-next").onclick = onContinue;
@@ -262,11 +260,19 @@ export class MemoryBook {
     this.setLetter(false, false);
     this.showCard(0, false);
     this.book.showModal();
-    this.motion.unwrap(cover);
+    this.reveal();
+  }
+
+  reveal() {
     this.reading.start();
+    this.pendingPack = this.narrow.matches;
+    // The seal lifts in the very same interaction that opens this leaf.
+    this.setLetter(true, true, true);
+    if (!this.pendingPack) this.motion.unwrap(this.pages[0].src);
   }
 
   close() {
+    this.pendingPack = false;
     this.reading.stop();
     this.motion.stop();
     if (this.viewer.open) this.viewer.close();
@@ -282,6 +288,16 @@ export class MemoryBook {
   setLetter(open, animate = true, automatic = false) {
     if (animate && open === this.letter.hidden) {
       this.motion.fold(open, this.paper, this.envelope, () => this.setLetter(open, false, automatic));
+      if (!open && this.pendingPack) {
+        this.pendingPack = false;
+        // On narrow screens, reveal the pack the first time the cards appear.
+        const show = () => {
+          if (this.book.open && this.narrow.matches && this.letter.hidden && !this.index && !this.viewer.open)
+            this.motion.unwrap(this.pages[0].src);
+        };
+        if (this.motion.folding) this.motion.folding.settled.then(show);
+        else show();
+      }
       return;
     }
     this.book.classList.toggle("reading", open);
@@ -307,12 +323,16 @@ export class MemoryBook {
     this.original.hidden = !isNote;
     if (!isNote) return;
     const { text, portrait: [cx, cy, diameter], name, signature, word } = page;
-    const portrait = this.note.querySelector(".note-portrait img");
+    // Use a fresh image so a slow load cannot show the previous face with
+    // the new coordinates while the next original is decoding.
+    const portrait = document.createElement("img");
+    portrait.alt = "";
+    portrait.draggable = false;
     // A small viewport inside the illustrated oval keeps the real face intact.
     portrait.style.width = 94100 / diameter + "%";
     portrait.style.left = (50 - 100 * cx / diameter) + "%";
     portrait.style.top = (50 - 100 * cy / diameter) + "%";
-    portrait.hidden = false;
+    this.note.querySelector(".note-portrait").replaceChildren(portrait);
     portrait.onerror = () => { portrait.hidden = true; };
     portrait.src = page.src;
     portrait.parentElement.dataset.initial = name[0];
@@ -329,7 +349,6 @@ export class MemoryBook {
   }
 
   showCard(index, animate = true, automatic = false) {
-    if (animate && this.narrow.matches) this.reading.openIn = null;
     const moveFocus = !this.viewer.open && (this.portraits.contains(document.activeElement)
       || [this.note, this.original, this.enlarge, this.image.parentElement].includes(document.activeElement));
     const count = this.pages.length;

@@ -30,7 +30,7 @@ class PaperSequence {
     this.tracks = [];
   }
   add(node, frames, duration, delay = 0, easing = PAPER_EASE) {
-    const speed = this.reverseAt ? .72 : 1;
+    const speed = this.reverseAt ? .72 : (this.speed ?? 1);
     const start = this.reverseAt ? this.reverseAt - delay - duration : delay;
     this.tracks.push(node.animate(frames, {
       duration: duration * speed, delay: Math.max(0, start) * speed, fill: "both", easing,
@@ -75,6 +75,8 @@ export class AlbumMotion {
       if (this[key] === seq) this[key] = null;
       cleanup();
     }, reverseAt);
+    if (key === "pack") seq.speed = .74;
+    if (key === "folding" && !reverseAt) seq.speed = .8;
     this[key] = seq;
     return seq;
   }
@@ -85,10 +87,9 @@ export class AlbumMotion {
   }
 
   unwrap(src) {
-    this.stop();
+    this.finish("pack");
     if (!this.enabled) return;
     const packet = this.packet;
-    const pages = this.book.querySelector(".memory-pages");
     const art = packet.querySelector(".pack-face img");
     const stack = packet.querySelector(".pack-stack");
     art.src = src;
@@ -99,23 +100,21 @@ export class AlbumMotion {
     const dy = to.top + to.height / 2 - from.top - from.height / 2;
     const scale = to.width / from.width;
     const arrive = `translate3d(${dx}px,${dy}px,0) scale(${scale})`;
-    pages.inert = true;
-    pages.style.visibility = "hidden";
+    // The packet only covers the card stage. Both pages remain interactive.
+    stack.style.visibility = "hidden";
     this.face.style.visibility = "hidden";
-    packet.focus({ preventScroll: true });
     let timer;
     const seq = this.sequence("pack", () => {
       window.clearTimeout(timer);
       const restoreFocus = document.activeElement === packet;
       packet.hidden = true;
-      pages.inert = false;
-      pages.style.visibility = this.face.style.visibility = "";
+      stack.style.visibility = this.face.style.visibility = "";
       if (restoreFocus) this.book.querySelector(".memory-forward").focus({ preventScroll: true });
     });
     const start = () => {
       if (this.pack !== seq || seq.tracks.length) return;
       window.clearTimeout(timer);
-      pages.style.visibility = "";
+      stack.style.visibility = "";
       // Seat the wrapped pack, then peel the seal away from its centre.
       seq.add(stack, [
         { opacity: 0, transform: "translateY(24%) rotate(-9deg) scale(.68)" },
@@ -160,20 +159,12 @@ export class AlbumMotion {
         { transform: "perspective(1100px) translateY(-8%) rotateX(-11deg) rotateZ(-3deg) scale(1.06)", offset: .34 },
         { transform: arrive },
       ], 810, 1140);
-      seq.add(pages, [
-        { opacity: 0, transform: "perspective(1600px) rotateX(12deg) scale(.76)" },
-        { opacity: 1, transform: "none" },
-      ], 620, 1220);
-      seq.add(this.book.querySelector(".memory-letter"), [
-        { opacity: 0, transform: "perspective(1200px) rotateY(-58deg) translateX(-15%)", transformOrigin: "left center" },
-        { opacity: 1, transform: "none", transformOrigin: "left center" },
-      ], 600, 1380);
       seq.play();
     };
     // Avoid playing the whole reveal over a blank cover on slow connections.
     if (art.complete && art.naturalWidth) start();
     else if (art.decode) {
-      timer = window.setTimeout(start, 1800);
+      timer = window.setTimeout(start, 450);
       art.decode().then(start, start);
     } else start();
   }
@@ -194,6 +185,7 @@ export class AlbumMotion {
     const note = this.face.querySelector(".memory-note");
     const hasNote = !expanded && !note.hidden;
     const card = layer(host, "card-leaving", hasNote ? "div" : "img");
+    place(card, box, bounds(host));
     if (hasNote) {
       // Animate the exact text layout being read, including its scroll position.
       const copy = note.cloneNode(true);
@@ -205,7 +197,6 @@ export class AlbumMotion {
       card.src = image.src;
       card.alt = "";
     }
-    place(card, box, bounds(host));
     return { card, target, direction, drag, expanded };
   }
 
@@ -217,12 +208,12 @@ export class AlbumMotion {
       { transform: drag || "none", opacity: 1 },
       { transform: `perspective(1050px) translate3d(${-side * 29}%,-7%,36px) rotateY(${side * 19}deg) rotateZ(${-side * 9}deg)`, opacity: 1, offset: .50 },
       { transform: `perspective(1050px) translate3d(${-side * 87}%,2%,0) rotateY(${side * 56}deg) rotateZ(${-side * 16}deg)`, opacity: 0 },
-    ], automatic ? 960 : 560);
+    ], automatic ? 510 : 560);
     seq.add(target, [
       { transform: `perspective(1100px) translate3d(${side * 24}%,5%,-105px) rotateY(${-side * 22}deg) rotateZ(${side * 7}deg)`, opacity: .45 },
       { transform: `perspective(1100px) translate3d(${side * 8}%,-2%,0) rotateY(${-side * 8}deg) rotateZ(${side * 2}deg)`, opacity: 1, offset: .63 },
       { transform: "none", opacity: 1 },
-    ], automatic ? 1030 : 610);
+    ], automatic ? 570 : 610);
     seq.add(expanded ? this.viewer.querySelector(".memory-viewer-title") : caption,
       [{ transform: `translateX(${side * 16}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], 320, 180, PAPER_LAND);
     seq.play();
@@ -253,12 +244,14 @@ export class AlbumMotion {
 
   // Capture the closed and open geometry on either side of the layout change.
   fold(open, paper, envelope, commit) {
-    this.finish("pack");
     this.finish("folding");
     if (!this.enabled) { commit(); return; }
     const spread = paper.closest(".memory-spread");
     const narrow = window.matchMedia("(max-width: 740px)").matches;
-    if (narrow) this.finish("slide");
+    if (narrow) {
+      this.finish("pack");
+      this.finish("slide");
+    }
     let jacket, sheet, copy, scroll;
     const measureSheet = () => {
       sheet = bounds(paper);
