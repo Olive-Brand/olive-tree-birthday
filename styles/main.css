@@ -2079,6 +2079,77 @@ body[data-scene="golden"] .gallery-hud {
 @keyframes poster-glint { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes poster-words { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
+/* Keep the whole photograph, including its title, and every signature. */
+[data-variant="real-estate"] .dept-photo-stage { aspect-ratio: 4 / 3; }
+[data-variant="olive-ai"] .dept-photo-stage { aspect-ratio: 836 / 1280; }
+[data-variant="olive-ai"] .has-photo .dept-photo-stage { background: #15291c; }
+.dept-photo-expand { display: none; }
+body[data-scene="wish"] .has-photo .dept-photo-expand:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  width: 100%;
+  padding: 6px;
+  background: transparent;
+  border: none;
+  cursor: zoom-in;
+}
+.dept-photo-expand:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
+.dept-photo-expand svg {
+  width: 27px;
+  height: 27px;
+  padding: 5px;
+  background: #081f16bd;
+  border-radius: 50%;
+  border: 1px solid #f9e4a66b;
+  color: #fff8de;
+}
+.dept-photo-expand:hover svg { background: #081f16; }
+#wish-art-viewer .memory-viewport.zoomed img { width: auto; min-width: min(185vw, 155dvh); }
+
+/* Letters follow the sender's paragraphs instead of wrapping sentence by sentence. */
+.has-poster .wish-message.is-letter {
+  white-space: normal;
+  text-align: justify;
+  text-wrap: pretty;
+  line-height: 1.7;
+  letter-spacing: .012em;
+}
+.wish-message.is-letter span { display: block; }
+.wish-message.is-letter span + span { margin-top: .62em; }
+.wish-message.is-letter span:first-child,
+[data-variant="olive-ai"] .is-letter span:nth-last-child(2) {
+  font-weight: 600;
+  color: #31482f;
+}
+[data-variant="real-estate"] .is-letter span:is(:first-child, :last-child) {
+  text-align: center;
+  text-wrap: balance;
+}
+[data-variant="olive-ai"] .is-letter span:last-child {
+  color: #795720;
+  font-size: .94em;
+  text-align: right;
+}
+[data-variant="olive-ai"] .quote-ornament { display: none; }
+@media (min-width: 961px) {
+  .wish-card[data-variant="olive-ai"] { width: min(64vw, 864px); }
+  [data-variant="olive-ai"] .wish-card-inner {
+    grid-template-columns: 42% minmax(0, 1fr);
+  }
+  [data-variant="olive-ai"] .wish-message.is-letter { font-size: clamp(16px, 1.25vw, 17.5px); }
+}
+@media (min-width: 961px) and (max-height: 790px) {
+  .wish-card[data-variant="real-estate"] .dept-photo-mat { width: min(100%, max(225px, 49dvh)); }
+  .has-poster .wish-message.is-letter { font-size: 16px; line-height: 1.58; }
+}
+@media (max-width: 960px) {
+  [data-variant="olive-ai"] .dept-photo-mat { width: min(100%, 340px); }
+  [data-variant="olive-ai"] .wish-quote-wrap { padding: 0 2px; }
+}
+
 /* Dual landscape cards use the standard wish frame, with controls clear of the artwork. */
 .dept-photo-mat.has-photo-pair { margin-bottom: 0; }
 .has-photo-pair .dept-photo-stage { aspect-ratio: 16 / 9; }

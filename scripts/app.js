@@ -1,4 +1,4 @@
-import { OLIVE_WISHES } from "./wishes-data.js?v=25cd1672b990";
+import { OLIVE_WISHES } from "./wishes-data.js?v=b7ba775be43e";
 import { StardustEngine } from "./particles.js";
 import { MemoryBook } from "./memory-book.js?v=080dd7d14515";
 import { OliveAudio } from "./audio.js";
@@ -7,6 +7,41 @@ const TOTAL_LEAVES = OLIVE_WISHES.length; // 22
 const SVG_NS = "http://www.w3.org/2000/svg";
 const IMG_W = 2720;
 const IMG_H = 1530;
+
+/** A single photo can be read at full size without starting the secondary album. */
+function bindPhotoViewer(trigger, viewer, currentPhoto) {
+  const pane = viewer.querySelector(".memory-viewport");
+  const zoom = viewer.querySelector(".memory-zoom");
+  const title = viewer.querySelector(".memory-viewer-title");
+  function setZoom(large, x = .5, y = .5) {
+    pane.classList.toggle("zoomed", large);
+    zoom.textContent = large ? "适屏" : "放大";
+    zoom.setAttribute("aria-pressed", String(large));
+    pane.scrollLeft = large ? x * pane.scrollWidth - pane.clientWidth / 2 : 0;
+    pane.scrollTop = large ? y * pane.scrollHeight - pane.clientHeight / 2 : 0;
+  }
+  trigger.onclick = () => {
+    const source = currentPhoto();
+    if (trigger.hidden || !source.classList.contains("is-ready")) return;
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    image.draggable = false;
+    image.onclick = event => {
+      const box = image.getBoundingClientRect();
+      setZoom(!pane.classList.contains("zoomed"),
+        (event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
+    };
+    pane.replaceChildren(image);
+    title.textContent = trigger.getAttribute("aria-label");
+    viewer.showModal();
+    setZoom(false);
+  };
+  zoom.onclick = () => setZoom(!pane.classList.contains("zoomed"));
+  viewer.querySelector(".memory-close").onclick = () => viewer.close();
+  viewer.onclose = () => { if (!viewer.open) pane.replaceChildren(); };
+  viewer.onclick = event => { if (event.target === pane) viewer.close(); };
+}
 
 /** Keep the current department's crest visible until its own artwork is ready. */
 function watchPhotos(frame, images, onChange) {
@@ -363,6 +398,9 @@ class OliveTreeSanctuary {
     this.saveKeepsakeBtn.addEventListener("click", () => this.exportKeepsakeCard());
     this.wishClose.addEventListener("click", () => this.closeWish());
     this.wishNext.addEventListener("click", () => this.discoverNextWish());
+    this.artExpand = document.getElementById("wish-art-expand");
+    this.artViewer = document.getElementById("wish-art-viewer");
+    bindPhotoViewer(this.artExpand, this.artViewer, () => this.wishPhotoImg);
 
     this.drawerToggle.addEventListener("click", () => this.toggleDrawer());
     this.drawerClose.addEventListener("click", () => this.closeDrawer());
@@ -409,7 +447,7 @@ class OliveTreeSanctuary {
     });
 
     window.addEventListener("keydown", (e) => {
-      if (this.memory.book.open) return;
+      if (this.memory.book.open || this.artViewer.open) return;
       if (e.key === "Escape") {
         if (this.drawer.classList.contains("is-open")) this.closeDrawer();
         else if (this.scene === "wish") this.closeWish();
@@ -573,6 +611,10 @@ class OliveTreeSanctuary {
     this.wishCard.classList.toggle("has-poster", wish.photoLayout === "poster");
     this.wishCard.classList.toggle("has-portrait", wish.photoOrientation === "portrait");
     this.wishCard.dataset.variant = wish.cardVariant || "";
+    this.artExpand.hidden = !wish.photoZoom;
+    if (wish.photoZoom) this.artExpand.setAttribute("aria-label", wish.department + " · 查看大图");
+    const paragraphs = wish.messageLayout === "paragraphs";
+    this.wishMessage.classList.toggle("is-letter", paragraphs);
     this.wishCardTilt.scrollTop = 0;
     if (wish.memoryBook) {
       this.memory.open(wish, badge, nextLabel);
@@ -611,7 +653,9 @@ class OliveTreeSanctuary {
         this.wishMessage.replaceChildren();
         lines.forEach((line, n) => {
           if (n) this.wishMessage.append("\n");
-          for (const sentence of line.match(phrasePattern) || [line]) {
+          if (!line) return;
+          const phrases = paragraphs ? [line] : line.match(phrasePattern) || [line];
+          for (const sentence of phrases) {
             const phrase = document.createElement("span");
             phrase.textContent = sentence;
             this.wishMessage.append(phrase);
