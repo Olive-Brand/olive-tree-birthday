@@ -2168,10 +2168,13 @@ body[data-scene="wish"] .has-photo .dept-photo-expand:not([hidden]) {
 [data-variant="fund-ops"] .is-letter span:last-child {
   color: #31482f;
   text-align: left;
-  text-wrap: balance;
+  max-width: 14.5em;
+  text-wrap: wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 @media (min-width: 961px) {
-  .wish-card[data-variant="fund-ops"] { width: min(58vw, 792px); }
+  .wish-card[data-variant="fund-ops"] { width: min(54vw, 792px); }
   .wish-card[data-variant="fund-ops"] .wish-card-inner {
     grid-template-columns: 46% minmax(0, 1fr);
     max-height: calc(100dvh - 136px);
@@ -2193,26 +2196,26 @@ body[data-scene="wish"] .has-photo .dept-photo-expand:not([hidden]) {
 }
 @media (min-width: 961px) {
   /* Keep the tree title and navigation grouped on its side of the spread. */
-  body[data-scene="wish"]:has(.wish-card[data-variant="film"]) .corner-mark {
+  body[data-scene="wish"]:has(.wish-card:is([data-variant="film"], [data-variant="fund-ops"])) .corner-mark {
     opacity: 0;
     transition-delay: 0s;
     transition-duration: .2s;
   }
-  body[data-scene="wish"]:has(.wish-card[data-variant="film"]) #stardust-canvas { z-index: 5; }
-  body[data-scene="wish"]:has(.wish-card[data-variant="film"]) .floating-masthead {
+  body[data-scene="wish"]:has(.wish-card:is([data-variant="film"], [data-variant="fund-ops"])) #stardust-canvas { z-index: 5; }
+  body[data-scene="wish"]:has(.wish-card:is([data-variant="film"], [data-variant="fund-ops"])) .floating-masthead {
     transform: translate3d(calc(-50% - 26vw), -8px, 0) scale(.84);
     filter: drop-shadow(0 1px 3px #03130e) drop-shadow(0 0 9px #03130e);
   }
-  body[data-scene="wish"]:has(.wish-card[data-variant="film"]) .gallery-hud {
+  body[data-scene="wish"]:has(.wish-card:is([data-variant="film"], [data-variant="fund-ops"])) .gallery-hud {
     transform: translate3d(calc(-50% - 27vw), 0, 0);
     transition-delay: 0s;
   }
   .wish-card[data-variant="film"] .wish-card-inner { max-height: calc(100dvh - 144px); }
 }
 @media (min-width: 961px) and (max-width: 1570px) {
-  body[data-scene="wish"]:has(.wish-card[data-variant="film"]) .constellation-dots { display: none; }
-  body[data-scene="wish"]:has(.wish-card[data-variant="film"]) .gallery-hud { gap: 8px; padding-inline: 12px; }
-  body[data-scene="wish"]:has(.wish-card[data-variant="film"]) .hud-pill { padding-inline: 10px; font-size: 14px; }
+  body[data-scene="wish"]:has(.wish-card:is([data-variant="film"], [data-variant="fund-ops"])) .constellation-dots { display: none; }
+  body[data-scene="wish"]:has(.wish-card:is([data-variant="film"], [data-variant="fund-ops"])) .gallery-hud { gap: 8px; padding-inline: 12px; }
+  body[data-scene="wish"]:has(.wish-card:is([data-variant="film"], [data-variant="fund-ops"])) .hud-pill { padding-inline: 10px; font-size: 14px; }
 }
 [data-variant="film"] .wish-card-inner {
   padding: 18px 22px 16px;
