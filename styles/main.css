@@ -2168,11 +2168,18 @@ body[data-scene="wish"] .has-photo .dept-photo-expand:not([hidden]) {
 }
 @media (min-width: 961px) {
   /* Keep the tree title and navigation grouped on its side of the spread. */
+  body[data-scene="wish"]:has(.wish-card[data-variant="film"]) .corner-mark {
+    opacity: 0;
+    transition-delay: 0s;
+    transition-duration: .2s;
+  }
+  body[data-scene="wish"]:has(.wish-card[data-variant="film"]) #stardust-canvas { z-index: 5; }
   body[data-scene="wish"]:has(.wish-card[data-variant="film"]) .floating-masthead {
-    transform: translate3d(calc(-50% - 28vw), -8px, 0) scale(.84);
+    transform: translate3d(calc(-50% - 26vw), -8px, 0) scale(.84);
+    filter: drop-shadow(0 1px 3px #03130e) drop-shadow(0 0 9px #03130e);
   }
   body[data-scene="wish"]:has(.wish-card[data-variant="film"]) .gallery-hud {
-    transform: translate3d(calc(-50% - 28vw), 0, 0);
+    transform: translate3d(calc(-50% - 27vw), 0, 0);
     transition-delay: 0s;
   }
   .wish-card[data-variant="film"] .wish-card-inner { max-height: calc(100dvh - 144px); }
