@@ -2161,6 +2161,168 @@ body[data-scene="wish"] .has-photo .dept-photo-expand:not([hidden]) {
   [data-variant="olive-ai"] .wish-quote-wrap { padding: 0 2px; }
 }
 
+/* A moving picture in the same gold photo mount. Keep its controls outside
+   the artwork so the signatures and small type are never covered. */
+.wish-card[data-variant="film"] {
+  width: min(64vw, 884px, max(520px, 177dvh - 654px));
+}
+[data-variant="film"] .wish-card-inner {
+  max-height: calc(100dvh - 104px);
+  padding: 18px 22px 16px;
+}
+[data-variant="film"] .card-topbar { margin-bottom: 10px; }
+[data-variant="film"] .dept-photo-mat {
+  width: 100%;
+  margin-bottom: 9px;
+  padding-bottom: 0;
+}
+[data-variant="film"] .dept-photo-mat .dept-photo-stage {
+  aspect-ratio: 580 / 327;
+  background: #16211a;
+  cursor: pointer;
+  border: 0;
+}
+[data-variant="film"] .dept-photo-placeholder,
+[data-variant="film"] .card-foil-sheen,
+[data-variant="film"] .card-sprig,
+[data-variant="film"] .quote-ornament,
+body[data-scene="wish"] [data-variant="film"] .dept-photo-stage::after { display: none; }
+body[data-scene="wish"] [data-variant="film"] .dept-photo-mat {
+  animation: film-arrive .66s var(--ease-luxury) both;
+}
+@keyframes film-arrive {
+  from { opacity: 0; transform: translateY(5px) scale(.99); }
+  to { opacity: 1; transform: none; }
+}
+.wish-film, .film-ending {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0;
+}
+.wish-film.has-frame { opacity: 1; background: #16211a; }
+.film-ending { transition: opacity .48s ease; }
+[data-film="ended"] .film-ending, [data-film="retry"] .film-ending { opacity: 1; }
+[data-film="retry"] .wish-film { opacity: 0; }
+[data-variant="film"] .dept-identity { margin: 0 0 5px; }
+[data-variant="film"] .wish-dept-title { font-size: clamp(21px, 1.65vw, 26px); }
+[data-variant="film"] .dept-divider { margin-top: 4px; }
+[data-variant="film"] .wish-quote-wrap { margin-bottom: 12px; }
+[data-variant="film"] .wish-message {
+  display: grid;
+  place-items: center;
+  line-height: 1.55;
+  letter-spacing: .05em;
+  color: #34422f;
+}
+[data-variant="film"] .film-line {
+  grid-area: 1 / 1;
+  transition: opacity .34s ease, transform .5s var(--ease-luxury);
+}
+.film-line[aria-hidden="true"] { opacity: 0; transform: translateY(4px); }
+.film-line[aria-hidden="false"] { transition-delay: .24s; }
+[data-variant="film"] .wish-footer { padding-top: 10px; }
+.film-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  color: #705626;
+}
+.film-controls button {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  width: 38px;
+  flex-shrink: 0;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+.film-controls svg { width: 19px; height: 19px; }
+.film-toggle svg { fill: currentColor; }
+.film-controls button:hover { color: #35492c; }
+.film-controls :focus-visible { outline: 2px solid #bd994e; outline-offset: -3px; border-radius: 5px; }
+.film-controls [hidden], .film-toggle path, .film-restore-icon,
+.dept-photo-mat:fullscreen .film-expand-icon { display: none; }
+[data-film="playing"] .film-pause-icon, [data-film="paused"] .film-play-icon,
+[data-film="ended"] .film-replay-icon, [data-film="retry"] .film-replay-icon,
+.dept-photo-mat:fullscreen .film-restore-icon { display: inline; }
+.film-time { font: 500 11px "Inter", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.film-seek {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  cursor: pointer;
+  background: linear-gradient(to right, #ad8439 var(--played), #bd994e55 var(--played)) center / 100% 2px no-repeat;
+}
+.film-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #a37c36;
+  box-shadow: 0 0 0 2px #fff1cc;
+}
+.film-seek::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #a37c36;
+  border: 2px solid #fff1cc;
+}
+[data-variant="film"] .dept-photo-mat:fullscreen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left));
+  background: #0f1913;
+  border: none;
+  border-radius: 0;
+}
+.dept-photo-mat:fullscreen .dept-photo-stage { flex: 1; min-height: 0; background: transparent; }
+.dept-photo-mat:fullscreen .film-controls { color: #eed8a6; width: min(100%, 1000px); margin: auto; height: 46px; }
+.dept-photo-mat:fullscreen .film-controls button:hover { color: white; }
+@media (max-width: 960px) {
+  .wish-card[data-variant="film"] { width: min(94vw, 710px); }
+  [data-variant="film"] .wish-card-inner { padding-inline: 13px; }
+  [data-variant="film"] .dept-photo-mat { padding: 4px 4px 0; }
+  [data-variant="film"] .wish-message { font-size: clamp(14px, 4.25vw, 18px); letter-spacing: .025em; }
+  .film-controls { gap: 6px; }
+}
+@media (max-height: 790px) {
+  [data-variant="film"] .wish-card-inner { padding-block: 14px; }
+  [data-variant="film"] .wish-message { font-size: clamp(14px, 4.25vw, 16px); }
+  [data-variant="film"] .dept-photo-mat { margin-bottom: 6px; }
+  [data-variant="film"] .wish-quote-wrap { margin-bottom: 8px; }
+}
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 620px) {
+  .wish-card[data-variant="film"] { width: min(94vw, 930px); }
+  [data-variant="film"] .wish-card-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 255px;
+    column-gap: 12px;
+    grid-template-rows: auto 1fr auto 1fr;
+    max-height: calc(100dvh - 72px);
+  }
+  [data-variant="film"] .dept-photo-mat:not(:fullscreen) { grid-area: 1 / 1 / 5 / 2; align-self: center; margin: 0 auto; width: min(100%, max(270px, 177dvh - 246px)); }
+  [data-variant="film"] .wish-message { font-size: 14px; }
+  [data-variant="film"] .dept-identity { align-self: end; }
+  [data-variant="film"] .wish-signoff { display: none; }
+  [data-variant="film"] .wish-footer { justify-content: center; align-self: end; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-scene="wish"] [data-variant="film"] .dept-photo-mat { animation: none; }
+  [data-variant="film"] .film-line, .film-ending { transition: none; }
+}
+
 /* Dual landscape cards use the standard wish frame, with controls clear of the artwork. */
 .dept-photo-mat.has-photo-pair { margin-bottom: 0; }
 .has-photo-pair .dept-photo-stage { aspect-ratio: 16 / 9; }

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="styles/main.css?v=ee05f5f99237" />
+  <link rel="stylesheet" href="styles/main.css?v=6497e5d548ca" />
   <link rel="stylesheet" href="styles/memory-book.css?v=c9dc45d9c21e" />
 </head>
 <body data-scene="intro">
@@ -431,6 +431,26 @@
 
   </main>
 
+  <template id="wish-film-controls">
+    <div class="film-controls" role="group" aria-label="短片播放控制" aria-live="off" lang="zh-CN">
+      <button type="button" class="film-toggle" aria-label="播放短片">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="film-play-icon" d="M6 4 20 12 6 20Z"/>
+          <path class="film-pause-icon" d="M6 4h4v16H6zM14 4h4v16h-4z"/>
+          <path class="film-replay-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 11a8 8 0 1 1 1.6 6M4 5v6h6"/>
+        </svg>
+      </button>
+      <input class="film-seek" aria-label="短片进度" type="range" value="0" min="0" step="0.1" disabled />
+      <span class="film-time" aria-hidden="true"></span>
+      <button type="button" class="film-expand" aria-label="全屏播放">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="film-expand-icon" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+          <path class="film-restore-icon" d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/>
+        </svg>
+      </button>
+    </div>
+  </template>
+
   <!-- The Secondary Markets leaf opens an illustrated album and a folded team letter. -->
   <dialog id="memory-book" class="memory-book" lang="zh-CN" aria-labelledby="memory-department">
     <div class="memory-pages">
@@ -559,6 +579,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="scripts/app.js?v=da248ff307b6"></script>
+  <script type="module" src="scripts/app.js?v=6133a82149b9"></script>
 </body>
 </html>

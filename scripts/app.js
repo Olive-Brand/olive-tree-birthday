@@ -1,6 +1,7 @@
-import { OLIVE_WISHES } from "./wishes-data.js?v=b7ba775be43e";
+import { OLIVE_WISHES } from "./wishes-data.js?v=6fd0f5234c55";
 import { StardustEngine } from "./particles.js";
 import { MemoryBook } from "./memory-book.js?v=080dd7d14515";
+import { mountWishFilm } from "./wish-film.js?v=5df519c92231";
 import { OliveAudio } from "./audio.js";
 
 const TOTAL_LEAVES = OLIVE_WISHES.length; // 22
@@ -425,6 +426,7 @@ class OliveTreeSanctuary {
 
     // Tactile 3D tilt + moving champagne-gold foil specular on Wish Letter Card
     this.wishCardTilt.addEventListener("pointermove", (e) => {
+      if (this.wishCard.dataset.variant === "film") return;
       const rect = this.wishCardTilt.getBoundingClientRect();
       const px = (e.clientX - rect.left) / rect.width;
       const py = (e.clientY - rect.top) / rect.height;
@@ -616,6 +618,7 @@ class OliveTreeSanctuary {
     const paragraphs = wish.messageLayout === "paragraphs";
     this.wishMessage.classList.toggle("is-letter", paragraphs);
     this.wishCardTilt.scrollTop = 0;
+    if (wish.film) this.wishCardTilt.style.transform = "none";
     if (wish.memoryBook) {
       this.memory.open(wish, badge, nextLabel);
     } else {
@@ -690,6 +693,11 @@ class OliveTreeSanctuary {
     }
 
     this._setScene("wish");
+    if (wish.film) {
+      const releasePhoto = this.stopPhotos;
+      const releaseFilm = mountWishFilm(this.wishPhotoFrame, this.wishMessage, wish.film);
+      this.stopPhotos = () => { releaseFilm(); releasePhoto?.(); };
+    }
     this._animateConnectorTracking(920);
     this._warmNextPhoto();
   }
