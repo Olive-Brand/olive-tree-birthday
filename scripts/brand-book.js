@@ -14,13 +14,13 @@ const reading = [
   "还有人把您分享的\n那块低糖抹茶蛋糕，\n写进了给您的生日信。\n\n原来，一小块甜，\n也可以记很久。",
   "彭总，生日快乐。\n\n愿新的一岁，\n有许多日子，\n让您在翻过这一页时，\n忍不住想再读一遍。\n\nOlive 品牌部",
 ];
-// The first visit starts on the jacket itself. Only a replay needs a cover hold.
-// The last hold *is* the growth animation, with no pause before the page lifts.
-const holds = [650, 3350, 2025, 2100, 3680];
+// One automatic beat includes both reading and the following page turn.
+// The last spread has its own growth clock and goes directly into flight.
+const autoInterval = 2500, growthOnPage = 3680;
 const coverTurn = 780, pageTurn = 590, release = 2920;
 const unfoldAt = .53;
 const lead = (1-unfoldAt)*pageTurn;
-const growDuration = holds[4]+lead;
+const growDuration = growthOnPage+lead;
 const mix = (a,b,t) => a + (b-a)*t;
 const unit = x => Math.min(1,Math.max(0,x));
 function ease(x, a=0, b=1) {
@@ -690,7 +690,7 @@ export class BrandBook {
     this.reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
     this.active=true; this.paused=false;
     this.last=0; this.time=0; this.stay=0; this.page=0;
-    this.motion=null; this.queued=null; this.touch=null; this.lastDraw=-100;
+    this.motion=null; this.queued=null; this.touch=null; this.lastDraw=-Infinity;
     this.growth=0; this.fastForward=false; this.growthSound=false;
     this.root.hidden=false;
     this.root.dataset.page="cover";
@@ -703,8 +703,13 @@ export class BrandBook {
     this.tick(performance.now());
   }
 
+  turnDuration(from) {
+    return this.reduced ? 80 : from ? pageTurn : coverTurn;
+  }
+
   setPage(page) {
-    this.page=page; this.stay=0; this.lastDraw=-100;
+    this.holdMs = page===4 ? growthOnPage : autoInterval-this.turnDuration(page);
+    this.page=page; this.stay=0; this.lastDraw=-Infinity;
     this.fastForward=false;
     if(page<4)this.growthSound=false;
     if(page>0 && page<4 && !this.print) {
@@ -728,7 +733,7 @@ export class BrandBook {
   turn(dir) {
     if(!this.active || this.motion || (!this.page && dir<0)) return;
     if(this.page===4 && dir===1){
-      if(!this.reduced && this.stay<holds[4]){
+      if(!this.reduced && this.stay<growthOnPage){
         this.fastForward=true;
         return;
       }
@@ -736,7 +741,7 @@ export class BrandBook {
     }
     const from=Math.min(this.page,this.page+dir);
     this.fastForward=false;
-    this.motion={from,dir,t:0,ms:this.reduced?80:from?pageTurn:coverTurn,
+    this.motion={from,dir,t:0,ms:this.turnDuration(from),
                  startGrowth:this.growth,wait:0};
     this.onTurn(from);
   }
@@ -768,15 +773,22 @@ export class BrandBook {
       const to=m.leaving?null:this.art[this.page+m.dir];
       const waiting=to && this.ctx && (!to.complete || !this.art[this.page].complete) && m.wait<2200 && !this.queued;
       if(waiting)m.wait+=dt;
-      else m.t=unit(m.t+dt/(this.queued?240:m.ms));
-      if(m.t>=1) {
+      else {
+        m.t=unit(m.t+(dt+(m.carry||0))/(this.queued?240:m.ms));
+        m.carry=0;
+      }
+      if(m.t>=1-1e-9) {
         if(m.leaving) {this.stop();this.onLand();return;}
         this.setPage(this.page+m.dir);
         this.motion=null;
       }
     } else if(!this.paused || this.fastForward) {
       this.stay+=dt*(this.fastForward?7:1);
-      if(this.stay>=holds[this.page]) this.turn(1);
+      if(this.stay>=this.holdMs) {
+        this.turn(1);
+        // Credit the part of this frame after the reading interval ended.
+        if(this.motion && !this.motion.leaving)this.motion.carry=this.stay-this.holdMs;
+      }
     }
     if(!this.motion && this.queued) {
       this.queued=null;
@@ -801,7 +813,7 @@ export class BrandBook {
     const W=window.innerWidth,H=window.innerHeight;
     if(W<1 || H<1) return;
     if(this.ctx && (this.W!==W || this.H!==H)){
-      this.lastDraw=-100;
+      this.lastDraw=-Infinity;
       this.W=W; this.H=H;
       const d=Math.min(2,window.devicePixelRatio||1,Math.sqrt(4200000/(W*H)));
       this.canvas.width=Math.round(W*d); this.canvas.height=Math.round(H*d);
@@ -834,7 +846,7 @@ export class BrandBook {
       this.draw(this.ctx,W,H,{page,turn,entry,exit,time:this.time,growth});
     }
     this.lines.forEach((bar,i)=>{
-      const read=this.page>i+1 ? 1 : this.page===i+1 ? unit(this.stay/holds[this.page]) : 0;
+      const read=this.page>i+1 ? 1 : this.page===i+1 ? unit(this.stay/this.holdMs) : 0;
       bar.style.setProperty("--read",String(read));
     });
   }
