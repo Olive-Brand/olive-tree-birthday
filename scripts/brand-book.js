@@ -179,19 +179,23 @@ function turnSheet(c,g,front,verso,page,p) {
   if (single && t>.61) return;
   c.save();
   if(single) c.globalAlpha*=1-ease(t,.45,.61);
+  const dpr=c.canvas.width/Math.max(1,window.innerWidth) || 1;
+  const snap=x=>Math.round(x*dpr)/dpr;
   let a=project(0);
   for(let i=0;i<slices;i++){
     const b=project((i+1)/slices);
     const reverse=b.x<a.x;
     const img=reverse ? verso : front;
-    const srcWidth=single ? img.width : 750;
-    const sx=reverse ? (1-(i+1)/slices)*srcWidth :
-      (!single && !rigid ? 750 : 0)+i*srcWidth/slices;
-    const x=Math.min(a.x,b.x);
-    // Give adjacent strips half a physical pixel of bleed to prevent pinholes.
-    const dw=Math.abs(b.x-a.x)+.54;
+    // Align both paint and lighting to the same *physical* pixel edges.
+    // Invert the projection at each edge so the calligraphy stays continuous.
+    const left=Math.min(a.x,b.x), right=Math.max(a.x,b.x);
+    const x=snap(left), end=snap(right), dw=end-x;
+    if(dw<=0){a=b;continue;}
+    const paper=(!reverse && !single && !rigid) ? 750 : 0;
+    const sample=px=>paper+750*unit(((reverse?slices-i-1:i)+(px-left)/(right-left))/slices);
+    const sx=sample(x), sw=sample(end)-sx;
     const y=(a.y+b.y)*.5, dh=(a.h+b.h)*.5;
-    c.drawImage(img,Math.max(0,sx),0,srcWidth/slices,img.height,x,y,dw,dh);
+    c.drawImage(img,sx,0,sw,img.naturalHeight||img.height,x,y,dw,dh);
     const u=i/slices;
     const light=Math.sin(u*3.45+angle*2.0-.4);
     c.fillStyle=light>0 ? "rgba(254,223,153,"+(bend*light*.16)+")" :

@@ -2,7 +2,7 @@ import { OLIVE_WISHES } from "./wishes-data.js?v=80436ee0f761";
 import { StardustEngine } from "./particles.js";
 import { MemoryBook } from "./memory-book.js?v=080dd7d14515";
 import { mountWishFilm } from "./wish-film.js?v=ca0872824594";
-import { BrandBook } from "./brand-book.js?v=231b312c3cbc";
+import { BrandBook } from "./brand-book.js?v=2999d5f8500d";
 import { OliveAudio } from "./audio.js";
 
 const TOTAL_LEAVES = OLIVE_WISHES.length; // 22
