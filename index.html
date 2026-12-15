@@ -12,6 +12,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="styles/main.css?v=0a8817fac672" />
   <link rel="stylesheet" href="styles/memory-book.css?v=c9dc45d9c21e" />
+  <link rel="stylesheet" href="styles/brand-book.css?v=55c88e3210eb" />
 </head>
 <body data-scene="intro">
 
@@ -579,6 +580,27 @@
     </div>
   </dialog>
 
-  <script type="module" src="scripts/app.js?v=096707662359"></script>
+  <!-- The title page grows out of the living canopy. Keep the sound control and backdrop in place. -->
+  <section id="brand-book" aria-label="献给彭总 · Olive 品牌部" lang="zh-CN" hidden>
+    <canvas id="brand-folio" aria-hidden="true"></canvas>
+    <p id="brand-reading" aria-live="polite" aria-atomic="true"></p>
+    <nav aria-label="翻阅序章" class="brand-tools">
+      <button type="button" id="brand-prev" aria-label="上一页">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button type="button" id="brand-pause" aria-label="暂停翻页">
+        <svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7Z"/></svg>
+      </button>
+      <span class="brand-ribbon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <button type="button" id="brand-next" aria-label="下一页">
+        <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button type="button" id="brand-skip">回到树上
+        <svg viewBox="0 0 24 24"><path d="M3 21C8 16 9 12 16 8M6 17C3 7 11 5 21 3C19 15 16 20 6 17Z"/></svg>
+      </button>
+    </nav>
+  </section>
+  <script type="module" src="scripts/app.js?v=3bc7dc2f596d"></script>
 </body>
 </html>

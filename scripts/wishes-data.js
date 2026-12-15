@@ -194,7 +194,8 @@ December 25, 2026`,
     division: "Brand & Marketing · Olive",
     initials: "品牌",
     photoUrl: null,
-    message: "因为您的格局与温度，Olive 的每一份故事都熠熠生辉。祝彭总生日快乐，愿新岁璀璨如光、温暖常在！",
+    brandBook: true,
+    message: "彭总，生日快乐。愿新的一岁，有许多日子，让您在翻过这一页时，忍不住想再读一遍。—— Olive 品牌部",
   },
 
   // --- 06 ~ 10 ---

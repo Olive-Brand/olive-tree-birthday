@@ -1,0 +1,89 @@
+/* The prologue shares the living tree and the site's own light, sound and depth layers. */
+body:is([data-scene="book"],[data-scene="growing"]) :is(.drawer-btn,.replay-btn) {
+  visibility:hidden;
+  opacity:0;
+  pointer-events:none;
+}
+body[data-scene="book"] .floating-masthead {
+  opacity:0;
+  transform:translate3d(-50%, 3vh, 0) scale(.84);
+  transition:opacity .72s ease, transform 1s var(--ease-luxury);
+}
+body[data-scene="book"] .tree-bloom-wrap {
+  transform-origin:center;
+  clip-path:circle(98% at 50% 54%);
+  transform:var(--binding,none);
+  opacity:var(--canopy,1);
+  transition:none;
+}
+body[data-scene="book"] .camera-rig { --cam-y:2%; }
+#brand-book {
+  position:fixed;
+  inset:0;
+  z-index:32;
+  color:#f4dc9d;
+  pointer-events:auto;
+  touch-action:pan-y pinch-zoom;
+}
+#brand-book[hidden] { display:none; }
+#brand-folio { display:block; width:100%; height:100%; }
+#brand-reading {
+  position:absolute; width:1px; height:1px;
+  overflow:hidden; clip-path:inset(50%); pointer-events:none;
+}
+.brand-tools {
+  position:absolute;
+  bottom:max(12px,env(safe-area-inset-bottom));
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(0px, .75vw, 12px);
+  filter:drop-shadow(0 1px 3px #02150e);
+  animation:ink-in .7s .32s both;
+}
+@keyframes ink-in { from {opacity:0} to {opacity:1} }
+#brand-book[data-page="return"] .brand-tools {
+  animation:none; opacity:0; visibility:hidden;
+  transition:opacity .38s, visibility 0s .38s;
+}
+.brand-tools button {
+  display:flex; justify-content:center; align-items:center;
+  border:0; padding:0; background:transparent; color:inherit;
+  height:42px; min-width:40px; cursor:pointer;
+  transition:color .2s, opacity .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.brand-tools button:hover { color:#fff9de; }
+.brand-tools button:focus-visible { outline:1px solid currentColor; outline-offset:-2px; border-radius:6px; }
+.brand-tools button:disabled { opacity:.32; cursor:default; }
+.brand-tools svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.55; stroke-linejoin:round; stroke-linecap:round; }
+#brand-pause svg { width:20px; height:20px; }
+#brand-pause[aria-pressed="true"] svg:first-child, #brand-pause:not([aria-pressed="true"]) svg:last-child { display:none; }
+#brand-skip {
+  position:relative; gap:6px; white-space:nowrap;
+  font: 14px "Songti SC","STSong","Noto Serif SC",serif;
+  letter-spacing:.08em; padding:0 4px 0 18px;
+}
+#brand-skip::before {
+  content:""; position:absolute; left:0; height:15px;
+  width:1px; background:rgba(221,193,128,.37);
+}
+#brand-skip svg { width:16px; height:16px; }
+.brand-ribbon { display:flex; gap:5px; margin:0 5px; }
+.brand-ribbon i { width:clamp(11px,4.1vw,28px); height:2px; background:#edcb783d; }
+.brand-ribbon i::after {
+  content:""; display:block; height:100%; background:#f1cd73;
+  transform-origin:left; transform:scaleX(var(--read,0));
+  box-shadow:0 0 6px #cc942c7d;
+}
+@media(max-height:530px) { .brand-tools { bottom:max(2px,env(safe-area-inset-bottom)); } }
+@media(max-width:355px) { .brand-ribbon { margin:0;gap:3px; } #brand-skip { padding-left:10px; } }
+@media(prefers-reduced-motion:reduce) { .brand-tools {animation:none;} }
+#brand-book.text-only #brand-reading {
+  left:50%; top:48%; transform:translate(-50%,-50%);
+  width:min(90vw,500px); height:auto; max-height:74vh; overflow:auto;
+  padding:2em 1em; white-space:pre-line; text-align:center; line-height:1.95;
+  clip-path:none; background:#fbefdb; color:#1e3829; pointer-events:auto;
+}
