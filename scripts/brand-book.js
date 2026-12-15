@@ -16,7 +16,7 @@ const reading = [
 ];
 // The first visit starts on the jacket itself. Only a replay needs a cover hold.
 // The last hold *is* the growth animation, with no pause before the page lifts.
-const holds = [1300, 6700, 4050, 4200, 3680];
+const holds = [650, 3350, 2025, 2100, 3680];
 const coverTurn = 780, pageTurn = 590, release = 2920;
 const unfoldAt = .53;
 const lead = (1-unfoldAt)*pageTurn;
