@@ -2161,6 +2161,31 @@ body[data-scene="wish"] .has-photo .dept-photo-expand:not([hidden]) {
   [data-variant="olive-ai"] .wish-quote-wrap { padding: 0 2px; }
 }
 
+/* Keep the gold butterflies, the date and the sender's signature in view. */
+[data-variant="fund-ops"] .dept-photo-expand svg { margin-bottom: 11%; }
+[data-variant="fund-ops"] .quote-ornament { display: none; }
+[data-variant="fund-ops"] .wish-division { white-space: normal; line-height: 1.25; }
+[data-variant="fund-ops"] .is-letter span:last-child {
+  color: #31482f;
+  text-align: left;
+  text-wrap: balance;
+}
+@media (min-width: 961px) {
+  .wish-card[data-variant="fund-ops"] { width: min(58vw, 792px); }
+  .wish-card[data-variant="fund-ops"] .wish-card-inner {
+    grid-template-columns: 46% minmax(0, 1fr);
+    max-height: calc(100dvh - 136px);
+  }
+  [data-variant="fund-ops"] .wish-message.is-letter { font-size: clamp(16px, 1.3vw, 18px); }
+}
+@media (max-width: 960px) {
+  .wish-card[data-variant="fund-ops"] .wish-card-inner { max-height: calc(100dvh - 112px); }
+  [data-variant="fund-ops"] .dept-photo-mat { width: min(100%, clamp(192px, 75dvh - 408px, 320px)); }
+  [data-variant="fund-ops"] .wish-quote-wrap { padding: 0 2px; }
+  [data-variant="fund-ops"] .wish-message.is-letter { font-size: 16px; line-height: 1.55; }
+  [data-variant="fund-ops"] .is-letter span + span { margin-top: .44em; }
+}
+
 /* A moving picture in the same gold photo mount. Keep its controls outside
    the artwork so the signatures and small type are never covered. */
 .wish-card[data-variant="film"] {
