@@ -92,14 +92,41 @@ export function mountWishFilm(frame, message, film) {
     if (video.paused || video.ended || failed) play();
     else video.pause();
   }
+  // A top-layer view keeps the playing video and the card in the same
+  // document, without moving the element or depending on native fullscreen.
+  const inPage = typeof frame.showPopover === "function";
   function fullscreenState() {
-    expand.setAttribute("aria-label", document.fullscreenElement === frame ? "退出全屏" : "全屏播放");
+    const expanded = frame.hasAttribute("popover") || document.fullscreenElement === frame;
+    expand.setAttribute("aria-label", expanded ? "退出全屏" : "全屏播放");
   }
-  expand.hidden = !((frame.requestFullscreen && document.fullscreenEnabled) || video.webkitEnterFullscreen);
+  function closeScreen() {
+    if (!frame.hasAttribute("popover")) return;
+    frame.hidePopover();
+    frame.removeAttribute("popover");
+    fullscreenState();
+  }
+  expand.hidden = !(inPage || (frame.requestFullscreen && document.fullscreenEnabled) || video.webkitEnterFullscreen);
   listen(expand, "click", () => {
-    if (document.fullscreenElement === frame) document.exitFullscreen().catch(fullscreenState);
+    if (frame.hasAttribute("popover")) closeScreen();
+    else if (inPage) {
+      frame.setAttribute("popover", "manual");
+      frame.showPopover();
+      expand.focus({ preventScroll: true });
+      fullscreenState();
+    } else if (document.fullscreenElement === frame) document.exitFullscreen().catch(fullscreenState);
     else if (frame.requestFullscreen && document.fullscreenEnabled) frame.requestFullscreen().catch(fullscreenState);
     else if (video.webkitSupportsFullscreen) video.webkitEnterFullscreen();
+  });
+  listen(document, "keydown", event => {
+    if (!frame.hasAttribute("popover")) return;
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      closeScreen();
+      expand.focus({ preventScroll: true });
+    } else if (event.key === "Tab" && (event.shiftKey ? event.target === toggle : event.target === expand)) {
+      event.preventDefault();
+      (event.shiftKey ? expand : toggle).focus();
+    } else if (event.key.startsWith("Arrow")) event.stopPropagation();
   });
   listen(document, "fullscreenchange", fullscreenState);
   listen(toggle, "click", togglePlay);
@@ -132,6 +159,7 @@ export function mountWishFilm(frame, message, film) {
 
   return () => {
     events.abort();
+    closeScreen();
     video.pause();
     video.removeAttribute("src");
     video.load();

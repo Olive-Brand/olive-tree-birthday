@@ -2164,10 +2164,25 @@ body[data-scene="wish"] .has-photo .dept-photo-expand:not([hidden]) {
 /* A moving picture in the same gold photo mount. Keep its controls outside
    the artwork so the signatures and small type are never covered. */
 .wish-card[data-variant="film"] {
-  width: min(64vw, 884px, max(520px, 177dvh - 654px));
+  width: min(54vw, 884px, max(415px, 177dvh - 724px));
+}
+@media (min-width: 961px) {
+  /* Keep the tree title and navigation grouped on its side of the spread. */
+  body[data-scene="wish"]:has(.wish-card[data-variant="film"]) .floating-masthead {
+    transform: translate3d(calc(-50% - 28vw), -8px, 0) scale(.84);
+  }
+  body[data-scene="wish"]:has(.wish-card[data-variant="film"]) .gallery-hud {
+    transform: translate3d(calc(-50% - 28vw), 0, 0);
+    transition-delay: 0s;
+  }
+  .wish-card[data-variant="film"] .wish-card-inner { max-height: calc(100dvh - 144px); }
+}
+@media (min-width: 961px) and (max-width: 1570px) {
+  body[data-scene="wish"]:has(.wish-card[data-variant="film"]) .constellation-dots { display: none; }
+  body[data-scene="wish"]:has(.wish-card[data-variant="film"]) .gallery-hud { gap: 8px; padding-inline: 12px; }
+  body[data-scene="wish"]:has(.wish-card[data-variant="film"]) .hud-pill { padding-inline: 10px; font-size: 14px; }
 }
 [data-variant="film"] .wish-card-inner {
-  max-height: calc(100dvh - 104px);
   padding: 18px 22px 16px;
 }
 [data-variant="film"] .card-topbar { margin-bottom: 10px; }
@@ -2248,10 +2263,10 @@ body[data-scene="wish"] [data-variant="film"] .dept-photo-mat {
 .film-controls button:hover { color: #35492c; }
 .film-controls :focus-visible { outline: 2px solid #bd994e; outline-offset: -3px; border-radius: 5px; }
 .film-controls [hidden], .film-toggle path, .film-restore-icon,
-.dept-photo-mat:fullscreen .film-expand-icon { display: none; }
+.dept-photo-mat:is(:fullscreen, [popover]) .film-expand-icon { display: none; }
 [data-film="playing"] .film-pause-icon, [data-film="paused"] .film-play-icon,
 [data-film="ended"] .film-replay-icon, [data-film="retry"] .film-replay-icon,
-.dept-photo-mat:fullscreen .film-restore-icon { display: inline; }
+.dept-photo-mat:is(:fullscreen, [popover]) .film-restore-icon { display: inline; }
 .film-time { font: 500 11px "Inter", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .film-seek {
   appearance: none;
@@ -2277,19 +2292,25 @@ body[data-scene="wish"] [data-variant="film"] .dept-photo-mat {
   background: #a37c36;
   border: 2px solid #fff1cc;
 }
-[data-variant="film"] .dept-photo-mat:fullscreen {
+[data-variant="film"] .dept-photo-mat:is(:fullscreen, [popover]) {
   display: flex;
   flex-direction: column;
+  position: fixed;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  overflow: hidden;
+  box-shadow: none;
   margin: 0;
   padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left));
   background: #0f1913;
   border: none;
   border-radius: 0;
 }
-.dept-photo-mat:fullscreen .dept-photo-stage { flex: 1; min-height: 0; background: transparent; }
-.dept-photo-mat:fullscreen .film-controls { color: #eed8a6; width: min(100%, 1000px); margin: auto; height: 46px; }
-.dept-photo-mat:fullscreen .film-controls button:hover { color: white; }
+.dept-photo-mat:is(:fullscreen, [popover]) .dept-photo-img { background: #16211a; }
+.dept-photo-mat:is(:fullscreen, [popover]) .dept-photo-stage { flex: 1; min-height: 0; background: transparent; }
+.dept-photo-mat:is(:fullscreen, [popover]) .film-controls { color: #eed8a6; width: min(100%, 1000px); margin: auto; height: 46px; }
+.dept-photo-mat:is(:fullscreen, [popover]) .film-controls button:hover { color: white; }
 @media (max-width: 960px) {
   .wish-card[data-variant="film"] { width: min(94vw, 710px); }
   [data-variant="film"] .wish-card-inner { padding-inline: 13px; }
@@ -2303,8 +2324,8 @@ body[data-scene="wish"] [data-variant="film"] .dept-photo-mat {
   [data-variant="film"] .dept-photo-mat { margin-bottom: 6px; }
   [data-variant="film"] .wish-quote-wrap { margin-bottom: 8px; }
 }
-@media (orientation: landscape) and (max-height: 600px) and (min-width: 620px) {
-  .wish-card[data-variant="film"] { width: min(94vw, 930px); }
+@media (min-width: 620px) and (max-width: 960px) and (max-height: 600px) {
+  .wish-card[data-variant="film"] { width: min(94vw, 930px); top: calc(50% + 20px); }
   [data-variant="film"] .wish-card-inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 255px;
@@ -2312,7 +2333,7 @@ body[data-scene="wish"] [data-variant="film"] .dept-photo-mat {
     grid-template-rows: auto 1fr auto 1fr;
     max-height: calc(100dvh - 72px);
   }
-  [data-variant="film"] .dept-photo-mat:not(:fullscreen) { grid-area: 1 / 1 / 5 / 2; align-self: center; margin: 0 auto; width: min(100%, max(270px, 177dvh - 246px)); }
+  [data-variant="film"] .dept-photo-mat:not(:fullscreen, [popover]) { grid-area: 1 / 1 / 5 / 2; align-self: center; margin: 0 auto; width: min(100%, max(270px, 177dvh - 246px)); }
   [data-variant="film"] .wish-message { font-size: 14px; }
   [data-variant="film"] .dept-identity { align-self: end; }
   [data-variant="film"] .wish-signoff { display: none; }
