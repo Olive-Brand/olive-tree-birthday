@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>The Olive Tree — A Tree Grown Just for You</title>
   <link rel="preload" as="image" href="assets/bg_sanctuary_4k.webp" fetchpriority="high" />
-  <link rel="preload" as="image" href="assets/scene1_seedling_alpha.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/departments/brand/00-sapling.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/departments/brand/01-preface.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="styles/main.css?v=0a8817fac672" />
+  <link rel="stylesheet" href="styles/main.css?v=d73aab765a4c" />
   <link rel="stylesheet" href="styles/memory-book.css?v=c9dc45d9c21e" />
-  <link rel="stylesheet" href="styles/brand-book.css?v=55c88e3210eb" />
+  <link rel="stylesheet" href="styles/brand-book.css?v=5f4efe120d48" />
 </head>
 <body data-scene="intro">
 
@@ -51,7 +52,7 @@
         <circle cx="5" cy="17" r="1.2" fill="currentColor"/><line x1="9" y1="17" x2="20" y2="17"/>
       </svg>
     </button>
-    <button id="replay-growth-btn" class="icon-btn replay-btn" type="button" aria-label="Replay Sprout to Tree Growth" title="Replay Growth">
+    <button id="replay-growth-btn" class="icon-btn replay-btn" type="button" aria-label="Replay the birthday book" title="Replay the book">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
         <path d="M3 3v5h5"/>
@@ -103,47 +104,6 @@
     <div id="camera-rig" class="camera-rig">
       <div id="parallax-tree" class="parallax-tree">
         <div id="tree-stage-box" class="tree-stage-box">
-
-          <!-- Concentric Horizon Shockwave & Golden Root Flare -->
-          <div class="growth-shockwave" aria-hidden="true"></div>
-          <div class="growth-core-flare" aria-hidden="true"></div>
-
-          <!-- Scene ①: Seamless Transparent-Alpha 4K Glowing Golden Sprout -->
-          <div id="seedling-layer" class="seedling-layer">
-            <img
-              src="assets/scene1_seedling_alpha.webp"
-              alt="A glowing golden olive sprout"
-              class="seedling-img"
-              fetchpriority="high"
-              decoding="async"
-              draggable="false"
-            />
-            <button id="sprout-ritual-btn" class="sprout-ritual-btn" type="button" aria-label="Touch the golden sprout to awaken the Olive Tree">
-              <span class="ritual-ring ritual-ring-1"></span>
-              <span class="ritual-ring ritual-ring-2"></span>
-            </button>
-          </div>
-
-          <!-- Luminous Golden Botanical Trunk & Bough Energy Veins -->
-          <svg id="growth-veins-svg" class="growth-veins-svg" viewBox="0 0 1000 562.5" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="veinGold" x1="50%" y1="100%" x2="50%" y2="0%">
-                <stop offset="0%" stop-color="#fff9db"/>
-                <stop offset="52%" stop-color="#f6cc68"/>
-                <stop offset="100%" stop-color="#ffeaa2" stop-opacity="0.35"/>
-              </linearGradient>
-            </defs>
-            <path class="vein-path vein-trunk" d="M 505 495 C 500 455, 526 420, 534 378 C 542 336, 522 292, 530 242 C 534 214, 514 196, 498 164" stroke="url(#veinGold)" stroke-width="5.5" stroke-linecap="round"/>
-            <path class="vein-path vein-bough" d="M 516 402 C 474 374, 452 346, 456 306 C 460 274, 412 252, 344 218 C 296 196, 258 186, 232 198" stroke="url(#veinGold)" stroke-width="3.6" stroke-linecap="round"/>
-            <path class="vein-path vein-bough" d="M 484 358 C 434 326, 376 312, 314 316 C 276 318, 248 334, 218 336" stroke="url(#veinGold)" stroke-width="2.8" stroke-linecap="round"/>
-            <path class="vein-path vein-bough" d="M 468 292 C 446 248, 412 204, 386 158 C 374 136, 364 112, 354 90" stroke="url(#veinGold)" stroke-width="2.6" stroke-linecap="round"/>
-            <path class="vein-path vein-bough" d="M 528 248 C 544 206, 566 168, 576 118 C 580 100, 578 86, 575 78" stroke="url(#veinGold)" stroke-width="2.8" stroke-linecap="round"/>
-            <path class="vein-path vein-bough" d="M 534 366 C 564 318, 604 282, 662 246 C 706 218, 742 194, 766 178" stroke="url(#veinGold)" stroke-width="3.6" stroke-linecap="round"/>
-            <path class="vein-path vein-bough" d="M 548 352 C 594 328, 646 312, 706 304 C 742 298, 774 286, 794 268" stroke="url(#veinGold)" stroke-width="2.8" stroke-linecap="round"/>
-            <path class="vein-path vein-bough" d="M 564 342 C 618 334, 672 344, 718 364 C 742 374, 760 364, 778 302" stroke="url(#veinGold)" stroke-width="2.4" stroke-linecap="round"/>
-            <path class="vein-path vein-root" d="M 502 492 C 442 496, 362 494, 240 492" stroke="url(#veinGold)" stroke-width="2.6" stroke-linecap="round"/>
-            <path class="vein-path vein-root" d="M 508 492 C 572 496, 654 494, 774 492" stroke="url(#veinGold)" stroke-width="2.6" stroke-linecap="round"/>
-          </svg>
 
           <!-- Unified Seamless 4K Dual-Layer Tree:
                Base = Borderless Transparent-Alpha 4K Colored Tree (scene2_tree_color_alpha.png)
@@ -392,11 +352,14 @@
       </div>
     </section>
 
-    <!-- Whisper-Light Intro Trigger -->
+    <!-- The closed cover and the turning front board share a single plate and geometry. -->
     <div id="intro-hud" class="intro-hud">
-      <p class="intro-whisper">Every leaf carries a team’s wish. Touch the sprout to awaken.</p>
+      <button id="sprout-ritual-btn" class="book-cover" type="button" aria-label="打开生日书 · The Olive Tree">
+        <img src="assets/departments/brand/00-sapling.webp" width="750" height="978" fetchpriority="high"
+             alt="The Olive Tree · A Tree Grown Just for You · December 25, 2026" draggable="false" />
+      </button>
       <button id="enter-btn" class="hud-pill hud-pill-hero" type="button">
-        <span>Enter the Olive Tree</span>
+        <span>Open the Book</span>
         <span class="btn-chevron" aria-hidden="true">&rsaquo;</span>
       </button>
     </div>
@@ -601,6 +564,6 @@
       </button>
     </nav>
   </section>
-  <script type="module" src="scripts/app.js?v=cb9eae2aa1d0"></script>
+  <script type="module" src="scripts/app.js?v=45021bcb985f"></script>
 </body>
 </html>

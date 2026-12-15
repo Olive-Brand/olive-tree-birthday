@@ -1,10 +1,10 @@
 /* The prologue shares the living tree and the site's own light, sound and depth layers. */
-body:is([data-scene="book"],[data-scene="growing"]) :is(.drawer-btn,.replay-btn) {
+body:is([data-scene="book"],[data-scene="intro"]) :is(.drawer-btn,.replay-btn) {
   visibility:hidden;
   opacity:0;
   pointer-events:none;
 }
-body[data-scene="book"] .floating-masthead {
+body:is([data-scene="book"],[data-scene="intro"]) .floating-masthead {
   opacity:0;
   transform:translate3d(-50%, 3vh, 0) scale(.84);
   transition:opacity .72s ease, transform 1s var(--ease-luxury);
@@ -13,10 +13,41 @@ body[data-scene="book"] .tree-bloom-wrap {
   transform-origin:center;
   clip-path:circle(98% at 50% 54%);
   transform:var(--binding,none);
-  opacity:var(--canopy,1);
+  opacity:var(--canopy,0);
   transition:none;
 }
 body[data-scene="book"] .camera-rig { --cam-y:2%; }
+/* Keep the HTML cover visible while the book textures load. The first
+   projected frame uses the very same size, paper and background shade. */
+.intro-hud {
+  position:absolute; inset:0; z-index:23;
+  background:rgba(0,20,14,.39);
+  display:flex; align-items:center; justify-content:center;
+}
+body:not([data-scene="intro"]) .intro-hud { display:none; }
+body[data-scene="intro"] .tree-bloom-wrap { transition:none; }
+.book-cover {
+  position:absolute; left:50%; top:var(--board-y,47%);
+  transform:translate(-50%,-50%); width:var(--board-w,min(88.5vw,62vh,560px));
+  aspect-ratio:750/978; border:0; padding:0; color:#f4dc9d;
+  background:#042717; cursor:pointer; isolation:isolate; overflow:hidden;
+  box-shadow:0 16px 36px #0009; -webkit-tap-highlight-color:transparent;
+}
+.book-cover img { width:100%; height:100%; display:block; }
+.book-cover::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(106deg,transparent 40%,#ffedb723 49%,#ffeeaf09 52%,transparent 61%);
+  animation:cover-glint 6.5s ease-in-out infinite both;
+}
+@keyframes cover-glint {
+  0% { transform:translateX(-78%); }
+  42%,100% { transform:translateX(78%); }
+}
+#enter-btn {
+  position:absolute; top:var(--open-y,88%); left:50%;
+  transform:translate(-50%,-50%); min-height:42px; justify-content:center;
+}
+@media(prefers-reduced-motion:reduce) { .book-cover::after { display:none; } }
 #brand-book {
   position:fixed;
   inset:0;

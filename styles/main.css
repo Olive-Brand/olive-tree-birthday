@@ -356,18 +356,6 @@ body[data-scene="golden"] .floating-masthead {
   will-change: transform;
 }
 
-body[data-scene="intro"] .camera-rig {
-  --cam-x: 0%;
-  --cam-y: 3%;
-  --cam-s: 1.04;
-}
-
-body[data-scene="growing"] .camera-rig {
-  --cam-x: 0%;
-  --cam-y: 2%;
-  --cam-s: 1;
-}
-
 body[data-scene="tree"] .camera-rig {
   --cam-x: 0%;
   --cam-y: 2%;
@@ -396,162 +384,6 @@ body[data-scene="golden"] .camera-rig {
   display: block;
 }
 
-/* ---------- Ritualistic Sprout -> Tree Growth Choreography ---------- */
-.growth-shockwave {
-  position: absolute;
-  left: 50%;
-  top: 84%;
-  width: 68%;
-  height: 22%;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 240, 182, 0.72);
-  box-shadow: 0 0 28px rgba(244, 198, 92, 0.45), inset 0 0 20px rgba(255, 244, 198, 0.25);
-  pointer-events: none;
-  opacity: 0;
-  transform: translate3d(-50%, -50%, 0) scale(0.15);
-  transition: transform 1.5s var(--ease-bloom), opacity 1.35s ease-out;
-  z-index: 8;
-}
-
-body[data-scene="growing"] .growth-shockwave {
-  opacity: 0;
-  transform: translate3d(-50%, -50%, 0) scale(1.65);
-  animation: shockwavePulse 1.5s var(--ease-bloom) forwards;
-}
-
-@keyframes shockwavePulse {
-  0%   { opacity: 0.9; transform: translate3d(-50%, -50%, 0) scale(0.12); }
-  55%  { opacity: 0.45; }
-  100% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(1.65); }
-}
-
-.growth-core-flare {
-  position: absolute;
-  left: 50%;
-  top: 83%;
-  width: 46%;
-  height: 76%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 250, 214, 0.88) 0%, rgba(245, 200, 92, 0.36) 36%, rgba(212, 158, 48, 0.08) 62%, transparent 78%);
-  mix-blend-mode: screen;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate3d(-50%, -50%, 0) scale(0.22);
-  transition: opacity 0.85s ease-out, transform 1.8s var(--ease-luxury);
-  will-change: transform, opacity;
-  z-index: 6;
-}
-
-body[data-scene="growing"] .growth-core-flare {
-  opacity: 0.95;
-  transform: translate3d(-50%, -62%, 0) scale(1.7);
-}
-
-/* Scene ①: 4K Sprout Layer + Direct Touch Ritual Hotspot */
-.seedling-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 7;
-  opacity: 1;
-  transform-origin: 50% 82%;
-  transform: translate3d(0, 0, 0) scale(1);
-  transition: transform 1.4s var(--ease-luxury), opacity 1.05s ease-out 0.45s;
-  will-change: transform, opacity;
-}
-
-.seedling-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  animation: sproutBreathe 5.4s ease-in-out infinite alternate;
-  will-change: transform;
-  pointer-events: none;
-}
-
-@keyframes sproutBreathe {
-  0%   { transform: translate3d(0, 0, 0) scale(1); }
-  100% { transform: translate3d(0, -4px, 0) scale(1.018); }
-}
-
-body:not([data-scene="intro"]) .seedling-layer {
-  opacity: 0;
-  pointer-events: none;
-  transform: translate3d(0, 7%, 0) scale(1.18, 1.36);
-}
-
-/* Interactive Ritual Ring right on the glowing sprout */
-.sprout-ritual-btn {
-  position: absolute;
-  left: 50%;
-  top: 52%;
-  width: 24%;
-  height: 44%;
-  transform: translate(-50%, -50%);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  outline: none;
-  display: grid;
-  place-items: center;
-}
-
-.ritual-ring {
-  position: absolute;
-  width: 58%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 236, 174, 0.34);
-  pointer-events: none;
-  animation: ritualRipple 3.6s ease-out infinite;
-}
-
-.ritual-ring-2 {
-  animation-delay: 1.8s;
-}
-
-.sprout-ritual-btn:hover .ritual-ring {
-  border-color: rgba(255, 244, 200, 0.72);
-}
-
-@keyframes ritualRipple {
-  0%   { opacity: 0; transform: scale(0.62); }
-  30%  { opacity: 0.58; }
-  100% { opacity: 0; transform: scale(1.52); }
-}
-
-/* Luminous Golden Trunk & Boughs Energy Veins */
-.growth-veins-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 8;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  opacity: 0;
-  transition: opacity 0.8s ease;
-  filter: drop-shadow(0 0 9px rgba(255, 226, 138, 0.85));
-}
-
-body[data-scene="growing"] .growth-veins-svg {
-  opacity: 0.96;
-}
-
-.vein-path {
-  stroke-dasharray: 640;
-  stroke-dashoffset: 640;
-  transition: stroke-dashoffset 1.35s var(--ease-luxury);
-}
-
-.vein-trunk { transition-duration: 1.05s; transition-delay: 0.12s; }
-.vein-root  { transition-duration: 0.95s; transition-delay: 0.04s; }
-.vein-bough { transition-duration: 1.38s; transition-delay: 0.36s; }
-
-body[data-scene="growing"] .vein-path {
-  stroke-dashoffset: 0;
-}
-
 /* ---------- Unified 4K Dual-Layer SVG Tree (True Pixel-Masked Golden Leaves!) ---------- */
 .tree-bloom-wrap {
   position: absolute;
@@ -569,7 +401,6 @@ body[data-scene="growing"] .vein-path {
   pointer-events: none;
 }
 
-body[data-scene="growing"] .tree-bloom-wrap,
 body[data-scene="tree"] .tree-bloom-wrap,
 body[data-scene="wish"] .tree-bloom-wrap,
 body[data-scene="golden"] .tree-bloom-wrap {
@@ -1264,35 +1095,6 @@ body[data-scene="golden"] .finale-panel {
 }
 
 /* ---------- Whisper-Light Intro Trigger (Scene ①) ---------- */
-.intro-hud {
-  position: fixed;
-  bottom: clamp(26px, 5vh, 52px);
-  left: 50%;
-  z-index: 22;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  transform: translate3d(-50%, 0, 0);
-  opacity: 1;
-  transition: opacity 0.7s var(--ease-luxury), transform 0.8s var(--ease-luxury);
-  will-change: transform, opacity;
-}
-
-body:not([data-scene="intro"]) .intro-hud {
-  opacity: 0;
-  pointer-events: none;
-  transform: translate3d(-50%, 16px, 0);
-}
-
-.intro-whisper {
-  font-size: clamp(16px, 1.45vw, 20px);
-  font-style: italic;
-  color: rgba(246, 228, 178, 0.88);
-  margin-bottom: 14px;
-  letter-spacing: 0.02em;
-}
-
 /* ---------- Minimalist Floating Gallery HUD Ribbon (Scene ② & ③) ---------- */
 .gallery-hud {
   position: fixed;
@@ -1722,19 +1524,6 @@ body[data-scene="golden"] .gallery-hud {
     transform: translate3d(-50%, -50%, 0);
   }
 
-  body[data-scene="intro"] .camera-rig {
-    --cam-x: 0%;
-    --cam-y: 0%;
-    --cam-s: 1.02;
-  }
-
-  body[data-scene="tree"] .camera-rig,
-  body[data-scene="growing"] .camera-rig {
-    --cam-x: 0%;
-    --cam-y: 2%;
-    --cam-s: 1;
-  }
-
   /* Generous finger-friendly hit targets on all 22 leaves */
   .leaf-node::before {
     inset: -12px;
@@ -1776,18 +1565,6 @@ body[data-scene="golden"] .gallery-hud {
   .subtitle {
     font-size: clamp(13.5px, 3.8vw, 16px);
     margin-top: 3px;
-  }
-
-  /* Scene ① Intro HUD */
-  .intro-hud {
-    width: min(88vw, 380px);
-    bottom: calc(max(22px, env(safe-area-inset-bottom)) + 14px);
-  }
-
-  .intro-whisper {
-    font-size: 15.5px;
-    line-height: 1.45;
-    margin-bottom: 14px;
   }
 
   .hud-pill-hero {
