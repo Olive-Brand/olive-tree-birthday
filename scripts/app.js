@@ -1,9 +1,10 @@
+import { mountHR } from "./hr.js?v=792cb1bb5231";
 import { mountBrandCinema } from "./brand-cinema.js?v=87c4e5fc6d21";
-import { OLIVE_WISHES } from "./wishes-data.js?v=e2f0ba59f456";
+import { OLIVE_WISHES } from "./wishes-data.js?v=b42d635bae5f";
 import { StardustEngine } from "./particles.js";
 import { MemoryBook } from "./memory-book.js?v=080dd7d14515";
 import { mountWishFilm } from "./wish-film.js?v=e2077ffbfda6";
-import { OliveAudio } from "./audio.js?v=88d9db7ca154";
+import { OliveAudio } from "./audio.js?v=7ec2f13dbd6e";
 
 const TOTAL_LEAVES = OLIVE_WISHES.length; // 22
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -200,7 +201,7 @@ function mountTechnology(root, info, {origin, close, next, last, muted}) {
 
 class OliveTreeSanctuary {
   constructor() {
-    this.scene = "intro"; // intro | growing | tree | wish | cinema | technology | golden
+    this.scene = "intro"; // intro | growing | tree | wish | cinema | technology | hr | golden
     this.discovered = new Set();
     this.activeWishId = null;
     this.leafButtons = new Map();
@@ -375,7 +376,7 @@ class OliveTreeSanctuary {
       btn.type = "button";
       btn.className = "leaf-node";
       btn.dataset.wishId = String(wish.id);
-      if (wish.cinema || wish.technology) btn.dataset.replay = "true";
+      if (wish.cinema || wish.technology || wish.hr) btn.dataset.replay = "true";
       btn.setAttribute("aria-label", `Leaf ${idx + 1}: Wish from ${wish.department} (${wish.division})`);
 
       btn.style.setProperty("--lx", `${x}%`);
@@ -514,7 +515,7 @@ class OliveTreeSanctuary {
       if (this.memory.book.open || this.artViewer.open) return;
       if (e.key === "Escape") {
         if (this.drawer.classList.contains("is-open")) this.closeDrawer();
-        else if (["wish","cinema","technology"].includes(this.scene)) this.closeWish();
+        else if (["wish","cinema","technology","hr"].includes(this.scene)) this.closeWish();
       } else if (e.key === "ArrowRight" && (this.scene === "tree" || this.scene === "wish")) {
         this.discoverNextWish();
       }
@@ -555,6 +556,8 @@ class OliveTreeSanctuary {
   }
 
   _setScene(next) {
+    this.releaseHR?.();
+    this.releaseHR = null;
     this.releaseTech?.();
     this.releaseTech = null;
     if (this.releaseCinema) {
@@ -691,13 +694,23 @@ class OliveTreeSanctuary {
       this.stardust.emitLeafBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, wasNew ? 44 : 22);
     }
 
-    if (wish.cinema || wish.technology) {
+    if (wish.cinema || wish.technology || wish.hr) {
       this.closeDrawer();
       this.stardust.clearConnectorCurve();
       if (this.connectorRaf) cancelAnimationFrame(this.connectorRaf);
       this.connectorRaf = null;
       for (const key of ["--cam-x","--cam-y","--cam-s"]) this.cameraRig.style.removeProperty(key);
       const rect = btn.getBoundingClientRect();
+      if (wish.hr) {
+        this._setScene("hr");
+        this.releaseHR = mountHR(document.getElementById("hr-scene"), wish.hr, {
+          close: () => this.closeWish(),
+          next: () => this.discoverNextWish(),
+          last: this.discovered.size === TOTAL_LEAVES,
+        });
+        this._warmNextPhoto();
+        return;
+      }
       if (wish.technology) {
         this._setScene("technology");
         this.releaseTech = mountTechnology(document.getElementById("tech-scene"), wish.technology, {
@@ -805,7 +818,7 @@ class OliveTreeSanctuary {
   }
 
   closeWish() {
-    if (!["wish","cinema","technology"].includes(this.scene)) return;
+    if (!["wish","cinema","technology","hr"].includes(this.scene)) return;
     const returnLeaf = this.scene !== "wish" ? this.leafButtons.get(this.activeWishId) : null;
     this.activeWishId = null;
     this.leafButtons.forEach((btn) => btn.classList.remove("is-selected"));
@@ -829,7 +842,7 @@ class OliveTreeSanctuary {
   _warmNextPhoto() {
     // One low-priority request, following the same order as Next Department.
     const upcoming = this._nextWish();
-    const src = upcoming?.cinema?.poster || upcoming?.photoUrl;
+    const src = upcoming?.cinema?.poster || upcoming?.hr?.src || upcoming?.photoUrl;
     if (!src || window.navigator.connection?.saveData) {
       this.upcomingPhoto = null;
       return;
@@ -1038,9 +1051,10 @@ class OliveTreeSanctuary {
 window.addEventListener("DOMContentLoaded", () => {
   const site = new OliveTreeSanctuary();
   const team = new URLSearchParams(window.location.search).get("team");
-  if (team === "tech" || team === "brand") {
+  const directLeaf = new Map([["tech",8],["brand",4],["hr",21]]);
+  if (directLeaf.has(team)) {
     site._hydrateScene2Assets();
     site._setScene("tree");
-    site.openWish(team === "tech" ? 8 : 4);
+    site.openWish(directLeaf.get(team));
   }
 });

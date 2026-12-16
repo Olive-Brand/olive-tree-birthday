@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="styles/brand-cinema.css?v=de7217a3c810" />
   <link rel="stylesheet" href="styles/main.css?v=1335aac508dc" />
   <link rel="stylesheet" href="styles/memory-book.css?v=c9dc45d9c21e" />
+  <link rel="stylesheet" href="styles/hr.css?v=2947bf861162" />
 </head>
 <body data-scene="intro">
   <audio id="birthday-music" src="assets/birthday-piano-226cafb2cb09.mp3" preload="auto" loop hidden></audio>
@@ -433,6 +434,67 @@
 
   </main>
 
+  <section id="hr-scene" hidden aria-hidden="true" role="dialog" aria-modal="true" lang="zh-CN" aria-label="人力资源团队 · 生日假">
+    <header class="hr-bar">
+      <button type="button" class="hr-back" aria-label="回到橄榄树"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>橄榄树</button>
+      <span>人力资源团队</span>
+      <button type="button" class="hr-next">下一片叶子 →</button>
+    </header>
+    <div class="hr-stage">
+      <div class="hr-page" tabindex="0" role="button" aria-label="跳过开场">
+        <img class="hr-poster" alt="彭总，生日快乐！12.25 今天，换我们给您批假！四位 HR 同事撕开日程，露出海边网球场和捧着蛋糕的彭总。生日假审批意见：假期一天，快乐不限期。Olive HR" width="1122" height="1402" draggable="false"/>
+        <div class="hr-effects" aria-hidden="true">
+          <div class="hr-candle"></div>
+          <div class="hr-sea"></div>
+          <div class="hr-stamp-blank"></div>
+          <div class="hr-writing"></div>
+          <div class="hr-paperbits"></div>
+          <div class="hr-press">
+            <svg viewBox="0 0 360 246">
+              <defs>
+                <linearGradient id="hr-wood">
+                  <stop stop-color="#11291d"/><stop offset=".19" stop-color="#326047"/><stop offset=".28" stop-color="#63846b"/><stop offset=".32" stop-color="#40684e"/><stop offset=".54" stop-color="#163824"/><stop offset=".85" stop-color="#021b13"/><stop offset="1" stop-color="#143721"/>
+                </linearGradient>
+                <linearGradient id="hr-brass">
+                  <stop stop-color="#775122"/><stop offset=".18" stop-color="#c2974c"/><stop offset=".33" stop-color="#ffedbd"/><stop offset=".47" stop-color="#deb471"/><stop offset=".78" stop-color="#80501a"/><stop offset=".97" stop-color="#dcaf6c"/><stop offset="1" stop-color="#8e6232"/>
+                </linearGradient>
+              </defs>
+              <rect x="10" y="181" width="340" height="61" rx="11" fill="#391912"/>
+              <rect x="10" y="181" width="340" height="56" rx="11" fill="#952c24"/>
+              <rect x="3" y="164" width="354" height="62" rx="14" fill="url(#hr-wood)"/>
+              <rect x="4" y="209" width="352" height="4" fill="url(#hr-brass)"/>
+              <rect x="4" y="164" width="352" height="24" rx="12" fill="#44674b" stroke="#08271c" stroke-width="3"/>
+              <path d="M129 178C130 156 158 164 154 123C150 95 116 86 116 54C116 -14 244 -14 244 54C244 86 210 95 206 123C202 164 230 156 231 178Q180 188 129 178" fill="url(#hr-wood)" stroke="#142c20" stroke-width="2"/>
+              <path d="M130 52Q139 13 180 17" fill="none" stroke="#ffffca" stroke-width="5" stroke-linecap="round" opacity=".45"/>
+              <rect x="148" y="128" width="64" height="10" rx="4" fill="url(#hr-brass)"/>
+              <rect x="120" y="163" width="120" height="18" rx="6" fill="url(#hr-brass)"/>
+              <text x="180" y="76" fill="#ffe6aa" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="38">HR</text>
+            </svg>
+          </div>
+        </div>
+        <div class="hr-calendar" aria-hidden="true">
+          <div class="hr-half hr-left"><div class="hr-leaflet">
+            <div class="hr-rings"></div>
+            <div class="hr-planner"><b>12.25</b><span>彭总的日程<small>OLIVE &nbsp; · &nbsp; HR</small></span></div>
+            <div class="hr-slots"></div>
+            <div class="hr-stroke">
+              <svg viewBox="0 0 640 460" preserveAspectRatio="none">
+                <path pathLength="1" d="M42 374 Q271 214 588 75 C618 62 602 87 574 109 Q477 186 358 301 Q428 262 585 224"/>
+              </svg>
+            </div>
+          </div></div>
+          <div class="hr-half hr-right"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hr-failure" role="status" hidden>海报加载失败<button type="button" class="hr-retry">重新加载</button></div>
+    <footer class="hr-tools">
+      <button type="button" class="hr-replay"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>重播批假</button>
+      <button type="button" class="hr-zoom" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg><span>放大海报</span></button>
+    </footer>
+  </section>
+
+
   <section id="tech-scene" role="dialog" aria-label="科技部 · 生日星光" lang="zh-CN" aria-modal="true" hidden aria-hidden="true">
     <header>
       <button type="button" class="tech-back" aria-label="返回橄榄树"><span aria-hidden="true">‹</span> 橄榄树</button>
@@ -621,6 +683,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="scripts/app.js?v=187bc4fe2404"></script>
+  <script type="module" src="scripts/app.js?v=1e72e837e3d0"></script>
 </body>
 </html>

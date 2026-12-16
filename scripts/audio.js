@@ -14,6 +14,7 @@ export class OliveAudio {
     // Keep the same switch accessible when a full-screen scene covers the tree.
     this.buttons = [toggle];
     for (const [before, classes] of [
+      [".hr-zoom", "hr-sound sound-btn"],
       [".cinema-rotate", "cinema-sound sound-btn"],
       [".memory-bar .memory-close", "memory-icon sound-btn"]
     ]) {
@@ -46,7 +47,7 @@ export class OliveAudio {
   }
 
   _updateControls() {
-    const off = this.muted || this.blocked || (!this.started && this.scene === "cinema");
+    const off = this.muted || this.blocked || (!this.started && (this.scene === "cinema" || this.scene === "hr"));
     for (const button of this.buttons) {
       button.classList.toggle("is-muted", off);
       button.title = off ? "开启音乐" : "静音";
@@ -70,7 +71,7 @@ export class OliveAudio {
   }
 
   toggleMute() {
-    const enable = this.muted || this.blocked || (!this.started && this.scene === "cinema");
+    const enable = this.muted || this.blocked || (!this.started && (this.scene === "cinema" || this.scene === "hr"));
     this.muted = !enable;
     if (enable && this.scene !== "intro") this.started = true;
     this._sync(enable);
