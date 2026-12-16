@@ -1,4 +1,4 @@
-import { OLIVE_WISHES } from "./wishes-data.js?v=80436ee0f761";
+import { OLIVE_WISHES } from "./wishes-data.js?v=c13d028fa608";
 import { StardustEngine } from "./particles.js";
 import { MemoryBook } from "./memory-book.js?v=080dd7d14515";
 import { mountWishFilm } from "./wish-film.js?v=ca0872824594";
