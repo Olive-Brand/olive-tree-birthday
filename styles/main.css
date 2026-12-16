@@ -1431,6 +1431,14 @@ body[data-scene="golden"] .gallery-hud {
   will-change: transform;
 }
 
+/* Keep the directory heading and close button clear of the page controls. */
+body:has(.wish-drawer.is-open) .top-controls { visibility: hidden; }
+
+@media (max-width: 370px) {
+  .wish-drawer .drawer-item { gap: 8px; padding-inline: 8px; }
+  .wish-drawer .drawer-name { font-size: 16px; text-wrap: balance; }
+}
+
 .wish-drawer.is-open {
   transform: translate3d(0, 0, 0);
 }
