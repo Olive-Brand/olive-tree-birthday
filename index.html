@@ -11,7 +11,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="styles/brand-cinema.css?v=de7217a3c810" />
-  <link rel="stylesheet" href="styles/main.css?v=3566d7d1ce5a" />
+  <link rel="stylesheet" href="styles/main.css?v=6c3e70fc6e0d" />
   <link rel="stylesheet" href="styles/memory-book.css?v=c9dc45d9c21e" />
 </head>
 <body data-scene="intro">
@@ -432,6 +432,20 @@
 
   </main>
 
+  <section id="tech-scene" role="dialog" aria-label="科技部 · 生日星光" lang="zh-CN" aria-modal="true" hidden aria-hidden="true">
+    <header>
+      <button type="button" class="tech-back" aria-label="返回橄榄树"><span aria-hidden="true">‹</span> 橄榄树</button>
+      <strong>科技部</strong>
+      <button type="button" class="tech-next">下一片叶子 →</button>
+    </header>
+    <div class="tech-host">
+      <div class="tech-wait" role="status">
+        <span>正在点亮生日星光</span>
+        <button class="tech-retry" type="button" hidden>重新加载</button>
+      </div>
+    </div>
+  </section>
+
   <section id="brand-cinema" hidden aria-hidden="true" role="dialog" aria-modal="true" lang="zh-CN" aria-label="Olive 品牌部 · 和您一起的日子">
     <div class="cinema-surface">
       <header class="cinema-head">
@@ -606,6 +620,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="scripts/app.js?v=e906d39a5e4d"></script>
+  <script type="module" src="scripts/app.js?v=87498535725a"></script>
 </body>
 </html>

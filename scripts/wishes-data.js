@@ -254,7 +254,7 @@ December 25, 2026`,
     division: "Technology & Engineering · Olive",
     initials: "科技",
     photoUrl: null,
-    message: "感谢您对技术与创新的坚定支持。科技部全体同事祝彭总生日快乐，愿新的一岁生机盎然、顺心顺意！",
+    technology: { src: "assets/departments/tech-birthday-v2-923f44485b86.html" },
   },
   {
     id: 9,

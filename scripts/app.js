@@ -1,5 +1,5 @@
 import { mountBrandCinema } from "./brand-cinema.js?v=87c4e5fc6d21";
-import { OLIVE_WISHES } from "./wishes-data.js?v=aa03ed5674d5";
+import { OLIVE_WISHES } from "./wishes-data.js?v=e2f0ba59f456";
 import { StardustEngine } from "./particles.js";
 import { MemoryBook } from "./memory-book.js?v=080dd7d14515";
 import { mountWishFilm } from "./wish-film.js?v=e2077ffbfda6";
@@ -133,9 +133,74 @@ function startPhotoPair(frame, first, alternate) {
   };
 }
 
+// Create a fresh, isolated copy of the team's page on each visit. Removing it
+// on exit releases the animation loop, the pending fireworks and the music box.
+function mountTechnology(root, info, {origin, close, next, last, muted}) {
+  const host = root.querySelector(".tech-host");
+  const back = root.querySelector(".tech-back");
+  const forward = root.querySelector(".tech-next");
+  const waiting = root.querySelector(".tech-wait");
+  const label = waiting.querySelector("span");
+  const retry = root.querySelector(".tech-retry");
+  const background = [document.getElementById("sanctuary-stage"), document.querySelector(".top-controls")];
+  let frame, timer;
+  function load() {
+    clearTimeout(timer);
+    frame?.remove();
+    waiting.hidden = false;
+    retry.hidden = true;
+    label.textContent = "正在点亮生日星光";
+    frame = document.createElement("iframe");
+    frame.title = "Olive 科技部 · 旋转光树与生日信";
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.referrerPolicy = "no-referrer";
+    frame.name = muted ? "tech-muted" : "tech";
+    if (info.src.startsWith("data:text/html;base64,")) {
+      const raw = atob(info.src.slice(info.src.indexOf(",") + 1));
+      frame.srcdoc = new TextDecoder().decode(Uint8Array.from(raw, c => c.charCodeAt(0)));
+    } else {
+      frame.src = info.src;
+    }
+    host.appendChild(frame);
+    timer = setTimeout(() => {
+      label.textContent = "星光还在路上";
+      retry.hidden = false;
+    }, 12000);
+  }
+  function onMessage(event) {
+    if (event.source !== frame.contentWindow) return;
+    if (event.data === "olive-tech:ready") {
+      clearTimeout(timer);
+      waiting.hidden = true;
+      frame.classList.add("ready");
+    } else if (event.data === "olive-tech:close") close();
+  }
+  root.style.setProperty("--from-x", origin.x + "px");
+  root.style.setProperty("--from-y", origin.y + "px");
+  root.hidden = false;
+  root.setAttribute("aria-hidden", "false");
+  background.forEach(node => { node.inert = true; });
+  forward.textContent = last ? "点亮金树 ✦" : "下一片叶子 →";
+  back.onclick = close;
+  forward.onclick = next;
+  retry.onclick = load;
+  window.addEventListener("message", onMessage);
+  load();
+  back.focus({preventScroll:true});
+  return () => {
+    clearTimeout(timer);
+    window.removeEventListener("message", onMessage);
+    back.onclick = forward.onclick = retry.onclick = null;
+    frame.remove();
+    root.hidden = true;
+    root.setAttribute("aria-hidden", "true");
+    background.forEach(node => { node.inert = false; });
+  };
+}
+
 class OliveTreeSanctuary {
   constructor() {
-    this.scene = "intro"; // intro | growing | tree | wish | cinema | golden
+    this.scene = "intro"; // intro | growing | tree | wish | cinema | technology | golden
     this.discovered = new Set();
     this.activeWishId = null;
     this.leafButtons = new Map();
@@ -311,7 +376,7 @@ class OliveTreeSanctuary {
       btn.type = "button";
       btn.className = "leaf-node";
       btn.dataset.wishId = String(wish.id);
-      if (wish.cinema) btn.dataset.replay = "true";
+      if (wish.cinema || wish.technology) btn.dataset.replay = "true";
       btn.setAttribute("aria-label", `Leaf ${idx + 1}: Wish from ${wish.department} (${wish.division})`);
 
       btn.style.setProperty("--lx", `${x}%`);
@@ -345,8 +410,8 @@ class OliveTreeSanctuary {
       });
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        // The brand short returns to this leaf when it ends. Replay never adds a second discovery.
-        if (this.discovered.has(wish.id) && !wish.cinema) return;
+        // Immersive leaves allow repeat visits without counting a second discovery.
+        if (this.discovered.has(wish.id) && !btn.dataset.replay) return;
         this.openWish(wish.id);
       });
 
@@ -455,7 +520,7 @@ class OliveTreeSanctuary {
       if (this.memory.book.open || this.artViewer.open) return;
       if (e.key === "Escape") {
         if (this.drawer.classList.contains("is-open")) this.closeDrawer();
-        else if (this.scene === "wish" || this.scene === "cinema") this.closeWish();
+        else if (["wish","cinema","technology"].includes(this.scene)) this.closeWish();
       } else if (e.key === "ArrowRight" && (this.scene === "tree" || this.scene === "wish")) {
         this.discoverNextWish();
       }
@@ -496,6 +561,8 @@ class OliveTreeSanctuary {
   }
 
   _setScene(next) {
+    this.releaseTech?.();
+    this.releaseTech = null;
     if (this.releaseCinema) {
       const release = this.releaseCinema;
       this.releaseCinema = null;
@@ -629,13 +696,25 @@ class OliveTreeSanctuary {
       this.stardust.emitLeafBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, wasNew ? 44 : 22);
     }
 
-    if (wish.cinema) {
+    if (wish.cinema || wish.technology) {
       this.closeDrawer();
       this.stardust.clearConnectorCurve();
       if (this.connectorRaf) cancelAnimationFrame(this.connectorRaf);
       this.connectorRaf = null;
       for (const key of ["--cam-x","--cam-y","--cam-s"]) this.cameraRig.style.removeProperty(key);
       const rect = btn.getBoundingClientRect();
+      if (wish.technology) {
+        this._setScene("technology");
+        this.releaseTech = mountTechnology(document.getElementById("tech-scene"), wish.technology, {
+          origin: {x:rect.left+rect.width/2, y:rect.top+rect.height/2},
+          close: () => this.closeWish(),
+          next: () => this.discoverNextWish(),
+          last: this.discovered.size === TOTAL_LEAVES,
+          muted: this.audio.muted,
+        });
+        this._warmNextPhoto();
+        return;
+      }
       this._setScene("cinema");
       this.releaseCinema = mountBrandCinema(document.getElementById("brand-cinema"), wish.cinema, {
         origin: {x:rect.left+rect.width/2, y:rect.top+rect.height/2},
@@ -731,8 +810,8 @@ class OliveTreeSanctuary {
   }
 
   closeWish() {
-    if (this.scene !== "wish" && this.scene !== "cinema") return;
-    const returnLeaf = this.scene === "cinema" ? this.leafButtons.get(this.activeWishId) : null;
+    if (!["wish","cinema","technology"].includes(this.scene)) return;
+    const returnLeaf = this.scene !== "wish" ? this.leafButtons.get(this.activeWishId) : null;
     this.activeWishId = null;
     this.leafButtons.forEach((btn) => btn.classList.remove("is-selected"));
     this.leafMasks.forEach((m) => m.classList.remove("is-selected"));
@@ -962,5 +1041,11 @@ class OliveTreeSanctuary {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  new OliveTreeSanctuary();
+  const site = new OliveTreeSanctuary();
+  const team = new URLSearchParams(window.location.search).get("team");
+  if (team === "tech" || team === "brand") {
+    site._hydrateScene2Assets();
+    site._setScene("tree");
+    site.openWish(team === "tech" ? 8 : 4);
+  }
 });
