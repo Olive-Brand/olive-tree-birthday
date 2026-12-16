@@ -2534,11 +2534,13 @@ body[data-scene="technology"] .wish-card {visibility:hidden; transition:none}
   font:14px/1.4 "Songti SC",STSong,"Noto Serif SC",serif;
 }
 #tech-scene header {
-  display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+  display:grid; grid-template-columns:auto 44px minmax(0,1fr) auto; align-items:center;
   padding:max(2px,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) 2px max(4vw,env(safe-area-inset-left));
   background:#071811; border-bottom:1px solid #e4c68726;
 }
-#tech-scene strong {letter-spacing:.2em; font-weight:500; color:#f5e6c6; padding-left:.2em}
+#tech-scene .tech-sound {width:44px; justify-content:center}
+#tech-scene .tech-sound svg {width:18px; height:18px}
+#tech-scene strong {justify-self:center; letter-spacing:.2em; font-weight:500; color:#f5e6c6; padding-left:.2em}
 #tech-scene button {
   display:inline-flex; min-height:44px; align-items:center; gap:.5em; font:inherit;
   background:transparent; color:inherit; cursor:pointer; border:none; letter-spacing:.04em;

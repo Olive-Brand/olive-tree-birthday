@@ -1,10 +1,10 @@
 import { mountHR } from "./hr.js?v=792cb1bb5231";
-import { mountBrandCinema } from "./brand-cinema.js?v=87c4e5fc6d21";
-import { OLIVE_WISHES } from "./wishes-data.js?v=b42d635bae5f";
+import { mountBrandCinema } from "./brand-cinema.js?v=3ba1d3d9019c";
+import { OLIVE_WISHES } from "./wishes-data.js?v=3421ffedf2b0";
 import { StardustEngine } from "./particles.js";
 import { MemoryBook } from "./memory-book.js?v=080dd7d14515";
 import { mountWishFilm } from "./wish-film.js?v=e2077ffbfda6";
-import { OliveAudio } from "./audio.js?v=7ec2f13dbd6e";
+import { OliveAudio } from "./audio.js?v=beecd3b888f3";
 
 const TOTAL_LEAVES = OLIVE_WISHES.length; // 22
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -135,8 +135,8 @@ function startPhotoPair(frame, first, alternate) {
 }
 
 // Create a fresh, isolated copy of the team's page on each visit. Removing it
-// on exit releases the animation loop, the pending fireworks and the music box.
-function mountTechnology(root, info, {origin, close, next, last, muted}) {
+// on exit releases the animation loop, the pending fireworks and the message bridge.
+function mountTechnology(root, info, {origin, close, next, last, audio}) {
   const host = root.querySelector(".tech-host");
   const back = root.querySelector(".tech-back");
   const forward = root.querySelector(".tech-next");
@@ -155,7 +155,7 @@ function mountTechnology(root, info, {origin, close, next, last, muted}) {
     frame.title = "Olive 科技部 · 旋转光树与生日信";
     frame.setAttribute("sandbox", "allow-scripts");
     frame.referrerPolicy = "no-referrer";
-    frame.name = muted ? "tech-muted" : "tech";
+    frame.name = audio.off ? "tech-muted" : "tech";
     if (info.src.startsWith("data:text/html;base64,")) {
       const raw = atob(info.src.slice(info.src.indexOf(",") + 1));
       frame.srcdoc = new TextDecoder().decode(Uint8Array.from(raw, c => c.charCodeAt(0)));
@@ -169,8 +169,13 @@ function mountTechnology(root, info, {origin, close, next, last, muted}) {
     }, 12000);
   }
   function onMessage(event) {
-    if (event.source !== frame.contentWindow) return;
-    if (event.data === "olive-tech:ready") {
+    if (!event.source || event.source !== frame.contentWindow) return;
+    if (event.data === "olive-tech:gesture") {
+      audio.interact();
+    } else if (event.data === "olive-tech:chime") {
+      audio.interact();
+      audio.playLeafChime(8);
+    } else if (event.data === "olive-tech:ready") {
       clearTimeout(timer);
       waiting.hidden = true;
       frame.classList.add("ready");
@@ -602,6 +607,12 @@ class OliveTreeSanctuary {
 
     this._setScene("growing");
     this.audio.playGrowthSwell();
+    // Warm just the jacket as the tree grows. The full book loads on demand.
+    if (!navigator.connection?.saveData && !this.bookJacket) {
+      this.bookJacket = new Image();
+      this.bookJacket.fetchPriority = "low";
+      this.bookJacket.src = OLIVE_WISHES.find(wish => wish.cinema).cinema.pages[0].image;
+    }
 
     const cx = window.innerWidth * 0.5;
     const cy = window.innerHeight * 0.70;
@@ -718,7 +729,7 @@ class OliveTreeSanctuary {
           close: () => this.closeWish(),
           next: () => this.discoverNextWish(),
           last: this.discovered.size === TOTAL_LEAVES,
-          muted: this.audio.muted,
+          audio: this.audio,
         });
         this._warmNextPhoto();
         return;
@@ -726,7 +737,7 @@ class OliveTreeSanctuary {
       this._setScene("cinema");
       this.releaseCinema = mountBrandCinema(document.getElementById("brand-cinema"), wish.cinema, {
         origin: {x:rect.left+rect.width/2, y:rect.top+rect.height/2},
-        target: document.getElementById("tree-stage-box"),
+        target: btn,
         close: () => this.closeWish(),
         next: () => this.discoverNextWish(),
         nextLabel: this.discovered.size < TOTAL_LEAVES ? "下一片叶子 →" : "点亮金树 ✦",
@@ -842,7 +853,7 @@ class OliveTreeSanctuary {
   _warmNextPhoto() {
     // One low-priority request, following the same order as Next Department.
     const upcoming = this._nextWish();
-    const src = upcoming?.cinema?.poster || upcoming?.hr?.src || upcoming?.photoUrl;
+    const src = upcoming?.cinema?.pages[0].image || upcoming?.hr?.src || upcoming?.photoUrl;
     if (!src || window.navigator.connection?.saveData) {
       this.upcomingPhoto = null;
       return;

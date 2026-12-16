@@ -1,5 +1,4 @@
-/** A single piano recording follows the visitor between leaves. The Tech
- * page owns its own music box, and both short films have silent video tracks. */
+/** The same piano and mute preference persist through the book, Tech and replays. */
 export class OliveAudio {
   constructor(music, toggle) {
     this.music = music;
@@ -14,6 +13,7 @@ export class OliveAudio {
     // Keep the same switch accessible when a full-screen scene covers the tree.
     this.buttons = [toggle];
     for (const [before, classes] of [
+      ["#tech-scene header strong", "tech-sound sound-btn"],
       [".hr-zoom", "hr-sound sound-btn"],
       [".cinema-rotate", "cinema-sound sound-btn"],
       [".memory-bar .memory-close", "memory-icon sound-btn"]
@@ -27,27 +27,34 @@ export class OliveAudio {
     this.buttons.forEach(button => button.addEventListener("click", () => this.toggleMute()));
     this._updateControls();
 
-    // A shared link to the film may have no previous gesture. Start only in a
-    // user action, and let a later tap recover from a browser autoplay block.
+    // Direct links may have no previous gesture. Support swiping as well as
+    // taps, and let an explicit sound switch handle its own action exactly once.
     const gesture = e => {
-      if (this.muted || this.scene === "intro" || this.scene === "technology" ||
-          e.target.closest?.(".sound-btn")) return;
-      if (!this.started || this.blocked || music.paused) {
-        this.started = true;
-        this._sync(true);
-      }
+      if (!e.target.closest?.(".sound-btn")) this.interact();
     };
+    document.addEventListener("pointerup", gesture, true);
     document.addEventListener("click", gesture, true);
     document.addEventListener("keydown", e => {
-      if (!e.repeat && ["Enter"," ","ArrowRight","Escape"].includes(e.key)) gesture(e);
+      if (!e.repeat && ["Enter"," ","ArrowLeft","ArrowRight","Escape"].includes(e.key)) gesture(e);
     }, true);
     document.addEventListener("visibilitychange", () => this._sync());
     window.addEventListener("pagehide", () => { this.away = true; this._sync(); });
     window.addEventListener("pageshow", () => { this.away = false; this._sync(); });
   }
 
+  interact() {
+    if (!this.muted && (!this.started || this.blocked || this.music.paused)) {
+      this.started = true;
+      this._sync(true);
+    }
+  }
+
+  get off() {
+    return this.muted || this.blocked || (!this.started && this.scene !== "intro");
+  }
+
   _updateControls() {
-    const off = this.muted || this.blocked || (!this.started && (this.scene === "cinema" || this.scene === "hr"));
+    const off = this.off;
     for (const button of this.buttons) {
       button.classList.toggle("is-muted", off);
       button.title = off ? "开启音乐" : "静音";
@@ -57,30 +64,23 @@ export class OliveAudio {
   }
 
   enterScene(next) {
-    const previous = this.scene;
     this.scene = next;
-    if (next === "intro") {
-      this.started = false;
-      this.blocked = false;
-    } else if (next === "growing" || (previous === "technology" && next !== "technology")) {
-      this.started = true;
-    }
+    if (next === "growing") this.started = true;
     this._sync();
-    if (next === "intro" && this.music.currentTime) this.music.currentTime = 0;
     this._updateControls();
   }
 
   toggleMute() {
-    const enable = this.muted || this.blocked || (!this.started && (this.scene === "cinema" || this.scene === "hr"));
+    const enable = this.off;
     this.muted = !enable;
-    if (enable && this.scene !== "intro") this.started = true;
+    if (enable) this.started = true;
     this._sync(enable);
     this._updateControls();
   }
 
   _sync(retry = false) {
     const music = this.music;
-    if (this.muted || this.away || document.hidden || this.scene === "technology" || !this.started) {
+    if (this.muted || this.away || document.hidden || !this.started) {
       ++this.request;
       this.pending = false;
       if (!music.paused) music.pause();
@@ -113,8 +113,7 @@ export class OliveAudio {
   }
 
   _ensure() {
-    if (this.muted || this.away || document.hidden || !this.started ||
-        this.scene === "technology") return null;
+    if (this.off || this.away || document.hidden || !this.started) return null;
     try {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;

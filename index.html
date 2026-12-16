@@ -10,13 +10,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="styles/brand-cinema.css?v=de7217a3c810" />
-  <link rel="stylesheet" href="styles/main.css?v=1335aac508dc" />
+  <link rel="stylesheet" href="styles/brand-cinema.css?v=7dea2f91db18" />
+  <link rel="stylesheet" href="styles/main.css?v=057538536281" />
   <link rel="stylesheet" href="styles/memory-book.css?v=c9dc45d9c21e" />
   <link rel="stylesheet" href="styles/hr.css?v=2947bf861162" />
 </head>
 <body data-scene="intro">
-  <audio id="birthday-music" src="assets/birthday-piano-226cafb2cb09.mp3" preload="auto" loop hidden></audio>
+  <audio id="birthday-music" src="assets/birthday-piano-ade080fac76f.mp3" preload="auto" loop hidden></audio>
 
   <!-- Plane 0: Deep 4K Emerald & Golden Olive Bokeh Sanctuary (3D Parallax Layer) -->
   <div id="parallax-bg" class="sanctuary-bg" aria-hidden="true">
@@ -511,27 +511,54 @@
 
   <section id="brand-cinema" hidden aria-hidden="true" role="dialog" aria-modal="true" lang="zh-CN" aria-label="Olive 品牌部 · 和您一起的日子">
     <div class="cinema-surface">
+      <div class="book-light" aria-hidden="true"></div>
       <header class="cinema-head">
         <button type="button" class="cinema-close" aria-label="回到橄榄树"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>橄榄树</button>
-        <span class="cinema-name">Olive · Brand &amp; Marketing</span>
+        <span class="cinema-name"><i>Olive</i><em></em>品牌部</span>
         <button type="button" class="cinema-next">下一片叶子 →</button>
       </header>
-      <button type="button" class="cinema-screen" aria-label="播放短片">
-        <span class="cinema-viewport"><img class="cinema-still" alt="" /></span>
-      </button>
-      <div class="cinema-lines" aria-live="polite" aria-atomic="true"></div>
-      <span class="cinema-notice" role="status"></span>
-      <div class="cinema-tools" role="group" aria-label="短片播放控制">
-        <button type="button" class="cinema-toggle" aria-label="播放短片">
-          <svg class="cinema-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20Z" fill="currentColor" stroke="none"/></svg>
-          <svg class="cinema-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5V19M17 5V19" style="stroke-width:3"/></svg>
-        </button>
-        <input type="range" class="cinema-seek" aria-label="短片进度" min="0" step="0.01" value="0" disabled>
-        <span class="cinema-time" aria-hidden="true"></span>
-        <button type="button" class="cinema-rotate" aria-label="横向观看" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="17" height="10" rx="2" transform="rotate(-36 12 12)"/><path d="M2 8a10 10 0 0 1 7-6M5 2h4v4m13 10a10 10 0 0 1-7 6m4 0h-4v-4"/></svg>
-        </button>
+      <div class="book-space">
+        <div class="book-float">
+          <div class="book-volume">
+            <div class="book-paper paper-left" aria-hidden="true"></div>
+            <div class="book-paper paper-right" aria-hidden="true"></div>
+            <div class="book-wing" aria-hidden="true" hidden>
+              <div class="book-paper leaf-front"></div>
+              <div class="book-paper leaf-back"></div>
+            </div>
+            <div class="book-glisten" aria-hidden="true"></div>
+            <button type="button" class="book-left" aria-label="翻回上一页"></button>
+            <button type="button" class="book-right" aria-label="翻开特刊"></button>
+          </div>
+        </div>
+        <div class="cinema-lines" aria-live="polite" aria-atomic="true"></div>
+        <button type="button" class="book-invite"><span>轻触翻开</span><svg viewBox="0 0 34 16" aria-hidden="true"><path d="M1 10h31L24 4"/></svg></button>
+        <button type="button" class="book-retry" hidden>书页未载入，轻触重试</button>
       </div>
+      <footer class="book-foot">
+        <button type="button" class="book-auto" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5L19 12 7 19Z"/><path d="M8 5V19 M16 5V19"/></svg><span>自动翻页</span>
+        </button>
+        <nav class="book-nav" aria-label="选择书页">
+          <button type="button" class="book-backward" aria-label="上一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="book-index"></div>
+          <button type="button" class="book-forward" aria-label="下一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </nav>
+        <div class="cinema-tools">
+          <button type="button" class="cinema-rotate" aria-label="横向阅读" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="17" height="10" rx="2" transform="rotate(-36 12 12)"/><path d="M2 8a10 10 0 0 1 7-6M5 2h4v4m13 10a10 10 0 0 1-7 6m4 0h-4v-4"/></svg>
+          </button>
+        </div>
+      </footer>
+    </div>
+    <div class="book-flight" aria-hidden="true">
+      <svg viewBox="0 0 86 142">
+        <defs>
+          <linearGradient id="leaf-light" x1="0" y1=".65" x2="1" y2=".3"><stop stop-color="#965314"/><stop offset=".3" stop-color="#ffc458"/><stop offset=".54" stop-color="#fff4b8"/><stop offset=".6" stop-color="#e7a735"/><stop offset="1" stop-color="#fff9bc"/></linearGradient>
+        </defs>
+        <path d="M35 130C-14 87 19 40 70 4c-1 39 24 95-35 126Z" fill="url(#leaf-light)" stroke="#f2d383"/>
+        <path d="M34 140Q32 85 69 7M39 95Q46 85 65 72M48 56L43 36M35 113L20 84" stroke="#fffdcb" fill="none" stroke-width="1.7"/>
+      </svg>
     </div>
   </section>
 
@@ -683,6 +710,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="scripts/app.js?v=1e72e837e3d0"></script>
+  <script type="module" src="scripts/app.js?v=83591441c7a6"></script>
 </body>
 </html>

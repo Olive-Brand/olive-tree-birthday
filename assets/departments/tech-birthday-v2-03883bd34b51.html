@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-OyddnZNwotIim7GfJdDTbaFfl9ZeoFvamLZzfZJ7loA='; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-chWas5Icl1ATe1qsPQrK1O4uln9gh8mpIlgL6U+esE8='; base-uri 'none'; form-action 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Happy Birthday, Jing! · Olive 科技部</title>
 <style>
@@ -164,24 +164,6 @@
     transform: translateY(-1px);
     box-shadow: 0 10px 30px rgba(228, 198, 135, 0.42);
   }
-  .btn-audio {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    border: 1px solid var(--border);
-    background: rgba(4, 12, 9, 0.65);
-    color: var(--gold);
-    font-size: 15px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    backdrop-filter: blur(10px);
-    transition: all 0.25s;
-  }
-  .btn-audio:hover { border-color: var(--gold); background: rgba(228,198,135,0.16); }
-  .btn-audio.muted { opacity: 0.45; }
-
   /* Right: Luxury Birthday Card Letter */
   .letter-pane {
     position: relative;
@@ -464,8 +446,8 @@
   .letter-pane > * {flex:none}
   .letter-pane::before {top:0; right:0; width:210px; height:210px; background:radial-gradient(circle at 75% 22%,#e4c68716,transparent 70%)}
   .mini-ava:focus-visible {z-index:7; outline:2px solid var(--gold-soft)}
-  .btn-sparkle, .btn-audio, .modal-close, .modal-nav-btn {min-height:40px}
-  .btn-audio, .modal-close {width:40px}
+  .btn-sparkle, .modal-close, .modal-nav-btn {min-height:40px}
+  .modal-close {width:40px}
   .ava-group {margin-right:10px}
   .ava-label {margin-left:0}
   .ava-bar {column-gap:12px}
@@ -549,7 +531,6 @@
       <div class="tree-hint">↔ 拖动旋转光影圣诞树 · 点击树上照片看彩蛋</div>
       <div class="ctrl-right">
         <button class="btn-sparkle" id="btnSparkle">✨ 点亮生日星光</button>
-        <button class="btn-audio" id="btnAudio" title="开启/关闭音乐盒音效">♪</button>
       </div>
     </div>
   </section>
@@ -694,78 +675,14 @@ const MEMORIES = [
   }
 ];
 
-/* ==================== WARM MUSIC-BOX WEB AUDIO ==================== */
-const SoundFX = (() => {
-  let ctx = null;
-  let enabled = true;
-  function getCtx() {
-    if (!enabled) return null;
-    if (!ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) { try { ctx = new AC(); } catch { return null; } }
-    }
-    if (ctx && ctx.state === 'suspended') ctx.resume();
-    return ctx;
-  }
-  function note(freq, dur = 0.55, vol = 0.055, delay = 0) {
-    const c = getCtx();
-    if (!c) return;
-    const t = c.currentTime + delay;
-    const osc = c.createOscillator();
-    const over = c.createOscillator();
-    const g = c.createGain();
-    osc.type = 'sine';
-    over.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, t);
-    over.frequency.setValueAtTime(freq * 2, t);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    const og = c.createGain();
-    og.gain.setValueAtTime(0.22, t);
-    osc.connect(g);
-    over.connect(og);
-    og.connect(g);
-    g.connect(c.destination);
-    osc.start(t);
-    over.start(t);
-    osc.stop(t + dur + 0.03);
-    over.stop(t + dur + 0.03);
-  }
-  return {
-    toggle() {
-      enabled = !enabled;
-      if (!enabled && ctx) { ctx.close().catch(() => {}); ctx = null; }
-      return enabled;
-    },
-    chime() {
-      note(587.33, 0.45, 0.045, 0);
-      note(880.0, 0.65, 0.038, 0.07);
-    },
-    birthdaySong() {
-      // Soft music-box Happy Birthday phrase
-      const seq = [
-        [392.0, 0.0], [392.0, 0.24], [440.0, 0.46], [392.0, 0.78], [523.25, 1.1], [493.88, 1.44],
-        [392.0, 2.02], [392.0, 2.26], [440.0, 2.48], [392.0, 2.8], [587.33, 3.12], [523.25, 3.48],
-        [392.0, 4.06], [392.0, 4.30], [783.99, 4.54], [659.25, 4.9], [523.25, 5.26], [493.88, 5.6], [440.0, 5.94]
-      ];
-      seq.forEach(([f, d]) => note(f, 0.62, 0.05, d));
-    }
-  };
-})();
-
-const btnAudio = document.getElementById('btnAudio');
-btnAudio.addEventListener('click', () => {
-  const on = SoundFX.toggle();
-  btnAudio.textContent = on ? '♪' : '✕';
-  btnAudio.classList.toggle('muted', !on);
-  btnAudio.setAttribute('aria-pressed', String(on));
-  if (on) SoundFX.chime();
-});
-
-btnAudio.setAttribute('aria-label', '音乐盒音效');
-btnAudio.setAttribute('aria-pressed', 'true');
-if (window.name === 'tech-muted') btnAudio.click();
+// A single parent player owns music and chimes, even while a photo is open.
+function notifyHost(action) {
+  if (parent !== window) parent.postMessage('olive-tech:' + action, '*');
+}
+document.addEventListener('pointerup', () => notifyHost('gesture'), true);
+document.addEventListener('keydown', e => {
+  if (!e.repeat && ['Enter',' ','ArrowLeft','ArrowRight'].includes(e.key)) notifyHost('gesture');
+}, true);
 
 /* ==================== AVATAR STRIP & MODAL ==================== */
 const avaGroup = document.getElementById('avaGroup');
@@ -788,7 +705,7 @@ function openMemory(idx) {
   modalWish.textContent = m.wish;
   modalCounter.textContent = `${activeMemIdx + 1} / ${MEMORIES.length}`;
   modal.classList.add('open');
-  SoundFX.chime();
+  notifyHost('chime');
 }
 
 // Show the 8 Olive Tech avatars in the card strip (indices 2..9)
@@ -926,7 +843,7 @@ document.addEventListener('keydown', (e) => {
   }
 
   document.getElementById('btnSparkle').addEventListener('click', () => {
-    SoundFX.birthdaySong();
+    notifyHost('chime');
     fireBurst(w * 0.5, h * 0.24);
     setTimeout(() => fireBurst(w * 0.36, h * 0.38), 380);
     setTimeout(() => fireBurst(w * 0.64, h * 0.34), 760);
