@@ -145,7 +145,10 @@ body[data-scene="cinema"] :is(.floating-masthead,.top-controls,.corner-mark,.int
 @keyframes pageShade {0%{opacity:1;transform:scaleX(1)} 55%{opacity:.6;transform:scaleX(.48)} 100%{opacity:0;transform:scaleX(.09)}}
 .book-glisten {pointer-events:none}
 #brand-cinema:not([data-open="0"]) .book-glisten {left:0}
+#brand-cinema:not([data-open="0"]) .book-glisten i,
+#brand-cinema[data-open="0"] .book-glisten canvas,
 #brand-cinema[data-turn] .book-glisten {display:none}
+.book-glisten canvas {display:block;width:100%;height:100%;mix-blend-mode:screen}
 .book-glisten i {
   position:absolute;display:block;width:4%;aspect-ratio:1;
   background:radial-gradient(circle,#fffde8,#ffd57777 38%,transparent 70%);

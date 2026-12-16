@@ -57,6 +57,11 @@ export function mountBrandCinema(root, book, {origin, target, close, next, nextL
     return e;
   }));
 
+  const illuminate = bookLights(q('.book-glisten'), reduced, events.signal);
+  function refreshLight() {
+    illuminate(turn===null && failed<0 ? shown : 0);
+  }
+
   function describe(i) {
     const content = document.createElement('div');
     for (const line of pages[i].lines) {
@@ -145,6 +150,7 @@ export function mountBrandCinema(root, book, {origin, target, close, next, nextL
     delete root.dataset.turn;
     root.dataset.open=String(i);
     turn=null;
+    refreshLight();
     clearTimeout(fallBack);
     if (requested!==shown) paint();
     else if (!window.navigator.connection?.saveData) {
@@ -163,6 +169,7 @@ export function mountBrandCinema(root, book, {origin, target, close, next, nextL
     if (!state.ready) {
       if (state.failed) {
         failed=i;
+        refreshLight();
         describe(i);
         root.classList.add('unavailable');
         setAuto(false);
@@ -176,7 +183,7 @@ export function mountBrandCinema(root, book, {origin, target, close, next, nextL
       root.classList.remove('unavailable');
       if (shown===i) describe(i);
     }
-    if (shown===i) return;
+    if (shown===i) { refreshLight(); return; }
     const previous=shown;
     shown=i;
     describe(i);
@@ -195,6 +202,7 @@ export function mountBrandCinema(root, book, {origin, target, close, next, nextL
     paintFace(front,a,'right');
     paintFace(back,b,'left');
     turn=i;
+    refreshLight();
     wing.hidden=false;
     void wing.offsetWidth;
     root.dataset.turn=descending?'back':'forward';
@@ -261,7 +269,7 @@ export function mountBrandCinema(root, book, {origin, target, close, next, nextL
     }
   });
   on(window,'resize',()=>{if(window.innerWidth>window.innerHeight) wide(false)});
-  on(document,'visibilitychange',schedule);
+  on(document,'visibilitychange',()=>{ schedule(); refreshLight(); });
   on(root,'keydown',e=>{
     suppressClick=false;
     if (e.key==='Tab') {
@@ -279,7 +287,7 @@ export function mountBrandCinema(root, book, {origin, target, close, next, nextL
     e.preventDefault();
     if (!e.repeat) actions[e.key]();
   });
-  if (reduced.addEventListener) on(reduced,'change',land);
+  if (reduced.addEventListener) on(reduced,'change',()=>{ land(); refreshLight(); });
   controls();
   describe(0);
   setAuto(false);
@@ -312,4 +320,187 @@ export function mountBrandCinema(root, book, {origin, target, close, next, nextL
     root.classList.add('leaving');
     root.exitTimer=setTimeout(finish,1120);
   };
+}
+
+// Artwork coordinates are from the 864 × 540 reference. The left page starts
+// at (57,27). Light cues are relative to the instant each sheet settles.
+const foilScenes = {
+  1: {
+    period: 4.3,
+    sparks: [[129,277],[166,278],[204,272],[172,229],[193,199],[235,202],
+      [261,229],[286,251],[316,197],[344,163],[379,145]],
+    // Follow the engraved sprig, then catch the tiny arcs of gold dust.
+    trails: [
+      [0, 2.35, 1, 'M117 312 C123 282 159 295 183 266 S237 237 274 226 Q308 216 326 187 T378 146'],
+      [.52, 1.04, .58, 'M142 274 Q161 204 179 266 C174 246 178 181 214 190 Q232 195 220 221'],
+      [2.07, 1.54, .72, 'M328 138 C363 100 406 176 357 211 C332 210 357 262 288 254']
+    ],
+    // [peak time, x, y, radius, half duration]
+    flares: [[.53,156,272,8,.47],[.94,200,234,10,.46],[1.28,232,257,9,.39],
+      [1.68,301,202,10,.49],[2.15,349,179,9,.45],[2.53,333,123,12,.55],
+      [3.18,352,211,9,.46],[3.52,285,251,8,.4],[3.8,273,165,11,.46]]
+  },
+  2: {
+    period: 4.2,
+    // The bright reflection travels from the barrel to the nib in 1.5 s.
+    trails: [
+      [0, 1.53, 1.12, 'M321 205 Q268 267 219 328'],
+      [1.58, 1.43, .66, 'M167 298 C175 277 243 288 216 272 C153 249 282 250 250 229'],
+      [2.38, 1.56, .74, 'M244 132 C297 114 371 117 382 188']
+    ],
+    flares: [[.35,176,133,8,.38],[1.72,218,328,15,.51],[2.28,202,386,11,.52],
+      [2.68,325,329,8,.4],[3.12,301,123,10,.6],[3.92,134,254,8,.38]]
+  },
+  3: {
+    period: 5,
+    // Sunlight, two highlights on the pastry tin, then three on the branch.
+    trails: [
+      [.12, 1.19, .66, 'M205 134 Q333 58 387 181'],
+      [1.39, .66, .64, 'M249 323 Q255 308 272 313 L347 330 Q362 334 356 345'],
+      [2.49, 1.03, .85, 'M315 276 Q371 265 374 198'],
+      [3.47, 1.36, .72, 'M302 408 C245 441 144 405 130 381']
+    ],
+    flares: [[.18,294,167,26,.64],[1.55,252,322,15,.5],[1.85,356,345,15,.5],
+      [2.65,320,268,13,.48],[2.95,354,251,13,.48],[3.25,374,207,13,.48],
+      [4.04,234,417,12,.48],[4.54,170,371,8,.42]]
+  },
+  4: {
+    period: 3.92,
+    sparks: [[141,344],[176,349],[300,343],[331,345],[137,232],[152,196],
+      [165,151],[211,145],[256,192],[262,149],[324,233],[355,242],[377,169]],
+    // Roots join at the base; the light then splits along the tree's limbs.
+    trails: [
+      [0, 1.58, 1.05, 'M105 352 C165 337 213 380 244 321 S284 277 269 231'],
+      [.08, .97, .74, 'M391 353 C341 338 278 383 270 307'],
+      [1.02, 1.31, .88, 'M252 302 Q243 249 201 256 T113 265'],
+      [1.22, 1.36, .97, 'M268 276 C292 233 309 282 345 235 Q355 220 389 216'],
+      [1.56, 1.28, .85, 'M269 232 Q272 205 237 209 Q219 210 191 152'],
+      [1.78, 1.47, .92, 'M265 216 Q258 192 281 186 T324 150']
+    ],
+    flares: [[.54,192,351,9,.42],[.65,308,350,9,.44],[1.04,259,303,13,.49],
+      [1.55,269,232,12,.55],[1.86,171,225,11,.49],[2.18,351,256,10,.48],
+      [2.49,136,203,10,.43],[2.85,222,171,11,.53],[3.07,364,191,11,.46],
+      [3.32,290,152,12,.54],[3.55,332,308,8,.4],[3.72,165,303,8,.43]]
+  }
+};
+
+function bookLights(host, reduced, signal) {
+  if (!window.CanvasRenderingContext2D) return () => {};
+  const canvas = document.createElement('canvas');
+  canvas.width = 750;
+  canvas.height = 978;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => {};
+  ctx.setTransform(2, 0, 0, 2, -114, -54);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+  host.append(canvas);
+
+  // Reuse one soft, amber highlight. Sharp rays are drawn separately so
+  // that the glints keep their fine points even at the smallest book size.
+  const halo = document.createElement('canvas');
+  halo.width = halo.height = 128;
+  const brush = halo.getContext('2d');
+  const gradient = brush.createRadialGradient(64,64,0,64,64,64);
+  gradient.addColorStop(0,'#fffde4');
+  gradient.addColorStop(.1,'#ffdc79cf');
+  gradient.addColorStop(.32,'#ffb32c61');
+  gradient.addColorStop(.62,'#ff8c0d21');
+  gradient.addColorStop(1,'#ff810000');
+  brush.fillStyle = gradient;
+  brush.fillRect(0,0,128,128);
+
+  function glow(x,y,r,alpha) {
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(halo,x-r,y-r,2*r,2*r);
+  }
+  function star(x,y,r,intensity) {
+    const size = r * (.45 + .55 * intensity);
+    glow(x,y,size*2.55,intensity*.97);
+    glow(x,y,size*.63,intensity);
+    ctx.globalAlpha = intensity;
+    // Two tapered reflections. Only the intersection reaches white.
+    const ray=size*1.72, width=size*.14;
+    ctx.drawImage(halo,x-ray,y-width,2*ray,2*width);
+    ctx.drawImage(halo,x-width,y-ray,2*width,2*ray);
+  }
+
+  // Cache arc-length samples once per path, outside the animation loop.
+  const paths = new Map();
+  function samples(d) {
+    if (!paths.has(d)) {
+      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d',d);
+      const length=path.getTotalLength(), count=Math.ceil(length);
+      paths.set(d, Array.from({length:count+1},(_,i)=>path.getPointAtLength(i*length/count)));
+    }
+    return paths.get(d);
+  }
+  function trace(d,progress,scale) {
+    const points=samples(d);
+    const head=progress*(points.length-1);
+    const tail=68*scale;
+    const start=Math.max(1,Math.floor(head-tail));
+    const end=Math.min(points.length-1,Math.round(head));
+    ctx.strokeStyle='#ffd467';
+    for (let i=start;i<=end;i++) {
+      const {x,y}=points[i], behind=(head-i)/tail;
+      const light=(1-Math.max(0,behind))**2;
+      ctx.globalAlpha=.82*light;
+      ctx.lineWidth=scale*(.45+1.5*light);
+      ctx.beginPath();
+      ctx.moveTo(points[i-1].x,points[i-1].y);
+      ctx.lineTo(x,y);
+      ctx.stroke();
+      if (i%3===0) glow(x,y,11*scale,.32*light);
+      // Fixed seeds keep each suspended mote in place as the trail passes.
+      if (i%4===0) {
+        const spread=3+behind*11;
+        glow(x+spread*Math.cos(i*13),y+spread*Math.sin(i*37),2.5+i%3,.94*Math.sqrt(light));
+      }
+    }
+    if (progress<1) {
+      const i=Math.floor(head), a=points[i], b=points[i+1], t=head-i;
+      star(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,13*scale,Math.min(1,progress*8,(1-progress)*10));
+    }
+  }
+  let scene, frame, epoch, lastTime;
+  function render(time) {
+    ctx.clearRect(57,27,375,489);
+    for (const [start,duration,scale,d] of scene.trails) {
+      const p=((time-start+scene.period)%scene.period)/duration;
+      if (p>=0 && p<1.8) trace(d,p,scale);
+    }
+    scene.sparks?.forEach(([x,y],i)=>{
+      const pulse=Math.sin(time*2*Math.PI/scene.period + i*2.4);
+      if (pulse>.5) star(x,y,6+i%3,(pulse-.5)**2*2.8);
+    });
+    for (const [peak,x,y,size,span] of scene.flares) {
+      const delta=Math.abs(time-peak), age=Math.min(delta,scene.period-delta);
+      if (age<span) star(x,y,size,Math.cos(age/span*Math.PI/2)**2);
+    }
+  }
+  function tick(now) {
+    if (now-lastTime>=32) {
+      lastTime=now;
+      render(((now-epoch)/1000)%scene.period);
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  function show(page) {
+    const next = !reduced.matches && !document.hidden ? foilScenes[page] : null;
+    if (scene && next===scene) return;
+    cancelAnimationFrame(frame);
+    scene=next;
+    canvas.hidden=!scene;
+    if (canvas.hidden) return;
+    epoch=lastTime=performance.now();
+    render(0);
+    frame=requestAnimationFrame(tick);
+  }
+  signal.addEventListener('abort',()=>{
+    cancelAnimationFrame(frame);
+    canvas.remove();
+  },{once:true});
+  return show;
 }
