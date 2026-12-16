@@ -2250,6 +2250,12 @@ body[data-scene="wish"] .has-photo .dept-photo-expand:not([hidden]) {
   max-height: calc(100dvh - 142px);
   padding: 18px 24px 16px;
 }
+[data-variant="international-post"] .wish-division { white-space: normal; line-height: 1.24; text-wrap: balance; }
+@media (max-width: 370px) {
+  [data-variant="international-post"] .card-topbar-left { flex-direction: column; align-items: flex-start; gap: 5px; }
+  [data-variant="international-post"] .topbar-sep { display: none; }
+  [data-variant="international-post"] .wish-message { text-wrap: balance; }
+}
 [data-variant="post-investment"] .wish-division { white-space: normal; line-height: 1.24; }
 [data-variant="post-investment"] .card-topbar { margin-bottom: 10px; }
 [data-variant="post-investment"] .dept-photo-mat {
