@@ -3,7 +3,7 @@ import { OLIVE_WISHES } from "./wishes-data.js?v=e2f0ba59f456";
 import { StardustEngine } from "./particles.js";
 import { MemoryBook } from "./memory-book.js?v=080dd7d14515";
 import { mountWishFilm } from "./wish-film.js?v=e2077ffbfda6";
-import { OliveAudio } from "./audio.js";
+import { OliveAudio } from "./audio.js?v=88d9db7ca154";
 
 const TOTAL_LEAVES = OLIVE_WISHES.length; // 22
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -236,7 +236,6 @@ class OliveTreeSanctuary {
     this.returnWishesBtn = document.getElementById("return-wishes-btn");
     this.saveKeepsakeBtn = document.getElementById("save-keepsake-btn");
     this.replayGrowthBtn = document.getElementById("replay-growth-btn");
-    this.soundToggle = document.getElementById("sound-toggle");
 
     this.progressText = document.getElementById("progress-text");
     this.constellationDotsEl = document.getElementById("constellation-dots");
@@ -271,7 +270,7 @@ class OliveTreeSanctuary {
 
     // Engines
     this.stardust = new StardustEngine(document.getElementById("stardust-canvas"));
-    this.audio = new OliveAudio();
+    this.audio = new OliveAudio(document.getElementById("birthday-music"), document.getElementById("sound-toggle"));
 
     this.scene2Hydrated = false;
     this._build22LeavesAndMasks();
@@ -474,11 +473,6 @@ class OliveTreeSanctuary {
     this.drawerToggle.addEventListener("click", () => this.toggleDrawer());
     this.drawerClose.addEventListener("click", () => this.closeDrawer());
 
-    this.soundToggle.addEventListener("click", () => {
-      const muted = this.audio.toggleMute();
-      this.soundToggle.classList.toggle("is-muted", muted);
-    });
-
     // Global mouse tracking for 3D parallax & warm cursor lantern
     window.addEventListener("pointermove", (e) => {
       this.pointer.x = e.clientX;
@@ -574,6 +568,7 @@ class OliveTreeSanctuary {
       this.stopPhotos = null;
     }
     this.scene = next;
+    this.audio.enterScene(next);
     this.leavesLayer.inert = next !== "tree" && next !== "wish";
     this.body.dataset.scene = next;
     this.wishCard.setAttribute("aria-hidden", String(next !== "wish" || this.memory.book.open));
@@ -687,7 +682,7 @@ class OliveTreeSanctuary {
     this.stopPhotos?.();
     this.stopPhotos = null;
     this._updateProgress();
-    this.audio.playLeafChime(wishId);
+    if (!wish.technology) this.audio.playLeafChime(wishId);
 
     // Emit golden burst right from the exact leaf
     const btn = this.leafButtons.get(wishId);

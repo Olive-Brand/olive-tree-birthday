@@ -2567,3 +2567,15 @@ body[data-scene="technology"] .wish-card {visibility:hidden; transition:none}
   @keyframes techPulse {to {opacity:.42; transform:rotate(-38deg) scale(.9)}}
 }
 @media (max-width:430px) {#tech-scene {font-size:13px}}
+
+/* Sound switches remain reachable inside both immersive presentations. */
+#brand-cinema .sound-btn.is-muted .icon-sound-on,
+#brand-cinema .sound-btn:not(.is-muted) .icon-sound-off {display:none}
+#memory-book .memory-bar .sound-btn {flex:none; width:36px; height:36px}
+#memory-book .memory-bar .sound-btn svg {width:16px; height:16px}
+#memory-book .sound-btn.is-muted .icon-sound-on,
+#memory-book .sound-btn:not(.is-muted) .icon-sound-off {display:none}
+@media (max-width:460px) {
+  #memory-book .memory-bar .memory-index {display:none}
+  #memory-book .memory-bar .sound-btn {width:40px; height:40px}
+}
