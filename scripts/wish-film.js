@@ -1,6 +1,7 @@
 // Keep playback on the illuminated leaf. The media clock also drives the larger
 // typeset lines, so pausing, seeking and buffering never advance the text alone.
 export function mountWishFilm(frame, message, film) {
+  const label = film.label || "Olive US";
   const stage = frame.querySelector(".dept-photo-stage");
   const video = document.createElement("video");
   const still = new Image();
@@ -33,7 +34,7 @@ export function mountWishFilm(frame, message, film) {
   video.muted = true;
   video.defaultMuted = true;
   video.disablePictureInPicture = true;
-  video.setAttribute("aria-label", "Olive US 生日短片");
+  video.setAttribute("aria-label", label + " 生日短片");
   still.className = "film-ending";
   still.alt = "";
   still.src = film.lastFrame;
@@ -54,7 +55,7 @@ export function mountWishFilm(frame, message, film) {
     if (index !== current) {
       current = index;
       lines.forEach((line, i) => line.setAttribute("aria-hidden", String(index !== i)));
-      video.setAttribute("aria-label", "Olive US · " + film.cues[index].title);
+      video.setAttribute("aria-label", label + " · " + film.cues[index].title);
     }
     const next = failed ? "retry" : video.ended ? "ended" : video.paused ? "paused" : "playing";
     if (mode === next) return;
@@ -139,6 +140,7 @@ export function mountWishFilm(frame, message, film) {
   listen(seek, "keydown", event => { if (event.key.startsWith("Arrow")) event.stopPropagation(); });
   listen(video, "loadedmetadata", () => { seek.disabled = failed; sync(); });
   listen(video, "loadeddata", () => video.classList.add("has-frame"));
+  listen(video, "playing", () => video.classList.add("has-frame"));
   for (const type of ["playing", "play", "pause", "timeupdate", "seeked", "ended"]) listen(video, type, sync);
   listen(video, "error", fallback);
   listen(document, "visibilitychange", () => {

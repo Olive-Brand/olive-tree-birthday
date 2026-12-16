@@ -1,8 +1,8 @@
-import { OLIVE_WISHES } from "./wishes-data.js?v=c13d028fa608";
+import { mountBrandCinema } from "./brand-cinema.js?v=87c4e5fc6d21";
+import { OLIVE_WISHES } from "./wishes-data.js?v=aa03ed5674d5";
 import { StardustEngine } from "./particles.js";
 import { MemoryBook } from "./memory-book.js?v=080dd7d14515";
-import { mountWishFilm } from "./wish-film.js?v=ca0872824594";
-import { BrandBook } from "./brand-book.js?v=c04a3e3c9924";
+import { mountWishFilm } from "./wish-film.js?v=e2077ffbfda6";
 import { OliveAudio } from "./audio.js";
 
 const TOTAL_LEAVES = OLIVE_WISHES.length; // 22
@@ -135,7 +135,7 @@ function startPhotoPair(frame, first, alternate) {
 
 class OliveTreeSanctuary {
   constructor() {
-    this.scene = "intro"; // intro | book | tree | wish | golden
+    this.scene = "intro"; // intro | growing | tree | wish | cinema | golden
     this.discovered = new Set();
     this.activeWishId = null;
     this.leafButtons = new Map();
@@ -144,6 +144,7 @@ class OliveTreeSanctuary {
     this.constellationDots = new Map();
     this.drawerItems = new Map();
     this.connectorRaf = null;
+    this.growthTimer = null;
     this.finaleAnimRaf = null;
     this.finaleRadius = 0;
 
@@ -206,28 +207,21 @@ class OliveTreeSanctuary {
     // Engines
     this.stardust = new StardustEngine(document.getElementById("stardust-canvas"));
     this.audio = new OliveAudio();
-    this.brand = OLIVE_WISHES.find(w => w.brandBook);
-    this.prologue = new BrandBook({
-      onTurn: page => this.audio._playNote([440, 554.37, 659.25, 739.99][page], 0, 1.55, .016),
-      onGrow: () => this.audio.playGrowthSwell(),
-      onLand: () => this._landBrandLeaf(),
-    });
 
     this.scene2Hydrated = false;
     this._build22LeavesAndMasks();
-    this._buildConstellationHUD();
     this.leavesLayer.inert = true;
+    this._buildConstellationHUD();
     this._bindEvents();
     this._updateProgress();
     this.stardust.setUnlitLeafProvider(() => this._getUnlitLeafCenters());
     this.stardust.start();
     this._startParallaxLoop();
-    this.prologue.preload();
     this._scheduleScene2Preload();
   }
 
   /**
-   * Prioritizes Scene 1 (book cover + preface) for instant first paint, then silently
+   * Prioritizes Scene 1 (bg + sprout) for instant first paint, then silently
    * downloads & decodes the 4K Scene 2 tree WebP layers in the background.
    */
   _scheduleScene2Preload() {
@@ -317,6 +311,7 @@ class OliveTreeSanctuary {
       btn.type = "button";
       btn.className = "leaf-node";
       btn.dataset.wishId = String(wish.id);
+      if (wish.cinema) btn.dataset.replay = "true";
       btn.setAttribute("aria-label", `Leaf ${idx + 1}: Wish from ${wish.department} (${wish.division})`);
 
       btn.style.setProperty("--lx", `${x}%`);
@@ -350,8 +345,8 @@ class OliveTreeSanctuary {
       });
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        // Lit leaves cannot be clicked again on the tree to avoid accidental re-opening
-        if (this.discovered.has(wish.id)) return;
+        // The brand short returns to this leaf when it ends. Replay never adds a second discovery.
+        if (this.discovered.has(wish.id) && !wish.cinema) return;
         this.openWish(wish.id);
       });
 
@@ -457,10 +452,10 @@ class OliveTreeSanctuary {
     });
 
     window.addEventListener("keydown", (e) => {
-      if (this.scene === "book" || this.memory.book.open || this.artViewer.open) return;
+      if (this.memory.book.open || this.artViewer.open) return;
       if (e.key === "Escape") {
         if (this.drawer.classList.contains("is-open")) this.closeDrawer();
-        else if (this.scene === "wish") this.closeWish();
+        else if (this.scene === "wish" || this.scene === "cinema") this.closeWish();
       } else if (e.key === "ArrowRight" && (this.scene === "tree" || this.scene === "wish")) {
         this.discoverNextWish();
       }
@@ -501,15 +496,17 @@ class OliveTreeSanctuary {
   }
 
   _setScene(next) {
+    if (this.releaseCinema) {
+      const release = this.releaseCinema;
+      this.releaseCinema = null;
+      release(next === "tree");
+    }
     if (next !== "wish") {
       this.memory.close();
       this.stopPhotos?.();
       this.stopPhotos = null;
     }
     this.scene = next;
-    const reading = next === "book";
-    document.getElementById("sanctuary-stage").inert = reading;
-    this.drawerToggle.inert = this.replayGrowthBtn.inert = reading;
     this.leavesLayer.inert = next !== "tree" && next !== "wish";
     this.body.dataset.scene = next;
     this.wishCard.setAttribute("aria-hidden", String(next !== "wish" || this.memory.book.open));
@@ -518,7 +515,7 @@ class OliveTreeSanctuary {
   }
 
   /**
-   * Scene ① -> Scene ②: Picture book to interactive olive tree
+   * Scene ① -> Scene ②: Ritual Sprout-to-Tree Botanical Growth Choreography
    */
   _getUnlitLeafCenters() {
     if (this.scene !== "tree" && this.scene !== "wish") return null;
@@ -535,34 +532,31 @@ class OliveTreeSanctuary {
 
   startGrowthTransition() {
     if (this.scene !== "intro") return;
+    if (this.growthTimer) clearTimeout(this.growthTimer);
     this._hydrateScene2Assets();
-    this.audio._ensure();
-    this._readPrologue(true);
-  }
 
-  _readPrologue(fromCover = false) {
-    if (this.scene === "book") return;
-    if (this.scene === "wish") this.closeWish();
-    this.closeDrawer();
-    this._setScene("book");
-    this.prologue.open(this.leafButtons.get(this.brand.id), fromCover);
-  }
+    this._setScene("growing");
+    this.audio.playGrowthSwell();
 
-  _landBrandLeaf() {
-    if (this.scene !== "book") return;
-    const id = this.brand.id;
-    this._markRead(id, false);
-    this._updateProgress();
-    this._setScene("tree");
-    const r = this.leafButtons.get(id).getBoundingClientRect();
-    this.stardust.emitLeafBurst(r.left + r.width / 2, r.top + r.height / 2, 32);
-    this.audio.playLeafChime(id);
-    this._warmNextPhoto();
-    this.discoverBtn.focus({preventScroll:true});
+    const cx = window.innerWidth * 0.5;
+    const cy = window.innerHeight * 0.70;
+    this.stardust.emitGrowthStream(cx, cy, Math.min(window.innerWidth * 0.44, 460), 115);
+
+    window.setTimeout(() => {
+      if (this.scene === "growing") {
+        this.stardust.emitGrowthStream(cx, window.innerHeight * 0.46, Math.min(window.innerWidth * 0.56, 580), 75);
+      }
+    }, 620);
+
+    this.growthTimer = window.setTimeout(() => {
+      if (this.scene === "growing") {
+        this._setScene("tree");
+      }
+    }, 2150);
   }
 
   replayGrowth() {
-    this.prologue.stop();
+    if (this.growthTimer) clearTimeout(this.growthTimer);
     this.closeDrawer();
     this.discovered.clear();
     this.activeWishId = null;
@@ -586,23 +580,30 @@ class OliveTreeSanctuary {
     this.cameraRig.style.removeProperty("--cam-y");
     this.cameraRig.style.removeProperty("--cam-s");
     this._setScene("intro");
-    this.prologue.layoutCover();
   }
 
-  _markRead(wishId, selected) {
+  /**
+   * Illuminates the EXACT 4K golden leaf via SVG mask, glides & gently zooms camera toward it,
+   * and unfolds the tactile 3D foil letter card with an animated golden thread.
+   */
+  openWish(wishId) {
+    const wish = OLIVE_WISHES.find((w) => w.id === wishId);
+    if (!wish) return;
+
+    const wasNew = !this.discovered.has(wishId);
     this.discovered.add(wishId);
-    this.activeWishId = selected ? wishId : null;
+    this.activeWishId = wishId;
 
     this.leafButtons.forEach((btn, id) => {
       const isLit = this.discovered.has(id);
       btn.classList.toggle("is-lit", isLit);
-      btn.classList.toggle("is-selected", id === this.activeWishId);
-      btn.disabled = isLit;
-      if (isLit) btn.setAttribute("aria-disabled", "true");
+      btn.classList.toggle("is-selected", id === wishId);
+      btn.disabled = isLit && !btn.dataset.replay;
+      if (btn.disabled) btn.setAttribute("aria-disabled", "true");
     });
     this.leafMasks.forEach((m, id) => {
       m.classList.toggle("is-lit", this.discovered.has(id));
-      m.classList.toggle("is-selected", id === this.activeWishId);
+      m.classList.toggle("is-selected", id === wishId);
     });
     this.unlitLeafMasks.forEach((m, id) => {
       m.classList.toggle("is-lit", this.discovered.has(id));
@@ -613,27 +614,40 @@ class OliveTreeSanctuary {
     this.drawerItems.forEach((item, id) => {
       item.classList.toggle("is-lit", this.discovered.has(id));
     });
-  }
-
-  /**
-   * Illuminates the EXACT 4K golden leaf via SVG mask, glides & gently zooms camera toward it,
-   * and unfolds the tactile 3D foil letter card with an animated golden thread.
-   */
-  openWish(wishId) {
-    const wish = OLIVE_WISHES.find((w) => w.id === wishId);
-    if (!wish || this.scene === "book") return;
-    if (wish.brandBook) {
-      this._readPrologue();
-      return;
-    }
-
-    const wasNew = !this.discovered.has(wishId);
-    this._markRead(wishId, true);
 
     const badge = `DEPT ${String(wishId + 1).padStart(2, "0")} / ${TOTAL_LEAVES}`;
     const nextLabel = this.discovered.size < TOTAL_LEAVES ? "Next Department →" : "Reveal Golden Finale ✦";
     this.stopPhotos?.();
     this.stopPhotos = null;
+    this._updateProgress();
+    this.audio.playLeafChime(wishId);
+
+    // Emit golden burst right from the exact leaf
+    const btn = this.leafButtons.get(wishId);
+    if (btn) {
+      const rect = btn.getBoundingClientRect();
+      this.stardust.emitLeafBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, wasNew ? 44 : 22);
+    }
+
+    if (wish.cinema) {
+      this.closeDrawer();
+      this.stardust.clearConnectorCurve();
+      if (this.connectorRaf) cancelAnimationFrame(this.connectorRaf);
+      this.connectorRaf = null;
+      for (const key of ["--cam-x","--cam-y","--cam-s"]) this.cameraRig.style.removeProperty(key);
+      const rect = btn.getBoundingClientRect();
+      this._setScene("cinema");
+      this.releaseCinema = mountBrandCinema(document.getElementById("brand-cinema"), wish.cinema, {
+        origin: {x:rect.left+rect.width/2, y:rect.top+rect.height/2},
+        target: document.getElementById("tree-stage-box"),
+        close: () => this.closeWish(),
+        next: () => this.discoverNextWish(),
+        nextLabel: this.discovered.size < TOTAL_LEAVES ? "下一片叶子 →" : "点亮金树 ✦",
+      });
+      this._warmNextPhoto();
+      return;
+    }
+
     this.wishCard.classList.toggle("has-poster", wish.photoLayout === "poster");
     this.wishCard.classList.toggle("has-portrait", wish.photoOrientation === "portrait");
     this.wishCard.dataset.variant = wish.cardVariant || "";
@@ -693,16 +707,6 @@ class OliveTreeSanctuary {
       this.wishNext.textContent = nextLabel;
     }
 
-    this._updateProgress();
-    this.audio.playLeafChime(wishId);
-
-    // Emit golden burst right from the exact leaf
-    const btn = this.leafButtons.get(wishId);
-    if (btn) {
-      const rect = btn.getBoundingClientRect();
-      this.stardust.emitLeafBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, wasNew ? 44 : 22);
-    }
-
     // Dynamic cinematic camera focus (glide tree left to balance the larger Department Folio Card)
     if (window.innerWidth > 960) {
       const offsetY = (50 - wish.leaf.y) * 0.10;
@@ -727,7 +731,8 @@ class OliveTreeSanctuary {
   }
 
   closeWish() {
-    if (this.scene !== "wish") return;
+    if (this.scene !== "wish" && this.scene !== "cinema") return;
+    const returnLeaf = this.scene === "cinema" ? this.leafButtons.get(this.activeWishId) : null;
     this.activeWishId = null;
     this.leafButtons.forEach((btn) => btn.classList.remove("is-selected"));
     this.leafMasks.forEach((m) => m.classList.remove("is-selected"));
@@ -740,6 +745,7 @@ class OliveTreeSanctuary {
     this.cameraRig.style.removeProperty("--cam-y");
     this.cameraRig.style.removeProperty("--cam-s");
     this._setScene("tree");
+    returnLeaf?.focus({preventScroll:true});
   }
 
   _nextWish() {
@@ -748,7 +754,8 @@ class OliveTreeSanctuary {
 
   _warmNextPhoto() {
     // One low-priority request, following the same order as Next Department.
-    const src = this._nextWish()?.photoUrl;
+    const upcoming = this._nextWish();
+    const src = upcoming?.cinema?.poster || upcoming?.photoUrl;
     if (!src || window.navigator.connection?.saveData) {
       this.upcomingPhoto = null;
       return;
@@ -761,7 +768,6 @@ class OliveTreeSanctuary {
   }
 
   discoverNextWish() {
-    if (this.scene === "book") return;
     if (this.scene === "intro") {
       this.startGrowthTransition();
       return;
@@ -778,7 +784,6 @@ class OliveTreeSanctuary {
    * Scene ④: Seamless 4K Radial Golden Wave Finale via SVG <mask>
    */
   enterGoldenFinale() {
-    if (this.scene === "book") return;
     this.closeDrawer();
     this.activeWishId = null;
     this.leafButtons.forEach((btn) => btn.classList.remove("is-selected"));
@@ -830,7 +835,6 @@ class OliveTreeSanctuary {
   }
 
   toggleDrawer() {
-    if (this.scene === "book") return;
     const open = !this.drawer.classList.contains("is-open");
     this.drawer.classList.toggle("is-open", open);
     this.drawer.setAttribute("aria-hidden", String(!open));
