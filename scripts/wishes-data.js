@@ -1,5 +1,5 @@
 /**
- * 22 Department Birthday Wishes — 1-to-1 Mapped to the 22 LARGEST, Visually Verified Real Leaves
+ * Department birthday wishes, one per interactive leaf, with positions measured
  * on the Ultra-HD 4K Colored Olive Tree (2720x1530, 16:9).
  *
  * Drop-in Group Photo Support:
@@ -261,7 +261,7 @@ December 25, 2026`,
     message: "彭总，生日快乐！\n愿新的一岁，\n市场给您 Beta，团队为您创造 Alpha；\n组合业绩长红，持仓皆为欢喜；\n生活与投资一样，行稳致远、复利长青。\n—— 歌斐投研部敬上",
   },
 
-  // --- 11 ~ 16 ---
+  // --- 11 ~ 15 ---
   {
     id: 10,
     leaf: { x: 23.0, y: 35.5, w: 5.5, h: 3.4, rot: 22 },
@@ -279,12 +279,12 @@ December 25, 2026`,
   {
     id: 11,
     leaf: { x: 24.4, y: 42.5, w: 4.3, h: 2.4, rot: 36 },
-    department: "投后存续部",
-    division: "Portfolio Lifecycle · Olive",
+    department: "歌斐AI+及投后存续团队",
+    division: "Gopher AI+ & Portfolio Lifecycle",
     initials: "存续",
     photoUrl: "assets/departments/dept-12-portfolio-lifecycle.jpg",
     photoLayout: "poster",
-    photoAlt: "投后团队在雪景、圣诞树和雪人前集体比心，合照上方写着「彭总生日快乐！」。",
+    photoAlt: "歌斐AI+及投后存续团队在雪景、圣诞树和雪人前集体比心，合照上方写着「彭总生日快乐！」。",
     photoZoom: true,
     cardVariant: "post-investment",
     messageLayout: "paragraphs",
@@ -292,15 +292,6 @@ December 25, 2026`,
   },
   {
     id: 12,
-    leaf: { x: 31.8, y: 42.6, w: 2.5, h: 5.5, rot: -2 },
-    department: "歌斐AI+",
-    division: "Gopher AI+ · Innovation",
-    initials: "歌斐",
-    photoUrl: null,
-    message: "以智慧赋能未来，以初心点亮新程。歌斐AI+ 团队祝彭总生日快乐，愿新岁精彩无限！",
-  },
-  {
-    id: 13,
     leaf: { x: 52.6, y: 31.0, w: 2.5, h: 4.9, rot: 28 },
     department: "国内基金运营部",
     division: "Domestic Fund Operations · Olive",
@@ -315,7 +306,7 @@ December 25, 2026`,
     message: "彭总，\n感谢您一路以来的信任与指引，也感谢每一次并肩前行时给予我们的力量。\n新岁启封，愿您心中所念皆有回响，脚下所行皆是坦途，生活有诗意，岁月有惊喜。\n国内基金运营部祝您生日快乐，岁岁从容，年年丰盈！",
   },
   {
-    id: 14,
+    id: 13,
     leaf: { x: 69.3, y: 36.9, w: 2.6, h: 5.3, rot: 42 },
     department: "交易部",
     division: "Trading & Execution · Olive",
@@ -327,7 +318,7 @@ December 25, 2026`,
     message: "亲爱的彭总：\n在这最特别的 12 月 25 日，\n祝您生日快乐、圣诞快乐！\n感谢您在工作中带领我们\n乘风破浪、一路向前。\n愿您健康常伴、\n快乐加倍、自在闪耀！",
   },
   {
-    id: 15,
+    id: 14,
     leaf: { x: 75.4, y: 39.0, w: 4.1, h: 2.3, rot: -24 },
     department: "合规部",
     division: "Compliance & Governance · Olive",
@@ -341,9 +332,9 @@ December 25, 2026`,
     message: "女神，生日快乐！\n愿新的一年，您带领我们走得又快又稳\n监管皆是绿灯，前路皆是坦途！",
   },
 
-  // --- 17 ~ 22 ---
+  // --- 16 ~ 21 ---
   {
-    id: 16,
+    id: 15,
     leaf: { x: 79.1, y: 48.3, w: 3.7, h: 2.1, rot: -18 },
     department: "美国产品中心",
     division: "Olive US",
@@ -365,7 +356,7 @@ December 25, 2026`,
     message: "愿新岁有新的风景，也有温暖相伴；\n愿心中所想，皆有从容生长的力量。\n生日快乐",
   },
   {
-    id: 17,
+    id: 16,
     leaf: { x: 23.8, y: 50.7, w: 4.5, h: 2.6, rot: 24 },
     department: "纽约房地产团队",
     division: "New York Real Estate · 12 · 25",
@@ -374,7 +365,7 @@ December 25, 2026`,
     message: "一起登过的山、看过的秋色，都化作了这棵橄榄树上的年轮。愿您新的一岁扎根深远，枝繁叶茂，四季常青。",
   },
   {
-    id: 18,
+    id: 17,
     leaf: { x: 21.5, y: 59.5, w: 2.5, h: 4.8, rot: 42 },
     department: "Olive JP",
     division: "Tokyo Team · 2026.12.25",
@@ -383,7 +374,7 @@ December 25, 2026`,
     message: "彭総、お誕生日おめでとうございます！\n健康と幸せに満ちた一年になりますように。\nOliveが日本に根を張り、さらなる成長を遂げ、世界の仲間とともに新たな未来へ歩んでいけますように！\n\n—— Olive JP 東京チーム一同",
   },
   {
-    id: 19,
+    id: 18,
     leaf: { x: 25.1, y: 58.2, w: 2.3, h: 5.4, rot: 14 },
     department: "Olive CA",
     division: "Canada Regional Team · Olive",
@@ -394,7 +385,7 @@ December 25, 2026`,
     message: "Happy Birthday，彭总！波动交给市场，从容交给您。\n感谢您每一次的判断与担当。\n生日快乐，一岁一礼，一寸欢喜。祝您：事业有锋芒，生活有余温。",
   },
   {
-    id: 20,
+    id: 19,
     leaf: { x: 77.7, y: 53.3, w: 4.2, h: 2.3, rot: 24 },
     department: "Olive SG",
     division: "Singapore Regional Team · Olive",
@@ -403,7 +394,7 @@ December 25, 2026`,
     message: "来自 Olive SG 的阳光祝福：祝彭总生日快乐，愿新的一岁温暖明媚、精彩常伴！",
   },
   {
-    id: 21,
+    id: 20,
     leaf: { x: 74.8, y: 65.5, w: 2.8, h: 4.9, rot: -34 },
     department: "人力资源团队",
     division: "Human Resources · Olive",

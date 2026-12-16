@@ -11,7 +11,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="styles/brand-cinema.css?v=04413a3755c6" />
-  <link rel="stylesheet" href="styles/main.css?v=057538536281" />
+  <link rel="stylesheet" href="styles/main.css?v=92253b358a13" />
   <link rel="stylesheet" href="styles/memory-book.css?v=c9dc45d9c21e" />
   <link rel="stylesheet" href="styles/hr.css?v=2947bf861162" />
 </head>
@@ -40,13 +40,13 @@
 
   <!-- Minimalist Top-Left Editorial Mark -->
   <div class="corner-mark" aria-hidden="true">
-    <span class="mark-count">22 LEAVES · 22 DEPARTMENTS</span>
+    <span class="mark-count">21 LEAVES · 21 DEPARTMENTS</span>
     <span class="mark-sub">1 OLIVE TREE</span>
   </div>
 
   <!-- Minimalist Top-Right Utility Controls -->
   <div class="top-controls">
-    <button id="drawer-toggle" class="icon-btn drawer-btn" type="button" aria-label="View All 22 Departments" title="All 22 Departments">
+    <button id="drawer-toggle" class="icon-btn drawer-btn" type="button" aria-label="View All 21 Departments" title="All 21 Departments">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
         <circle cx="5" cy="7" r="1.2" fill="currentColor"/><line x1="9" y1="7" x2="20" y2="7"/>
         <circle cx="5" cy="12" r="1.2" fill="currentColor"/><line x1="9" y1="12" x2="20" y2="12"/>
@@ -187,7 +187,7 @@
                   <stop offset="100%" stop-color="black"/>
                 </linearGradient>
 
-                <!-- Mask for currently UNLIT 22 leaves (fades out per-leaf once clicked) -->
+                <!-- Mask for currently UNLIT leaves (fades out per-leaf once clicked) -->
                 <mask id="unlit-leaves-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="2720" height="1530">
                   <rect x="0" y="0" width="2720" height="1530" fill="black"/>
                   <g id="unlit-leaf-mask-group" filter="url(#maskFeather)"></g>
@@ -219,9 +219,9 @@
                 preserveAspectRatio="xMidYMid meet"
               />
 
-              <!-- 100% Real-Leaf-Silhouette Spotlight + Filigree Rim + Iridescent Shimmer on UNLIT 22 Leaves -->
+              <!-- 100% Real-Leaf-Silhouette Spotlight + Filigree Rim + Iridescent Shimmer on UNLIT Leaves -->
               <g id="unlit-shimmer-layer" class="unlit-shimmer-layer" mask="url(#unlit-leaves-mask)">
-                <!-- Option 1: Persistent sunlit depth-of-field lift so the 22 unlit leaves always pop above dimmed foliage -->
+                <!-- Option 1: Persistent sunlit depth-of-field lift so the unlit leaves always pop above dimmed foliage -->
                 <image
                   data-src="assets/scene2_tree_color_alpha.webp"
                   x="0" y="0" width="2720" height="1530"
@@ -271,8 +271,8 @@
             </svg>
           </div>
 
-          <!-- 22 Interactive Leaf Triggers (Pixel-locked to the exact 22 real leaves) -->
-          <div id="leaves-layer" class="leaves-layer" role="group" aria-label="22 Department Birthday Wish Leaves"></div>
+          <!-- Interactive Leaf Triggers (Pixel-locked to the artwork) -->
+          <div id="leaves-layer" class="leaves-layer" role="group" aria-label="21 Department Birthday Wish Leaves"></div>
         </div>
       </div>
     </div>
@@ -305,7 +305,7 @@
         <!-- Top Editorial Meta Bar -->
         <div class="card-topbar">
           <div class="card-topbar-left">
-            <span id="wish-leaf-index" class="wish-dept-badge">DEPT 01 / 22</span>
+            <span id="wish-leaf-index" class="wish-dept-badge">DEPT 01 / 21</span>
             <span class="topbar-sep" aria-hidden="true">·</span>
             <span id="wish-office" class="wish-division">Global Markets · Hong Kong &amp; Singapore</span>
           </div>
@@ -377,7 +377,7 @@
       <p class="finale-subline">Today, we wish the same for you.</p>
       <div class="finale-rule" aria-hidden="true"></div>
       <p class="finale-birthday">Happy Birthday.</p>
-      <p class="finale-signoff">WITH LOVE,<br/>FROM ALL 22 TEAMS AT OLIVE</p>
+      <p class="finale-signoff">WITH LOVE,<br/>FROM ALL 21 TEAMS AT OLIVE</p>
       <svg class="olive-sprig finale-sprig" viewBox="0 0 64 28" fill="none" aria-hidden="true">
         <path d="M6 22C22 21 40 16 58 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
         <path d="M20 18C22 11 28 7 35 7C32 13 27 17 20 18Z" fill="currentColor" opacity="0.9"/>
@@ -406,7 +406,7 @@
     <!-- Minimalist Floating Gallery HUD Ribbon -->
     <nav id="gallery-hud" class="gallery-hud" aria-label="Olive Tree Navigation">
       <div class="hud-constellation">
-        <span id="progress-text" class="hud-progress-label">0 / 22</span>
+        <span id="progress-text" class="hud-progress-label">0 / 21</span>
         <div id="constellation-dots" class="constellation-dots" aria-hidden="true"></div>
       </div>
       <div class="hud-divider" aria-hidden="true"></div>
@@ -425,7 +425,7 @@
       <div class="drawer-header">
         <div>
           <p class="drawer-eyebrow">OLIVE CONSTELLATION</p>
-          <h3 class="drawer-title">All 22 Departments</h3>
+          <h3 class="drawer-title">All 21 Departments</h3>
         </div>
         <button id="drawer-close" class="drawer-close" type="button" aria-label="Close department list">&times;</button>
       </div>
@@ -710,6 +710,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="scripts/app.js?v=3aa7098bf2e1"></script>
+  <script type="module" src="scripts/app.js?v=0afff86e8f66"></script>
 </body>
 </html>

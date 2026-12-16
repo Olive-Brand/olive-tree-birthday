@@ -609,7 +609,7 @@ body[data-scene="golden"] .tree-bloom-wrap {
   opacity: 1;
 }
 
-/* Option 1: Subtle Depth-of-Field dimming on base foliage so the 22 unlit target leaves pop forward effortlessly */
+/* Option 1: Subtle Depth-of-Field dimming on base foliage so the unlit target leaves pop forward effortlessly */
 #svg-tree-color {
   transition: filter 1.15s var(--ease-luxury);
 }
@@ -699,7 +699,7 @@ body[data-scene="wish"] .unlit-shimmer-layer {
   100% { transform: translate3d(3600px, 0, 0); }
 }
 
-/* ---------- 22 Interactive Leaf Triggers (Delicate Dewdrop Glints, Zero Fake Stickers!) ---------- */
+/* ---------- Interactive Leaf Triggers (Delicate Dewdrop Glints, Zero Fake Stickers!) ---------- */
 .leaves-layer {
   position: absolute;
   inset: 0;
@@ -1411,7 +1411,7 @@ body[data-scene="golden"] .gallery-hud {
 .hud-pill-hero:hover .btn-chevron { transform: translateX(4px); }
 .hud-star, .hud-play { font-size: 11px; color: var(--gold); }
 
-/* ---------- Slide-Out Constellation Index Drawer (All 22 Wishes) ---------- */
+/* ---------- Slide-Out Constellation Index Drawer (All Wishes) ---------- */
 .wish-drawer {
   position: fixed;
   top: 0;
@@ -1735,7 +1735,7 @@ body[data-scene="golden"] .gallery-hud {
     --cam-s: 1;
   }
 
-  /* Generous finger-friendly hit targets on all 22 leaves */
+  /* Generous finger-friendly hit targets on all leaves */
   .leaf-node::before {
     inset: -12px;
   }
@@ -2252,7 +2252,15 @@ body[data-scene="wish"] .has-photo .dept-photo-expand:not([hidden]) {
 [data-variant="post-investment"] .dept-photo-expand svg { align-self: flex-start; }
 [data-variant="post-investment"] .quote-ornament { display: none; }
 [data-variant="post-investment"] .dept-identity { margin-bottom: 8px; }
-[data-variant="post-investment"] .wish-dept-title { font-size: clamp(22px, 1.85vw, 27px); }
+[data-variant="post-investment"] .wish-dept-title {
+  font-size: clamp(22px, 1.85vw, 27px);
+  letter-spacing: .08em;
+  padding-left: .08em;
+  text-wrap: balance;
+}
+@media (max-width: 410px) {
+  [data-variant="post-investment"] .wish-dept-title { font-size: min(22px, 5.65vw); }
+}
 [data-variant="post-investment"] .dept-divider { margin-top: 4px; }
 [data-variant="post-investment"] .wish-quote-wrap { padding: 0 6px; margin-bottom: 12px; }
 [data-variant="post-investment"] .wish-message.is-letter {

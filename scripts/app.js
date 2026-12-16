@@ -1,12 +1,12 @@
 import { mountHR } from "./hr.js?v=792cb1bb5231";
 import { mountBrandCinema } from "./brand-cinema.js?v=7998be615afa";
-import { OLIVE_WISHES } from "./wishes-data.js?v=64d671316ba7";
+import { OLIVE_WISHES } from "./wishes-data.js?v=b2716ecc1d17";
 import { StardustEngine } from "./particles.js";
 import { MemoryBook } from "./memory-book.js?v=080dd7d14515";
 import { mountWishFilm } from "./wish-film.js?v=e2077ffbfda6";
 import { OliveAudio } from "./audio.js?v=beecd3b888f3";
 
-const TOTAL_LEAVES = OLIVE_WISHES.length; // 22
+const TOTAL_LEAVES = OLIVE_WISHES.length;
 const SVG_NS = "http://www.w3.org/2000/svg";
 const IMG_W = 2720;
 const IMG_H = 1530;
@@ -336,8 +336,8 @@ class OliveTreeSanctuary {
 
   /**
    * Builds:
-   * 1) 22 pixel-exact SVG <ellipse> masks inside #leaf-mask-group -> reveals REAL 4K golden leaf pixels from scene4_tree_golden_4k.jpg!
-   * 2) 22 interactive leaf triggers with whisper-light champagne dewdrop glints.
+   * 1) Pixel-exact SVG <ellipse> masks inside #leaf-mask-group -> reveals REAL 4K golden leaf pixels from scene4_tree_golden_4k.jpg!
+   * 2) Interactive leaf triggers with whisper-light champagne dewdrop glints.
    */
   _build22LeavesAndMasks() {
     const btnFrag = document.createDocumentFragment();
@@ -1062,10 +1062,12 @@ class OliveTreeSanctuary {
 window.addEventListener("DOMContentLoaded", () => {
   const site = new OliveTreeSanctuary();
   const team = new URLSearchParams(window.location.search).get("team");
-  const directLeaf = new Map([["tech",8],["brand",4],["hr",21]]);
-  if (directLeaf.has(team)) {
+  // Resolve direct links by content so reordering the leaves cannot break them.
+  const feature = new Map([["tech","technology"],["brand","cinema"],["hr","hr"]]).get(team);
+  const directWish = feature && OLIVE_WISHES.find(wish => wish[feature]);
+  if (directWish) {
     site._hydrateScene2Assets();
     site._setScene("tree");
-    site.openWish(directLeaf.get(team));
+    site.openWish(directWish.id);
   }
 });
