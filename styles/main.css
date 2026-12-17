@@ -740,12 +740,6 @@ body[data-scene="wish"] .leaf-node {
   opacity: 1;
 }
 
-.leaf-node::before {
-  content: "";
-  position: absolute;
-  inset: -8px;
-}
-
 /* Radiant prismatic-gold beacon glint on unlit leaves; locked once lit */
 .leaf-glint {
   position: absolute;
@@ -992,10 +986,12 @@ body[data-scene="wish"] .wish-card {
   display: none;
 }
 
+.dept-photo-mat.has-preview .card-preview,
 .dept-photo-mat.has-photo .dept-photo-img.is-ready {
   display: block;
 }
 
+.dept-photo-mat.has-preview .dept-photo-placeholder,
 .dept-photo-mat.has-photo .dept-photo-placeholder,
 .dept-photo-mat[aria-busy="true"] .placeholder-caption,
 .dept-photo-mat[aria-busy="true"] .placeholder-sub {
@@ -1743,11 +1739,6 @@ body:has(.wish-drawer.is-open) .top-controls { visibility: hidden; }
     --cam-s: 1;
   }
 
-  /* Generous finger-friendly hit targets on all leaves */
-  .leaf-node::before {
-    inset: -12px;
-  }
-
   .leaf-glint {
     width: 8px;
     height: 8px;
@@ -2066,7 +2057,7 @@ body:has(.wish-drawer.is-open) .top-controls { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   body[data-scene="wish"] .has-poster .dept-photo-mat {
     transform-origin: 50% 85%;
-    animation: poster-settle .85s var(--ease-luxury) both;
+    animation: poster-settle .48s var(--ease-luxury) both;
   }
   body[data-scene="wish"] .has-poster .dept-photo-stage::after {
     content: "";
@@ -2077,7 +2068,7 @@ body:has(.wish-drawer.is-open) .top-controls { visibility: hidden; }
     animation: poster-glint 1.1s .24s ease-in-out both;
   }
   body[data-scene="wish"] .has-poster .wish-quote-wrap {
-    animation: poster-words .68s .34s var(--ease-luxury) both;
+    animation: poster-words .46s .10s var(--ease-luxury) both;
   }
 }
 @keyframes poster-settle {
@@ -2865,4 +2856,69 @@ body[data-scene="technology"] .wish-card {visibility:hidden; transition:none}
 @media (max-width:460px) {
   #memory-book .memory-bar .memory-index {display:none}
   #memory-book .memory-bar .sound-btn {width:40px; height:40px}
+}
+
+/* Keep the card and the tree in separate lanes. The hit areas stay on the painting. */
+body[data-scene="wish"] .camera-rig { transition-duration: .58s; }
+body[data-scene="wish"] .wish-card { transition-duration: .32s, .5s; }
+body[data-scene="wish"] .leaf-node.is-lit[data-replay] { pointer-events: auto; cursor: pointer; }
+.leaf-node:not(.is-lit) { z-index: 1; }
+.leaf-node.is-next { z-index: 2; }
+.leaf-node:focus-visible { outline: 2px solid #fff1bf; outline-offset: 5px; border-radius: 50%; }
+@media (min-width: 961px) {
+  .wish-card.has-portrait { max-width: 56vw; }
+  body[data-scene="wish"] #gallery-hud {
+    transform: translate3d(calc(-50% + var(--tree-center, 25vw) - 50vw), 0, 0);
+    transition-delay: 0s;
+    transition-duration: .58s;
+    white-space: nowrap;
+  }
+  body[data-scene="wish"] .corner-mark { opacity: 0; transition-delay: 0s; }
+  body[data-scene="wish"] #sanctuary-stage .floating-masthead {
+    transform: translate3d(calc(-50% + var(--tree-center, 25vw) - 50vw), -8px, 0) scale(.84);
+    transition-duration: .58s;
+  }
+}
+@media (min-width: 961px) and (max-width: 1600px) {
+  body[data-scene="wish"] #gallery-hud { gap: 8px; padding-inline: 12px; }
+  body[data-scene="wish"] .constellation-dots { display: none; }
+  body[data-scene="wish"] #gallery-hud .hud-pill { padding-inline: 10px; font-size: 14px; }
+}
+@media (min-width: 961px) and (max-width: 1110px) {
+  body[data-scene="wish"] #gallery-hud { gap: 6px; padding-inline: 8px; }
+  body[data-scene="wish"] #gallery-hud .hud-pill { padding-inline: 7px; font-size: 13px; }
+  body[data-scene="wish"] #gallery-hud .hud-divider { display: none; }
+}
+.wish-next-btn.next-hr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff3d2;
+  background: linear-gradient(135deg, #2d533d, #123a2d);
+  border-color: #b9995a;
+  min-height: 36px;
+  white-space: nowrap;
+}
+.wish-next-btn.next-hr::before {
+  content: "";
+  width: 17px; height: 9px;
+  border-radius: 100% 0;
+  transform: rotate(-14deg);
+  background: linear-gradient(154deg, #f8e7a8 46%, #af8343 49%, #e0b667 54%);
+}
+@media (max-width: 960px) {
+  .wish-next-btn.next-hr { min-height: 44px; padding-inline: 17px; font-size: 16px; }
+  .wish-card .wish-footer:has(.next-hr) {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    justify-content: center;
+    padding: 5px 0 0;
+    background: linear-gradient(100deg, #f7ebd1, #eedebd);
+  }
+  .wish-footer:has(.next-hr) .wish-signoff { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-scene="wish"] #sanctuary-stage :is(.camera-rig, .wish-card, .floating-masthead, #gallery-hud) { transition: none; }
 }

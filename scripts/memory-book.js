@@ -1,3 +1,4 @@
+import { CARD_ART } from "./card-art.js?v=b4c025077a3e";
 import { AlbumMotion } from "./album-motion.js?v=f66647f91609";
 
 // Start the reading clock after the package opens. Only time on the visible
@@ -321,19 +322,28 @@ export class MemoryBook {
     this.enlarge.hidden = isNote;
     this.original.hidden = !isNote;
     if (!isNote) return;
-    const { text, portrait: [cx, cy, diameter], name, signature, word } = page;
-    // Use a fresh image so a slow load cannot show the previous face with
-    // the new coordinates while the next original is decoding.
+    const { text, name, signature, word } = page;
+    const art = CARD_ART.get(page.src);
     const portrait = document.createElement("img");
     portrait.alt = "";
     portrait.draggable = false;
-    // A small viewport inside the illustrated oval keeps the real face intact.
-    portrait.style.width = 94100 / diameter + "%";
-    portrait.style.left = (50 - 100 * cx / diameter) + "%";
-    portrait.style.top = (50 - 100 * cy / diameter) + "%";
     this.note.querySelector(".note-portrait").replaceChildren(portrait);
-    portrait.onerror = () => { portrait.hidden = true; };
-    portrait.src = page.src;
+    // The little WebP spans the same circle as the original poster, with 2px bleed.
+    const display = (src, [cx, cy, width]) => {
+      const diameter = page.portrait[2];
+      portrait.style.width = 100 * width / diameter + "%";
+      portrait.style.left = (50 - 100 * cx / diameter) + "%";
+      portrait.style.top = (50 - 100 * cy / diameter) + "%";
+      portrait.src = src;
+    };
+    const original = () => {
+      portrait.onerror = () => { portrait.hidden = true; };
+      display(page.src, [page.portrait[0], page.portrait[1], 941]);
+    };
+    if (art?.box) {
+      portrait.onerror = original;
+      display(art.src, art.box);
+    } else original();
     portrait.parentElement.dataset.initial = name[0];
     this.note.classList.toggle("detailed", text.length > 100);
     this.note.classList.toggle("brief", text.length < 70);
@@ -358,7 +368,7 @@ export class MemoryBook {
     this.index = next;
     const page = this.pages[this.index];
     this.image.alt = this.index ? page.name + " · " + page.word : "The Olive Tree of Memories · 二级市场团队封面";
-    this.image.src = page.src;
+    if (!this.index && this.image.getAttribute("src") !== page.src) this.image.src = page.src;
     this.portraits.hidden = this.index !== 0;
     this.book.classList.toggle("cover", !this.index);
     this.renderNote(page);
@@ -375,11 +385,12 @@ export class MemoryBook {
     // Only fetch this album after the leaf opens and warm just the next page.
     this.upcoming = new Image();
     this.upcoming.fetchPriority = "low";
-    this.upcoming.src = this.pages[(this.index + 1) % count].src;
+    const upcoming = this.pages[(this.index + 1) % count].src;
+    if (!window.navigator.connection?.saveData) this.upcoming.src = CARD_ART.get(upcoming)?.src || upcoming;
   }
 
   updateViewer() {
-    this.fullImage.src = this.image.src;
+    this.fullImage.src = this.pages[this.index].src;
     this.fullImage.alt = this.image.alt;
     this.viewer.querySelector(".memory-viewer-title").textContent = this.pages[this.index].name
       + (this.index ? "  ·  " + this.index + " / " + (this.pages.length - 1) : "");

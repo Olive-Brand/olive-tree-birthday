@@ -11,7 +11,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="styles/brand-cinema.css?v=04413a3755c6" />
-  <link rel="stylesheet" href="styles/main.css?v=97307ce6eb45" />
+  <link rel="stylesheet" href="styles/main.css?v=b04e29ef5a09" />
   <link rel="stylesheet" href="styles/memory-book.css?v=c9dc45d9c21e" />
   <link rel="stylesheet" href="styles/hr.css?v=2947bf861162" />
 </head>
@@ -34,9 +34,6 @@
 
   <!-- Interactive Warm Golden Cursor Lantern -->
   <div id="cursor-lantern" class="cursor-lantern" aria-hidden="true"></div>
-
-  <!-- 60 FPS Cinema-Grade Golden Firefly, Bokeh & Stardust Canvas (Wraps Over & Around the Tree) -->
-  <canvas id="stardust-canvas" aria-hidden="true"></canvas>
 
   <!-- Minimalist Top-Left Editorial Mark -->
   <div class="corner-mark" aria-hidden="true">
@@ -277,6 +274,9 @@
       </div>
     </div>
 
+    <!-- Above the tree but below the folio, so the pearl guide stays on its leaf. -->
+    <canvas id="stardust-canvas" aria-hidden="true"></canvas>
+
     <!-- Animated Golden Filament Thread -->
     <svg id="connector-svg" class="connector-svg" aria-hidden="true">
       <defs>
@@ -315,7 +315,7 @@
         <!-- Grand 16:10 Archival Department Group Photo Stage -->
         <div id="wish-photo-frame" class="dept-photo-mat">
           <div class="dept-photo-stage">
-            <img id="wish-photo-img" class="dept-photo-img" src="" alt="Department Group Photo" />
+            <img id="wish-photo-img" class="dept-photo-img" alt="Department Group Photo" />
             <button id="wish-art-expand" class="dept-photo-expand" type="button" aria-haspopup="dialog" aria-controls="wish-art-viewer" aria-label="查看大图" hidden>
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/>
@@ -710,6 +710,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="scripts/app.js?v=863e5c714a83"></script>
+  <script type="module" src="scripts/app.js?v=a8715d20d17a"></script>
 </body>
 </html>

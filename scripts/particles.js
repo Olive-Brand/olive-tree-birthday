@@ -267,6 +267,16 @@ export class StardustEngine {
     this.connectorSparks.length = 0;
   }
 
+  setCovered(covered) {
+    if (covered) {
+      if (this.rafId) cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+      this.ctx.clearRect?.(0, 0, this.w, this.h);
+      this.bursts.length = this.leafPowders.length = 0;
+      this.guidePos = null;
+    } else if (!this.rafId) this.start();
+  }
+
   start() {
     if (this.rafId) return;
     this.lastTime = performance.now();
@@ -319,118 +329,109 @@ export class StardustEngine {
     }
 
     // 2.5 Dedicated Per-Leaf Radiant Prismatic & Golden Powder (Stronger, unmistakable beacon around EVERY unlit leaf!)
-    if (this.unlitLeafProvider && !this.goldenMode) {
-      const leaves = this.unlitLeafProvider();
-      if (leaves && leaves.length > 0) {
-        this.leafPowderAccum += dt;
-        if (this.leafPowderAccum >= 0.026 && this.leafPowders.length < 340) {
-          this.leafPowderAccum = 0;
-          const batch = Math.min(8, leaves.length);
-          for (let k = 0; k < batch; k++) {
-            const lf = leaves[Math.floor(Math.random() * leaves.length)];
-            const spreadX = (lf.w || 30) * 0.48;
-            const spreadY = (lf.h || 30) * 0.48;
-            const rTone = Math.random();
-            const tone = rTone > 0.72 ? "star" : (rTone > 0.54 ? "cyan" : (rTone > 0.38 ? "rose" : "gold"));
-            this.leafPowders.push({
-              x: lf.x + (Math.random() - 0.5) * spreadX,
-              y: lf.y + (Math.random() - 0.5) * spreadY,
-              vx: (Math.random() - 0.5) * 24,
-              vy: -(16 + Math.random() * 24),
-              swayAmp: 7 + Math.random() * 12,
-              swayFreq: 1.2 + Math.random() * 1.5,
-              phase: Math.random() * Math.PI * 2,
-              size: tone === "star" ? (5.8 + Math.random() * 5.2) : (3.0 + Math.random() * 4.6),
-              life: 0,
-              maxLife: 1.45 + Math.random() * 1.25,
-              tone,
-            });
-          }
+    const leaves = this.goldenMode ? null : this.unlitLeafProvider?.();
+    if (leaves?.length) {
+      this.leafPowderAccum += dt;
+      if (this.leafPowderAccum >= 0.026 && this.leafPowders.length < 340) {
+        this.leafPowderAccum = 0;
+        const batch = Math.min(8, leaves.length);
+        for (let k = 0; k < batch; k++) {
+          const lf = leaves[Math.floor(Math.random() * leaves.length)];
+          const spreadX = (lf.w || 30) * 0.48;
+          const spreadY = (lf.h || 30) * 0.48;
+          const rTone = Math.random();
+          const tone = rTone > 0.72 ? "star" : (rTone > 0.54 ? "cyan" : (rTone > 0.38 ? "rose" : "gold"));
+          this.leafPowders.push({
+            x: lf.x + (Math.random() - 0.5) * spreadX,
+            y: lf.y + (Math.random() - 0.5) * spreadY,
+            vx: (Math.random() - 0.5) * 24,
+            vy: -(16 + Math.random() * 24),
+            swayAmp: 7 + Math.random() * 12,
+            swayFreq: 1.2 + Math.random() * 1.5,
+            phase: Math.random() * Math.PI * 2,
+            size: tone === "star" ? (5.8 + Math.random() * 5.2) : (3.0 + Math.random() * 4.6),
+            life: 0,
+            maxLife: 1.45 + Math.random() * 1.25,
+            tone,
+          });
         }
       }
-    }
 
-    // Option 4: Understated yet Clear Single-Leaf Pearl-Ivory Halo Ring + Silk-Tail Orbit (100% synced to Discover a Team order)
-    if (this.unlitLeafProvider && !this.goldenMode) {
-      const leaves = this.unlitLeafProvider();
-      if (leaves && leaves.length > 0) {
-        const target = leaves[0]; // Exact next leaf for Discover a Team
-        const targetR = Math.max(24, Math.min(46, Math.max(target.w || 34, target.h || 34) * 0.66));
-        if (!this.guidePos) {
-          this.guidePos = { x: target.x, y: target.y, r: targetR };
-        } else {
-          const k = 1 - Math.exp(-7.5 * dt);
-          this.guidePos.x += (target.x - this.guidePos.x) * k;
-          this.guidePos.y += (target.y - this.guidePos.y) * k;
-          this.guidePos.r += (targetR - this.guidePos.r) * k;
-        }
-
-        const gx = this.guidePos.x;
-        const gy = this.guidePos.y;
-        const gr = this.guidePos.r;
-        const breathe = 1 + 0.055 * Math.sin(t * 2.4);
-        const ringR = gr * breathe;
-
-        ctx.save();
-        ctx.globalCompositeOperation = "source-over";
-
-        // 1a. Soft pearl-white halo bloom behind the crisp ring for instant readability on bright leaves
-        ctx.beginPath();
-        ctx.arc(gx, gy, ringR, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(255, 253, 244, 0.22)";
-        ctx.lineWidth = 5.0;
-        ctx.stroke();
-
-        // 1b. Crisp, refined pearl-ivory halo ring (clearly distinct from golden particle dust)
-        ctx.beginPath();
-        ctx.arc(gx, gy, ringR, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(255, 254, 248, 0.86)";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        // 2. Dual staggered slow-expanding pearl ripples (gentle, unmistakable focus cue)
-        for (let rIdx = 0; rIdx < 2; rIdx++) {
-          const rip = (t / 2.6 + rIdx * 0.5) % 1;
-          const ripEase = 1 - Math.pow(1 - rip, 2);
-          const alpha = (rIdx === 0 ? 0.54 : 0.34) * (1 - rip);
-          ctx.beginPath();
-          ctx.arc(gx, gy, ringR * (1 + 0.68 * ripEase), 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(255, 252, 240, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = rIdx === 0 ? 1.3 : 1.0;
-          ctx.stroke();
-        }
-
-        // 3. Single luminous pearl silk-tail comet gliding smoothly along the halo ring
-        const headAng = t * 1.28;
-        const tailSteps = 12;
-        const tailSpan = 1.05;
-        for (let s = 0; s < tailSteps; s++) {
-          const frac = s / tailSteps;
-          const a1 = headAng - frac * tailSpan;
-          const a2 = headAng - ((s + 1) / tailSteps) * tailSpan;
-          ctx.beginPath();
-          ctx.arc(gx, gy, ringR, a2, a1);
-          ctx.strokeStyle = `rgba(255, 254, 250, ${(0.92 * Math.pow(1 - frac, 1.6)).toFixed(3)})`;
-          ctx.lineWidth = 2.4 * (1 - frac * 0.58);
-          ctx.lineCap = "round";
-          ctx.stroke();
-        }
-
-        const hx = gx + Math.cos(headAng) * ringR;
-        const hy = gy + Math.sin(headAng) * ringR;
-        ctx.beginPath();
-        ctx.arc(hx, hy, 6.2, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255, 254, 248, 0.34)";
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(hx, hy, 3.0, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255, 255, 252, 0.98)";
-        ctx.fill();
-
-        ctx.restore();
+      // Keep the guide on the first undiscovered leaf in the same frame.
+      const target = leaves[0]; // Exact next leaf for Discover a Team
+      const targetR = Math.max(24, Math.min(46, Math.max(target.w || 34, target.h || 34) * 0.66));
+      if (!this.guidePos) {
+        this.guidePos = { x: target.x, y: target.y, r: targetR };
       } else {
-        this.guidePos = null;
+        const k = 1 - Math.exp(-7.5 * dt);
+        this.guidePos.x += (target.x - this.guidePos.x) * k;
+        this.guidePos.y += (target.y - this.guidePos.y) * k;
+        this.guidePos.r += (targetR - this.guidePos.r) * k;
       }
+
+      const gx = this.guidePos.x;
+      const gy = this.guidePos.y;
+      const gr = this.guidePos.r;
+      const breathe = 1 + 0.055 * Math.sin(t * 2.4);
+      const ringR = gr * breathe;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+
+      // 1a. Soft pearl-white halo bloom behind the crisp ring for instant readability on bright leaves
+      ctx.beginPath();
+      ctx.arc(gx, gy, ringR, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255, 253, 244, 0.22)";
+      ctx.lineWidth = 5.0;
+      ctx.stroke();
+
+      // 1b. Crisp, refined pearl-ivory halo ring (clearly distinct from golden particle dust)
+      ctx.beginPath();
+      ctx.arc(gx, gy, ringR, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255, 254, 248, 0.86)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // 2. Dual staggered slow-expanding pearl ripples (gentle, unmistakable focus cue)
+      for (let rIdx = 0; rIdx < 2; rIdx++) {
+        const rip = (t / 2.6 + rIdx * 0.5) % 1;
+        const ripEase = 1 - Math.pow(1 - rip, 2);
+        const alpha = (rIdx === 0 ? 0.54 : 0.34) * (1 - rip);
+        ctx.beginPath();
+        ctx.arc(gx, gy, ringR * (1 + 0.68 * ripEase), 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255, 252, 240, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = rIdx === 0 ? 1.3 : 1.0;
+        ctx.stroke();
+      }
+
+      // 3. Single luminous pearl silk-tail comet gliding smoothly along the halo ring
+      const headAng = t * 1.28;
+      const tailSteps = 12;
+      const tailSpan = 1.05;
+      for (let s = 0; s < tailSteps; s++) {
+        const frac = s / tailSteps;
+        const a1 = headAng - frac * tailSpan;
+        const a2 = headAng - ((s + 1) / tailSteps) * tailSpan;
+        ctx.beginPath();
+        ctx.arc(gx, gy, ringR, a2, a1);
+        ctx.strokeStyle = `rgba(255, 254, 250, ${(0.92 * Math.pow(1 - frac, 1.6)).toFixed(3)})`;
+        ctx.lineWidth = 2.4 * (1 - frac * 0.58);
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+
+      const hx = gx + Math.cos(headAng) * ringR;
+      const hy = gy + Math.sin(headAng) * ringR;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 6.2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 254, 248, 0.34)";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(hx, hy, 3.0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 252, 0.98)";
+      ctx.fill();
+
+      ctx.restore();
     } else {
       this.guidePos = null;
     }

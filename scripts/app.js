@@ -1,8 +1,9 @@
+import { CARD_ART } from "./card-art.js?v=b4c025077a3e";
 import { mountHR } from "./hr.js?v=792cb1bb5231";
 import { mountBrandCinema } from "./brand-cinema.js?v=7998be615afa";
 import { OLIVE_WISHES } from "./wishes-data.js?v=4c4b51b1c1f2";
-import { StardustEngine } from "./particles.js";
-import { MemoryBook } from "./memory-book.js?v=080dd7d14515";
+import { StardustEngine } from "./particles.js?v=25510eb6ec80";
+import { MemoryBook } from "./memory-book.js?v=f1fe2b89dd72";
 import { mountWishFilm } from "./wish-film.js?v=e2077ffbfda6";
 import { OliveAudio } from "./audio.js?v=449d53f9cb40";
 
@@ -11,8 +12,45 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const IMG_W = 2720;
 const IMG_H = 1530;
 
+// Keep only a small working set. An intentional tap always wins over a prediction.
+const warmImages = new Map();
+const rendition = src => CARD_ART.get(src)?.src || src;
+function warmPhoto(wish) {
+  const connection = window.navigator.connection;
+  if (!wish || document.hidden || connection?.saveData || /2g/.test(connection?.effectiveType)) return;
+  const src = rendition(wish.photoUrl || wish.memoryBook?.cover || wish.hr?.src || wish.cinema?.pages[0].image);
+  if (!src || warmImages.has(src)) return;
+  if (warmImages.size >= 4) {
+    const [key, stale] = warmImages.entries().next().value;
+    warmImages.delete(key);
+    if (!stale.complete) stale.removeAttribute("src");
+  }
+  const image = new Image();
+  image.fetchPriority = "low";
+  image.decoding = "async";
+  warmImages.set(src, image);
+  image.src = src;
+  image.decode?.().catch(() => {
+    if (warmImages.get(src) === image && !image.naturalWidth) warmImages.delete(src);
+  });
+}
+
+function cardImage(original) {
+  const src = rendition(original);
+  let image = warmImages.get(src);
+  warmImages.delete(src);
+  if (!image || (image.complete && !image.naturalWidth)) image = new Image();
+  image.fetchPriority = "high";
+  image.decoding = "auto";
+  if (src !== original) {
+    image.addEventListener("error", () => { image.src = original; }, {once:true});
+  }
+  if (image.getAttribute("src") !== src) image.src = src;
+  return image;
+}
+
 /** A single photo can be read at full size without starting the secondary album. */
-function bindPhotoViewer(trigger, viewer, currentPhoto) {
+function bindPhotoViewer(trigger, viewer, currentPhoto, originalUrl) {
   const pane = viewer.querySelector(".memory-viewport");
   const zoom = viewer.querySelector(".memory-zoom");
   const title = viewer.querySelector(".memory-viewer-title");
@@ -27,6 +65,15 @@ function bindPhotoViewer(trigger, viewer, currentPhoto) {
     const source = currentPhoto();
     if (trigger.hidden || !source.classList.contains("is-ready")) return;
     const image = new Image();
+    // Paint the already decoded rendition while the original loads for zoom.
+    const full = originalUrl();
+    if (full && full !== source.getAttribute("src")) {
+      image.addEventListener("load", () => {
+        if (!pane.contains(image)) return;
+        image.addEventListener("error", () => { image.src = source.src; }, {once:true});
+        image.src = full;
+      }, {once:true});
+    }
     image.src = source.src;
     image.alt = source.alt;
     image.draggable = false;
@@ -46,8 +93,26 @@ function bindPhotoViewer(trigger, viewer, currentPhoto) {
   viewer.onclick = event => { if (event.target === pane) viewer.close(); };
 }
 
-/** Keep the current department's crest visible until its own artwork is ready. */
-function watchPhotos(frame, images, onChange) {
+/** Only this card may change its own preview and loading state. */
+function watchPhotos(frame, images, original, onChange) {
+  // A fresh, department-specific thumbnail is available even on a cold, slow link.
+  // Never retarget a visible image from a different card.
+  const tiny = CARD_ART.get(original)?.tiny;
+  let placeholder;
+  if (tiny && !(images[0].complete && images[0].naturalWidth)) {
+    placeholder = new Image();
+    placeholder.className = "dept-photo-img card-preview";
+    placeholder.alt = "";
+    placeholder.decoding = "sync";
+    placeholder.src = tiny;
+    images[0].before(placeholder);
+    frame.classList.add("has-preview");
+  }
+  function clearPreview() {
+    placeholder?.remove();
+    placeholder = null;
+    frame.classList.remove("has-preview");
+  }
   function refresh() {
     const ready = images.map(image => {
       const loaded = image.complete && image.naturalWidth > 0;
@@ -55,6 +120,7 @@ function watchPhotos(frame, images, onChange) {
       return loaded;
     });
     const visible = ready.some(Boolean);
+    if (visible) clearPreview();
     frame.classList.toggle("has-photo", visible);
     frame.setAttribute("aria-busy", String(!visible && images.some(image => !image.complete)));
     onChange?.(...ready);
@@ -70,13 +136,14 @@ function watchPhotos(frame, images, onChange) {
       image.removeEventListener("error", refresh);
     }
     frame.classList.remove("has-photo");
+    clearPreview();
     frame.removeAttribute("aria-busy");
   };
 }
 
 /** Keep the ordinary department card and caption stationary while two illustrations alternate. */
-function startPhotoPair(frame, first, alternate) {
-  const second = document.createElement("img");
+function startPhotoPair(frame, first, original, alternate) {
+  const second = cardImage(alternate.src);
   second.className = "dept-photo-img photo-alternate";
   second.alt = alternate.alt;
   second.draggable = false;
@@ -115,8 +182,7 @@ function startPhotoPair(frame, first, alternate) {
     buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
     schedule();
   }
-  second.src = alternate.src;
-  const unwatch = watchPhotos(frame, [first, second], (firstReady, secondReady) => {
+  const unwatch = watchPhotos(frame, [first, second], original, (firstReady, secondReady) => {
     controls.hidden = !(firstReady && secondReady);
     // If the alternate arrived first, let it finish its turn without a flash.
     select(controls.hidden ? Number(secondReady) : selected);
@@ -286,7 +352,7 @@ class OliveTreeSanctuary {
     this._updateProgress();
     this.stardust.setUnlitLeafProvider(() => this._getUnlitLeafCenters());
     this.stardust.start();
-    this._startParallaxLoop();
+    this.parallaxRaf = null;
     this._scheduleScene2Preload();
   }
 
@@ -295,11 +361,14 @@ class OliveTreeSanctuary {
    * downloads & decodes the 4K Scene 2 tree WebP layers in the background.
    */
   _scheduleScene2Preload() {
-    const startPreload = () => this._hydrateScene2Assets();
-    if (document.readyState === "complete") {
-      window.setTimeout(startPreload, 120);
-    } else {
-      window.addEventListener("load", () => window.setTimeout(startPreload, 120), { once: true });
+    // Start as soon as the seedling is available. External fonts and audio
+    // should not hold up the next scene on a slow connection.
+    const hero = document.querySelector("#seedling-layer img");
+    const prepare = () => window.setTimeout(() => this._hydrateScene2Assets(), 120);
+    if (hero.complete) prepare();
+    else {
+      hero.addEventListener("load", prepare, {once:true});
+      hero.addEventListener("error", prepare, {once:true});
     }
   }
 
@@ -403,6 +472,11 @@ class OliveTreeSanctuary {
       btn.appendChild(halo);
       btn.appendChild(glint);
 
+      for (const event of ["pointerenter", "focus"]) {
+        btn.addEventListener(event, () => {
+          if (!btn.disabled && this.activeWishId !== wish.id) warmPhoto(wish);
+        });
+      }
       // Hover reveals real 4K golden leaf shimmer via SVG mask (unlit leaves only)
       btn.addEventListener("mouseenter", () => {
         if (this.discovered.has(wish.id)) return;
@@ -427,6 +501,21 @@ class OliveTreeSanctuary {
     this.leafMaskGroup.appendChild(maskFrag);
     this.unlitLeafMaskGroup.appendChild(unlitMaskFrag);
     this.leavesLayer.appendChild(btnFrag);
+    // Resolve the extra touch padding geometrically. An enlarged hit box on a
+    // later sibling must never steal a tap on another leaf's visible center.
+    this.leavesLayer.addEventListener("click", event => {
+      if (event.target !== this.leavesLayer || this.leavesLayer.inert) return;
+      const bounds = this.leavesLayer.getBoundingClientRect();
+      let best, radius = 24;
+      for (const {id, leaf} of OLIVE_WISHES) {
+        const btn = this.leafButtons.get(id);
+        if (btn.disabled) continue;
+        const distance = Math.hypot(event.clientX - bounds.left - leaf.x * bounds.width / 100,
+                                    event.clientY - bounds.top - leaf.y * bounds.height / 100);
+        if (distance < radius) { best = btn; radius = distance; }
+      }
+      best?.click();
+    });
   }
 
   _buildConstellationHUD() {
@@ -449,6 +538,7 @@ class OliveTreeSanctuary {
         </div>
         <span class="drawer-dot"></span>
       `;
+      li.addEventListener("pointerenter", () => warmPhoto(wish));
       li.addEventListener("click", () => {
         this.closeDrawer();
         if (this.scene === "golden") this._animateFinaleMask(0, 650);
@@ -474,13 +564,16 @@ class OliveTreeSanctuary {
     this.wishNext.addEventListener("click", () => this.discoverNextWish());
     this.artExpand = document.getElementById("wish-art-expand");
     this.artViewer = document.getElementById("wish-art-viewer");
-    bindPhotoViewer(this.artExpand, this.artViewer, () => this.wishPhotoImg);
+    bindPhotoViewer(this.artExpand, this.artViewer, () => this.wishPhotoImg,
+      () => OLIVE_WISHES[this.activeWishId]?.photoUrl);
 
     this.drawerToggle.addEventListener("click", () => this.toggleDrawer());
     this.drawerClose.addEventListener("click", () => this.closeDrawer());
 
     // Global mouse tracking for 3D parallax & warm cursor lantern
     window.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch" || document.hidden || this.scene === "technology") return;
+      if (!this.parallaxRaf) this._startParallaxLoop();
       this.pointer.x = e.clientX;
       this.pointer.y = e.clientY;
       this.pointer.nx = (e.clientX / window.innerWidth - 0.5) * 2;
@@ -492,21 +585,30 @@ class OliveTreeSanctuary {
       }
     }, { passive: true });
 
-    // Tactile 3D tilt + moving champagne-gold foil specular on Wish Letter Card
+    // Coalesce mouse events; touch drags scroll the card without tilting it.
+    let tiltFrame = null, clientX, clientY;
     this.wishCardTilt.addEventListener("pointermove", (e) => {
-      if (this.wishCard.dataset.variant === "film") return;
-      const rect = this.wishCardTilt.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width;
-      const py = (e.clientY - rect.top) / rect.height;
-      const rotY = (px - 0.5) * 8;
-      const rotX = (0.5 - py) * 7;
-      this.wishCardTilt.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
-      this.wishCardTilt.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
-      this.wishCardTilt.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+      if (e.pointerType === "touch" || this.wishCard.dataset.variant === "film") return;
+      clientX = e.clientX;
+      clientY = e.clientY;
+      if (tiltFrame) return;
+      tiltFrame = requestAnimationFrame(() => {
+        tiltFrame = null;
+        if (this.scene !== "wish" || this.wishCard.dataset.variant === "film") return;
+        const rect = this.wishCardTilt.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const px = (clientX - rect.left) / rect.width;
+        const py = (clientY - rect.top) / rect.height;
+        const style = this.wishCardTilt.style;
+        style.transform = "rotateX(" + ((.5 - py)*7).toFixed(2) + "deg) rotateY(" + ((px-.5)*8).toFixed(2) + "deg)";
+        style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+        style.setProperty("--my", (py * 100).toFixed(1) + "%");
+      });
     }, { passive: true });
-
     this.wishCardTilt.addEventListener("pointerleave", () => {
-      this.wishCardTilt.style.transform = "rotateX(0deg) rotateY(0deg)";
+      if (tiltFrame) cancelAnimationFrame(tiltFrame);
+      tiltFrame = null;
+      this.wishCardTilt.style.transform = "";
     });
 
     // Click outside slide-out drawer closes only the drawer; never dismiss wish card on empty backdrop clicks
@@ -526,10 +628,15 @@ class OliveTreeSanctuary {
       }
     });
 
+    let resizeFrame;
     window.addEventListener("resize", () => {
-      if (this.scene === "wish" && this.activeWishId !== null) {
-        this._updateConnector(false);
-      }
+      if (resizeFrame || this.scene !== "wish") return;
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = null;
+        if (this.scene !== "wish" || this.memory.book.open) return;
+        this._frameTree();
+        this._animateConnectorTracking(650);
+      });
     }, { passive: true });
   }
 
@@ -555,9 +662,11 @@ class OliveTreeSanctuary {
 
       this.cursorLantern.style.transform = `translate3d(${(this.smooth.lx - 170).toFixed(1)}px, ${(this.smooth.ly - 170).toFixed(1)}px, 0)`;
 
-      requestAnimationFrame(tick);
+      const moving = Math.abs(this.pointer.nx - this.smooth.nx) + Math.abs(this.pointer.ny - this.smooth.ny) > .001
+        || Math.abs(this.pointer.x - this.smooth.lx) + Math.abs(this.pointer.y - this.smooth.ly) > .1;
+      this.parallaxRaf = moving ? requestAnimationFrame(tick) : null;
     };
-    requestAnimationFrame(tick);
+    this.parallaxRaf = requestAnimationFrame(tick);
   }
 
   _setScene(next) {
@@ -577,26 +686,31 @@ class OliveTreeSanctuary {
     }
     this.scene = next;
     this.audio.enterScene(next);
-    this.leavesLayer.inert = next !== "tree" && next !== "wish";
+    this.leavesLayer.inert = next !== "tree" && (next !== "wish" || this.memory.book.open);
     this.body.dataset.scene = next;
     this.wishCard.setAttribute("aria-hidden", String(next !== "wish" || this.memory.book.open));
     this.finalePanel.setAttribute("aria-hidden", String(next !== "golden"));
     this.stardust.setGoldenMode(next === "golden");
+    this.stardust.setCovered(next === "technology" || this.memory.book.open);
   }
 
   /**
    * Scene ① -> Scene ②: Ritual Sprout-to-Tree Botanical Growth Choreography
    */
   _getUnlitLeafCenters() {
-    if (this.scene !== "tree" && this.scene !== "wish") return null;
+    if ((this.scene !== "tree" && this.scene !== "wish") || this.memory.book.open) return null;
+    // All leaves share a translated and uniformly scaled stage. Read it just once.
+    const r = this.leavesLayer.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
     const pts = [];
-    this.leafButtons.forEach((btn, id) => {
-      if (this.discovered.has(id)) return;
-      const r = btn.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) {
-        pts.push({ id, x: r.left + r.width * 0.5, y: r.top + r.height * 0.5, w: r.width, h: r.height });
-      }
-    });
+    for (const {id, leaf} of OLIVE_WISHES) {
+      if (this.discovered.has(id)) continue;
+      const angle = leaf.rot * Math.PI / 180;
+      const c = Math.abs(Math.cos(angle)), k = Math.abs(Math.sin(angle));
+      const w = r.width * leaf.w / 100, h = r.height * leaf.h / 100;
+      pts.push({id, x:r.left+r.width*leaf.x/100, y:r.top+r.height*leaf.y/100,
+        w:w*c+h*k, h:w*k+h*c});
+    }
     return pts;
   }
 
@@ -607,12 +721,7 @@ class OliveTreeSanctuary {
 
     this._setScene("growing");
     this.audio.playGrowthSwell();
-    // Warm just the jacket as the tree grows. The full book loads on demand.
-    if (!navigator.connection?.saveData && !this.bookJacket) {
-      this.bookJacket = new Image();
-      this.bookJacket.fetchPriority = "low";
-      this.bookJacket.src = OLIVE_WISHES.find(wish => wish.cinema).cinema.pages[0].image;
-    }
+    this._warmNextPhoto();
 
     const cx = window.innerWidth * 0.5;
     const cy = window.innerHeight * 0.70;
@@ -754,28 +863,21 @@ class OliveTreeSanctuary {
     const paragraphs = wish.messageLayout === "paragraphs";
     this.wishMessage.classList.toggle("is-letter", paragraphs);
     this.wishCardTilt.scrollTop = 0;
-    if (wish.film) this.wishCardTilt.style.transform = "none";
+    this.wishCardTilt.style.transform = wish.film ? "none" : "";
     if (wish.memoryBook) {
       this.memory.open(wish, badge, nextLabel);
     } else {
       this.memory.close();
       if (wish.photoUrl) {
-        // Changing src on a painted <img> can keep the previous pixels visible.
-        // Only mount a fresh image or the one prepared for this exact URL.
-        const warm = this.upcomingPhoto;
-        const useWarm = warm?.getAttribute("src") === wish.photoUrl && !(warm.complete && !warm.naturalWidth);
-        const image = useWarm ? warm : new Image();
+        const image = cardImage(wish.photoUrl);
         image.id = "wish-photo-img";
         image.className = "dept-photo-img";
-        image.alt = wish.photoAlt || `${wish.department} Group Photo`;
-        image.fetchPriority = "high";
-        if (useWarm) this.upcomingPhoto = null;
-        else image.src = wish.photoUrl;
+        image.alt = wish.photoAlt || wish.department;
         this.wishPhotoImg.replaceWith(image);
         this.wishPhotoImg = image;
         this.stopPhotos = wish.alternatePhoto
-          ? startPhotoPair(this.wishPhotoFrame, image, wish.alternatePhoto)
-          : watchPhotos(this.wishPhotoFrame, [image]);
+          ? startPhotoPair(this.wishPhotoFrame, image, wish.photoUrl, wish.alternatePhoto)
+          : watchPhotos(this.wishPhotoFrame, [image], wish.photoUrl);
       } else {
         this.wishPhotoImg.removeAttribute("src");
         this.wishPhotoImg.alt = "";
@@ -802,30 +904,46 @@ class OliveTreeSanctuary {
         });
       }
       this.wishLeafIndex.textContent = badge;
-      this.wishNext.textContent = nextLabel;
-    }
-
-    // Dynamic cinematic camera focus (glide tree left to balance the larger Department Folio Card)
-    if (window.innerWidth > 960) {
-      const offsetY = (50 - wish.leaf.y) * 0.10;
-      const offsetX = -20.5 + (50 - wish.leaf.x) * 0.05;
-      this.cameraRig.style.setProperty("--cam-x", `${offsetX.toFixed(2)}%`);
-      this.cameraRig.style.setProperty("--cam-y", `${(2 + offsetY).toFixed(2)}%`);
-      this.cameraRig.style.setProperty("--cam-s", "0.98");
-    } else {
-      this.cameraRig.style.setProperty("--cam-x", "0%");
-      this.cameraRig.style.setProperty("--cam-y", "-6%");
-      this.cameraRig.style.setProperty("--cam-s", "0.94");
     }
 
     this._setScene("wish");
+    if (!wish.memoryBook) {
+      const upcoming = this._nextWish();
+      this.wishNext.classList.toggle("next-hr", !!upcoming?.hr);
+      this.wishNext.textContent = upcoming?.hr ? "Next · Olive HR →" : nextLabel;
+      this.wishNext.setAttribute("aria-label", upcoming ? "下一片叶子 · " + upcoming.department : "点亮金树");
+      this._frameTree();
+    }
     if (wish.film) {
       const releasePhoto = this.stopPhotos;
       const releaseFilm = mountWishFilm(this.wishPhotoFrame, this.wishMessage, wish.film);
       this.stopPhotos = () => { releaseFilm(); releasePhoto?.(); };
     }
-    this._animateConnectorTracking(920);
+    this._animateConnectorTracking(650);
     this._warmNextPhoto();
+  }
+
+  _frameTree() {
+    const w = window.innerWidth;
+    const style = this.cameraRig.style;
+    if (w <= 960) {
+      style.setProperty("--cam-x", "0%");
+      style.setProperty("--cam-y", "-6%");
+      style.setProperty("--cam-s", ".94");
+      return;
+    }
+    // offsetLeft ignores the entrance animation and card tilt. Fit the entire
+    // interactive canopy (19–82% of the painting) in the space left of the card.
+    const left = this.wishCard.offsetLeft;
+    const stage = this.leavesLayer.offsetWidth;
+    if (!left || !stage) return;
+    const pad = Math.min(34, left * .075);
+    const scale = Math.min(.98, (left - 2 * pad) / (.63 * stage));
+    const center = left / 2 - .005 * scale * stage;
+    style.setProperty("--cam-x", (center - w / 2).toFixed(1) + "px");
+    style.setProperty("--cam-y", "2%");
+    style.setProperty("--cam-s", scale.toFixed(4));
+    this.body.style.setProperty("--tree-center", center.toFixed(1) + "px");
   }
 
   closeWish() {
@@ -851,18 +969,12 @@ class OliveTreeSanctuary {
   }
 
   _warmNextPhoto() {
-    // One low-priority request, following the same order as Next Department.
-    const upcoming = this._nextWish();
-    const src = upcoming?.cinema?.pages[0].image || upcoming?.hr?.src || upcoming?.photoUrl;
-    if (!src || window.navigator.connection?.saveData) {
-      this.upcomingPhoto = null;
-      return;
-    }
-    if (this.upcomingPhoto?.getAttribute("src") === src) return;
-    this.upcomingPhoto = new Image();
-    this.upcomingPhoto.fetchPriority = "low";
-    this.upcomingPhoto.decoding = "async";
-    this.upcomingPhoto.src = src;
+    const next = OLIVE_WISHES.filter(wish => !this.discovered.has(wish.id));
+    warmPhoto(next[0]);
+    // Prepare one more small card, but don't compete with a video, book or iframe.
+    if ((this.scene === "growing" || this.scene === "wish") &&
+        !this.memory.book.open && !OLIVE_WISHES[this.activeWishId]?.film && next[1]?.photoUrl &&
+        window.navigator.connection?.effectiveType !== "3g") warmPhoto(next[1]);
   }
 
   discoverNextWish() {
@@ -945,11 +1057,18 @@ class OliveTreeSanctuary {
 
   _updateProgress() {
     const count = this.discovered.size;
+    const next = this._nextWish();
+    this.leafButtons.forEach((btn, id) => btn.classList.toggle("is-next", id === next?.id));
     this.progressText.textContent = `${count} / ${TOTAL_LEAVES}`;
   }
 
   _animateConnectorTracking(durationMs) {
     if (this.connectorRaf) cancelAnimationFrame(this.connectorRaf);
+    this.connectorRaf = null;
+    if (this.memory.book.open || window.innerWidth <= 960) {
+      this.stardust.clearConnectorCurve();
+      return;
+    }
     const start = performance.now();
     this._updateConnector(true);
 
