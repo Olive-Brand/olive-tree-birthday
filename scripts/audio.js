@@ -133,8 +133,8 @@ export class OliveAudio {
   _playNote(freq, startOffset = 0, duration = 1.6, gainPeak = 0.055, type = "sine") {
     const ctx = this._ensure();
     if (!ctx) return;
-    // Move the original D-major accents up a minor third to match the piano's F.
-    freq *= 2 ** (3 / 12);
+    // Transpose the D-major accents to G for the ragtime variation.
+    freq *= 2 ** (5 / 12);
     const now = ctx.currentTime + startOffset;
 
     const osc = ctx.createOscillator();
