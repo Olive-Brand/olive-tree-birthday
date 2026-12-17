@@ -1,4 +1,4 @@
-import { CARD_ART } from "./card-art.js?v=b4c025077a3e";
+import { CARD_ART } from "./card-art.js?v=b971ffeabc49";
 import { AlbumMotion } from "./album-motion.js?v=f66647f91609";
 
 // Start the reading clock after the package opens. Only time on the visible

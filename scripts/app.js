@@ -1,9 +1,9 @@
-import { CARD_ART } from "./card-art.js?v=b4c025077a3e";
+import { CARD_ART } from "./card-art.js?v=b971ffeabc49";
 import { mountHR } from "./hr.js?v=792cb1bb5231";
 import { mountBrandCinema } from "./brand-cinema.js?v=7998be615afa";
-import { OLIVE_WISHES } from "./wishes-data.js?v=4c4b51b1c1f2";
+import { OLIVE_WISHES } from "./wishes-data.js?v=2483c68168fe";
 import { StardustEngine } from "./particles.js?v=25510eb6ec80";
-import { MemoryBook } from "./memory-book.js?v=f1fe2b89dd72";
+import { MemoryBook } from "./memory-book.js?v=5b3ce109c62c";
 import { mountWishFilm } from "./wish-film.js?v=e2077ffbfda6";
 import { OliveAudio } from "./audio.js?v=449d53f9cb40";
 
@@ -18,7 +18,11 @@ const rendition = src => CARD_ART.get(src)?.src || src;
 function warmPhoto(wish) {
   const connection = window.navigator.connection;
   if (!wish || document.hidden || connection?.saveData || /2g/.test(connection?.effectiveType)) return;
-  const src = rendition(wish.photoUrl || wish.memoryBook?.cover || wish.hr?.src || wish.cinema?.pages[0].image);
+  warmImage(rendition(wish.photoUrl || wish.memoryBook?.cover || wish.hr?.src || wish.cinema?.pages[0].image));
+  if (wish.tribute) warmImage(wish.tribute.portrait);
+}
+
+function warmImage(src) {
   if (!src || warmImages.has(src)) return;
   if (warmImages.size >= 4) {
     const [key, stale] = warmImages.entries().next().value;
@@ -139,6 +143,24 @@ function watchPhotos(frame, images, original, onChange) {
     clearPreview();
     frame.removeAttribute("aria-busy");
   };
+}
+
+// The portrait is a fixed part of the printed dedication, separate from the zoomable group.
+function mountTribute(frame, tribute) {
+  const feature = document.createElement("figure");
+  feature.className = "ops-tribute";
+  const portrait = cardImage(tribute.portrait);
+  portrait.alt = tribute.alt;
+  portrait.addEventListener("error", () => portrait.remove(), { once: true });
+  const caption = document.createElement("figcaption");
+  const edition = document.createElement("small");
+  edition.textContent = tribute.edition;
+  const title = document.createElement("strong");
+  title.textContent = tribute.title;
+  caption.append(edition, title);
+  feature.append(portrait, caption);
+  frame.prepend(feature);
+  return () => feature.remove();
 }
 
 /** Keep the ordinary department card and caption stationary while two illustrations alternate. */
@@ -878,6 +900,11 @@ class OliveTreeSanctuary {
         this.stopPhotos = wish.alternatePhoto
           ? startPhotoPair(this.wishPhotoFrame, image, wish.photoUrl, wish.alternatePhoto)
           : watchPhotos(this.wishPhotoFrame, [image], wish.photoUrl);
+        if (wish.tribute) {
+          const stop = this.stopPhotos;
+          const removeTribute = mountTribute(this.wishPhotoFrame, wish.tribute);
+          this.stopPhotos = () => { stop(); removeTribute(); };
+        }
       } else {
         this.wishPhotoImg.removeAttribute("src");
         this.wishPhotoImg.alt = "";
@@ -898,7 +925,15 @@ class OliveTreeSanctuary {
           const phrases = paragraphs ? [line] : line.match(phrasePattern) || [line];
           for (const sentence of phrases) {
             const phrase = document.createElement("span");
-            phrase.textContent = sentence;
+            if (wish.tribute && sentence.includes("，")) {
+              // Optional line endings match the print layout when the paper is wide enough.
+              sentence.split("，").forEach((part, i) => {
+                if (i) phrase.append("，", document.createElement("br"));
+                phrase.append(part);
+              });
+            } else {
+              phrase.textContent = sentence;
+            }
             this.wishMessage.append(phrase);
           }
         });
