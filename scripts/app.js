@@ -1175,11 +1175,12 @@ class OliveTreeSanctuary {
       ctx.drawImage(imgGold, -280, 30, W * 0.92, H * 0.92);
 
       // Champagne gold editorial typography on right
-      const rx = W * 0.76;
+      // Keep even wider fallback fonts clear of the rightmost gold leaves.
+      const rx = W * 0.81;
       ctx.textAlign = "center";
       ctx.fillStyle = "#fff5d0";
       ctx.font = "italic 500 72px 'Cormorant Garamond', Georgia, serif";
-      ctx.fillText(this.finalePanel.querySelector(".finale-headline").textContent, rx, H * 0.42);
+      ctx.fillText(this.finalePanel.querySelector(".finale-headline").textContent, rx, H * 0.42, W * 0.28);
 
       ctx.fillStyle = "rgba(244, 224, 168, 0.9)";
       ctx.font = "italic 400 36px 'Cormorant Garamond', Georgia, serif";
