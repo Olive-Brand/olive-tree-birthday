@@ -28,21 +28,20 @@ export const OLIVE_WISHES = [
     department: "国际基金运营部",
     division: "Global Fund Operations · Olive",
     initials: "国运",
-    photoUrl: "assets/departments/dept-01-watercolor-fb3eba7d939f.webp",
+    photoUrl: "assets/departments/global-ops-2026-25c6fec7f818.jpg",
     photoLayout: "poster",
-    photoAlt: "海边水彩合影，戴着金色皇冠的彭总和七位国际基金运营部同事并肩站在沙滩上。",
+    photoAlt: "彭总，生日快乐！HAPPY BIRTHDAY TO YOU · OLIVE · 2026。酒红色贺卡上的海边八人合影，以及彭总肖像与运营团队来信。",
     tribute: {
-      portrait: "assets/departments/dept-01-portrait-1d88a22da100.webp",
-      alt: "佩戴珍珠项链的彭总，身旁是金色花枝。",
+      alt: "彭总的特刊肖像",
       title: "致敬 Olive 领航人",
-      edition: "2026 · 年度人物特刊",
+      edition: "2026 年 Olive 年度人物特刊",
     },
     photoZoom: true,
     cardVariant: "global-fund-ops",
     messageLayout: "paragraphs",
-    message: `彭总，生日快乐！
-感谢公司平台与您的指引，让我们深化了对 AI 认知与应用的理解，拓宽了视野，也实现了团队能力的跃升。
-愿继续追随您的步伐，共赴更有希望的未来，见证 Olive 成长为世界级的平台与公司。
+    message: `DEAR 彭总：
+感谢公司平台与您一直以来的指引，带我们打开视野、真正拥抱 AI，也让团队在实践中不断进化与成长。
+期待未来继续与您同行，共赴新程，一起见证 Olive 成为世界顶级的平台与公司。
 祝您岁岁常欢愉，万事皆顺意！
 —— 运营团队 敬贺`,
   },

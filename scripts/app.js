@@ -1,9 +1,9 @@
-import { CARD_ART } from "./card-art.js?v=b971ffeabc49";
+import { CARD_ART } from "./card-art.js?v=46336418ecb7";
 import { mountHR } from "./hr.js?v=792cb1bb5231";
 import { mountBrandCinema } from "./brand-cinema.js?v=7998be615afa";
-import { OLIVE_WISHES } from "./wishes-data.js?v=f53d70b3f90e";
+import { OLIVE_WISHES } from "./wishes-data.js?v=f25e40ef79dc";
 import { StardustEngine } from "./particles.js?v=25510eb6ec80";
-import { MemoryBook } from "./memory-book.js?v=5b3ce109c62c";
+import { MemoryBook } from "./memory-book.js?v=61274f1e30ef";
 import { mountWishFilm } from "./wish-film.js?v=e2077ffbfda6";
 import { OliveAudio } from "./audio.js?v=449d53f9cb40";
 
@@ -19,7 +19,6 @@ function warmPhoto(wish) {
   const connection = window.navigator.connection;
   if (!wish || document.hidden || connection?.saveData || /2g/.test(connection?.effectiveType)) return;
   warmImage(rendition(wish.photoUrl || wish.memoryBook?.cover || wish.hr?.src || wish.cinema?.pages[0].image));
-  if (wish.tribute) warmImage(wish.tribute.portrait);
 }
 
 function warmImage(src) {
@@ -145,21 +144,27 @@ function watchPhotos(frame, images, original, onChange) {
   };
 }
 
-// The portrait is a fixed part of the printed dedication, separate from the zoomable group.
-function mountTribute(frame, tribute) {
+// Two windows onto one print. The full-size viewer keeps both pages together.
+function mountTribute(header, wish) {
   const feature = document.createElement("figure");
   feature.className = "ops-tribute";
-  const portrait = cardImage(tribute.portrait);
-  portrait.alt = tribute.alt;
-  portrait.addEventListener("error", () => portrait.remove(), { once: true });
+  const inset = document.createElement("div");
+  inset.className = "ops-portrait";
+  const portrait = cardImage(wish.photoUrl);
+  portrait.alt = wish.tribute.alt;
+  portrait.addEventListener("error", () => {
+    if (portrait.getAttribute("src") === wish.photoUrl && !portrait.complete) return;
+    inset.hidden = true;
+  });
+  inset.append(portrait);
   const caption = document.createElement("figcaption");
-  const edition = document.createElement("small");
-  edition.textContent = tribute.edition;
   const title = document.createElement("strong");
-  title.textContent = tribute.title;
-  caption.append(edition, title);
-  feature.append(portrait, caption);
-  frame.prepend(feature);
+  title.textContent = wish.tribute.title;
+  const edition = document.createElement("small");
+  edition.textContent = wish.tribute.edition;
+  caption.append(title, edition);
+  feature.append(inset, caption);
+  header.append(feature);
   return () => feature.remove();
 }
 
@@ -902,7 +907,7 @@ class OliveTreeSanctuary {
           : watchPhotos(this.wishPhotoFrame, [image], wish.photoUrl);
         if (wish.tribute) {
           const stop = this.stopPhotos;
-          const removeTribute = mountTribute(this.wishPhotoFrame, wish.tribute);
+          const removeTribute = mountTribute(this.wishName.parentElement, wish);
           this.stopPhotos = () => { stop(); removeTribute(); };
         }
       } else {
@@ -912,7 +917,7 @@ class OliveTreeSanctuary {
       }
       this.wishAvatar.textContent = wish.initials;
       this.wishName.textContent = wish.department;
-      this.wishOffice.textContent = wish.division;
+      this.wishOffice.textContent = wish.tribute ? wish.department : wish.division;
       this.wishMessage.textContent = wish.message;
       if (wish.photoLayout === "poster") {
         // Keep the submitted line breaks and prefer wrapping at sentence boundaries.
