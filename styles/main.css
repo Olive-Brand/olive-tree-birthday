@@ -1204,7 +1204,8 @@ body[data-scene="golden"] .finale-panel {
 }
 
 .finale-headline {
-  font-size: clamp(34px, 3.3vw, 48px);
+  font-size: min(3.3vw, 44px);
+  white-space: nowrap;
   font-weight: 500;
   font-style: italic;
   line-height: 1.1;
@@ -1665,7 +1666,7 @@ body:has(.wish-drawer.is-open) .top-controls { visibility: hidden; }
   }
 
   .finale-headline {
-    font-size: clamp(30px, 8.2vw, 40px);
+    font-size: min(8.2vw, 36px);
   }
 
   .finale-subline {
@@ -1706,6 +1707,12 @@ body:has(.wish-drawer.is-open) .top-controls { visibility: hidden; }
     padding: 8px 14px;
     font-size: 14px;
   }
+}
+
+/* On short screens the two closing lines sit over the illuminated leaves. */
+@media (max-width: 960px) and (max-height: 480px) {
+  .finale-headline { filter: drop-shadow(0 1px 3px #06170d); }
+  .finale-subline { color: #fff1ca; text-shadow: 0 1px 3px #06170d; }
 }
 
 /* ---------- Portrait Mobile Fine-Tuning (iPhone / Android Phones <= 768px) ---------- */

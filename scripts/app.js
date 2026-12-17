@@ -1179,11 +1179,11 @@ class OliveTreeSanctuary {
       ctx.textAlign = "center";
       ctx.fillStyle = "#fff5d0";
       ctx.font = "italic 500 72px 'Cormorant Garamond', Georgia, serif";
-      ctx.fillText("You Make Us Grow.", rx, H * 0.42);
+      ctx.fillText(this.finalePanel.querySelector(".finale-headline").textContent, rx, H * 0.42);
 
       ctx.fillStyle = "rgba(244, 224, 168, 0.9)";
       ctx.font = "italic 400 36px 'Cormorant Garamond', Georgia, serif";
-      ctx.fillText("Today, we wish the same for you.", rx, H * 0.48);
+      ctx.fillText(this.finalePanel.querySelector(".finale-subline").textContent, rx, H * 0.48);
 
       ctx.strokeStyle = "rgba(233, 201, 123, 0.65)";
       ctx.lineWidth = 2;
