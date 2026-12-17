@@ -15,8 +15,18 @@ export const OLIVE_WISHES = [
     department: "国际基金运营部",
     division: "Global Fund Operations · Olive",
     initials: "国运",
-    photoUrl: null,
-    message: "感谢您始终以远见与笃定引领前行。愿新的一岁平安顺遂、步履生辉，所行皆坦途，所愿皆成真。",
+    photoUrl: "assets/departments/dept-01-global-fund-ops.jpg",
+    photoLayout: "poster",
+    photoOrientation: "portrait",
+    photoAlt: "国际基金运营部的海边生日贺卡。彭总戴着金色皇冠，与七位同事在海边合影，上方写着「彭总，生日快乐！」。",
+    photoZoom: true,
+    cardVariant: "global-fund-ops",
+    messageLayout: "paragraphs",
+    message: `彭总，生日快乐！
+感谢公司平台与您的指引，让我们深化了对 AI 认知与应用的理解，拓宽了视野，也实现了团队能力的跃升。
+愿继续追随您的步伐，共赴更有希望的未来，见证 Olive 成长为世界级的平台与公司。
+祝您岁岁常欢愉，万事皆顺意！
+—— 运营团队 敬贺`,
   },
   {
     id: 1,

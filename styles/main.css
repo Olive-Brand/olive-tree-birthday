@@ -2353,6 +2353,76 @@ body[data-scene="wish"] .has-photo .dept-photo-expand:not([hidden]) {
   [data-variant="olive-sg"] .wish-footer { padding-top: 3px; }
 }
 
+/* International fund operations: keep the 3:4 artwork and the signature in view. */
+[data-variant="global-fund-ops"] .dept-photo-expand svg { align-self: flex-start; }
+[data-variant="global-fund-ops"] .wish-division { white-space: normal; line-height: 1.25; text-wrap: balance; }
+[data-variant="global-fund-ops"] .quote-ornament { display: none; }
+[data-variant="global-fund-ops"] .wish-message.is-letter { text-wrap: wrap; letter-spacing: 0; }
+[data-variant="global-fund-ops"] .is-letter span + span { margin-top: .48em; }
+[data-variant="global-fund-ops"] .is-letter span:nth-last-child(2) { color: #31482f; font-weight: 600; }
+[data-variant="global-fund-ops"] .is-letter span:last-child { text-align: right; color: #765420; }
+@media (min-width: 961px) {
+  .wish-card[data-variant="global-fund-ops"] { width: min(64vw, 852px); }
+  .wish-card[data-variant="global-fund-ops"] .wish-card-inner {
+    grid-template-columns: 45% minmax(0, 1fr);
+    max-height: calc(100dvh - 168px);
+  }
+  .wish-card[data-variant="global-fund-ops"] .dept-photo-mat { width: min(100%, max(180px, 75dvh - 245px)); }
+  [data-variant="global-fund-ops"] .wish-message.is-letter { font-size: clamp(16px, 1.32vw, 18px); line-height: 1.63; }
+  [data-variant="global-fund-ops"] .wish-dept-title { font-size: clamp(22px, 2vw, 29px); }
+}
+@media (max-width: 960px) {
+  .wish-card[data-variant="global-fund-ops"] .wish-card-inner { max-height: calc(100dvh - 112px); padding: 14px; }
+  [data-variant="global-fund-ops"] .dept-photo-mat { width: min(100%, clamp(139px, 75dvh - 395px, 302px)); margin-bottom: 9px; }
+  [data-variant="global-fund-ops"] .dept-photo-expand svg { width: 22px; height: 22px; padding: 4px; }
+  [data-variant="global-fund-ops"] .dept-identity { margin-bottom: 8px; }
+  [data-variant="global-fund-ops"] .wish-quote-wrap { padding: 0 1px; margin-bottom: 10px; }
+  [data-variant="global-fund-ops"] .wish-message.is-letter { font-size: 16px; line-height: 1.48; }
+  [data-variant="global-fund-ops"] .is-letter span + span { margin-top: .36em; }
+}
+@media (max-width: 960px) and (max-height: 690px) {
+  .wish-card[data-variant="global-fund-ops"] .wish-card-inner { padding: 10px 12px; }
+  [data-variant="global-fund-ops"] .dept-photo-mat { width: clamp(107px, 75dvh - 340px, 175px); }
+  [data-variant="global-fund-ops"] .wish-message.is-letter { font-size: 15px; line-height: 1.4; }
+  [data-variant="global-fund-ops"] :is(.card-topbar, .dept-identity, .wish-quote-wrap) { margin-bottom: 5px; }
+  [data-variant="global-fund-ops"] .wish-footer { padding-top: 5px; }
+  [data-variant="global-fund-ops"] .dept-divider { display: none; }
+  [data-variant="global-fund-ops"] .wish-dept-title { font-size: 21px; }
+}
+@media (min-width: 560px) and (max-width: 960px) and (max-height: 570px) {
+  .wish-card[data-variant="global-fund-ops"] { width: min(92vw, 750px); }
+  .wish-card[data-variant="global-fund-ops"] .wish-card-inner {
+    display: grid;
+    grid-template-columns: min(36%, 75dvh - 146px) minmax(0, 1fr);
+    gap: 3px 14px;
+    max-height: calc(100dvh - 98px);
+  }
+  [data-variant="global-fund-ops"] :is(.card-topbar, .wish-footer) { grid-column: 1 / -1; margin: 0; }
+  [data-variant="global-fund-ops"] .dept-photo-mat { grid-row: 2 / 4; width: 100%; align-self: center; margin: 0; }
+  [data-variant="global-fund-ops"] .dept-identity { margin: 0; align-self: end; }
+  [data-variant="global-fund-ops"] .wish-quote-wrap { margin: 0; }
+  [data-variant="global-fund-ops"] .is-letter span + span { margin-top: .17em; }
+  [data-variant="global-fund-ops"] .card-sprig { display: none; }
+}
+@media (max-width: 370px), (min-width: 961px) and (max-width: 1050px) {
+  [data-variant="global-fund-ops"] .is-letter span:nth-child(3) { text-align: left; text-wrap: balance; }
+}
+@media (max-width: 559px) and (max-height: 625px) {
+  [data-variant="global-fund-ops"] .is-letter span + span { margin-top: .16em; }
+  [data-variant="global-fund-ops"] .dept-photo-mat { margin-bottom: 4px; padding: 3px; }
+  [data-variant="global-fund-ops"] .wish-message.is-letter { line-height: 1.32; }
+  [data-variant="global-fund-ops"] .wish-quote-wrap { padding: 0; }
+}
+@media (min-width: 560px) and (max-width: 960px) and (max-height: 365px) {
+  .wish-card[data-variant="global-fund-ops"] .wish-card-inner { gap: 2px 10px; padding-block: 9px; }
+  [data-variant="global-fund-ops"] .wish-dept-title { font-size: 18px; }
+  [data-variant="global-fund-ops"] .wish-message.is-letter { font-size: 14px; line-height: 1.25; }
+  [data-variant="global-fund-ops"] .is-letter span + span { margin-top: .1em; }
+  [data-variant="global-fund-ops"] .is-letter span:nth-last-child(2) { display: inline-block; }
+  [data-variant="global-fund-ops"] .is-letter span:last-child { float: right; }
+  [data-variant="global-fund-ops"] .wish-footer { padding-top: 2px; }
+}
+
 /* Keep the gold butterflies, the date and the sender's signature in view. */
 [data-variant="fund-ops"] .dept-photo-expand svg { margin-bottom: 11%; }
 [data-variant="fund-ops"] .quote-ornament { display: none; }
