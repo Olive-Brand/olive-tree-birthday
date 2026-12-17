@@ -402,10 +402,21 @@ December 25, 2026`,
     id: 19,
     leaf: { x: 77.7, y: 53.3, w: 4.2, h: 2.3, rot: 24 },
     department: "Olive SG",
-    division: "Singapore Regional Team · Olive",
+    division: "Olive Asset Management (Singapore)",
     initials: "SG",
-    photoUrl: null,
-    message: "来自 Olive SG 的阳光祝福：祝彭总生日快乐，愿新的一岁温暖明媚、精彩常伴！",
+    photoUrl: "assets/departments/dept-20-olive-sg.jpg",
+    photoLayout: "poster",
+    photoOrientation: "portrait",
+    photoAlt: "Olive SG 生日贺卡。一枝橄榄从米色纸面斜向右上方伸展，下方是新加坡滨海湾的天际线。",
+    photoZoom: true,
+    cardVariant: "olive-sg",
+    messageLayout: "paragraphs",
+    message: `彭总　生日快乐
+一棵橄榄树，从上海一路长到了新加坡。
+愿您岁岁常青，我们在狮城
+替您守护好这根新枝。
+来自 OAMS 的祝福
+Andy YIN · Yihao LIU · Yifu XU`,
   },
   {
     id: 20,
