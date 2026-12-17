@@ -1,6 +1,6 @@
 import { mountHR } from "./hr.js?v=792cb1bb5231";
 import { mountBrandCinema } from "./brand-cinema.js?v=7998be615afa";
-import { OLIVE_WISHES } from "./wishes-data.js?v=560d231ae060";
+import { OLIVE_WISHES } from "./wishes-data.js?v=6511a853fc31";
 import { StardustEngine } from "./particles.js";
 import { MemoryBook } from "./memory-book.js?v=080dd7d14515";
 import { mountWishFilm } from "./wish-film.js?v=e2077ffbfda6";

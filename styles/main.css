@@ -2169,6 +2169,67 @@ body[data-scene="wish"] .has-photo .dept-photo-expand:not([hidden]) {
   [data-variant="olive-ai"] .wish-quote-wrap { padding: 0 2px; }
 }
 
+/* Direct Sales — keep the full lantern scene, banner and cake in view. */
+[data-variant="direct-sales"] .dept-photo-stage { aspect-ratio: 3 / 2; }
+[data-variant="direct-sales"] .quote-ornament { display: none; }
+[data-variant="direct-sales"] .wish-quote-wrap { padding-inline: 0; }
+[data-variant="direct-sales"] .wish-message span { display: block; text-wrap: balance; }
+[data-variant="direct-sales"] .wish-message span + span { margin-top: .3em; }
+[data-variant="direct-sales"] .wish-message span:last-child { color: #81401e; font-weight: 600; }
+@media (min-width: 961px) {
+  .wish-card[data-variant="direct-sales"] { width: min(50vw, 604px); top: calc(50% + 8px); }
+  .wish-card[data-variant="direct-sales"] .wish-card-inner {
+    padding-block: 16px;
+    max-height: calc(100dvh - 158px);
+  }
+  [data-variant="direct-sales"] :is(.card-topbar, .dept-identity, .wish-quote-wrap) { margin-bottom: 9px; }
+  [data-variant="direct-sales"] .dept-photo-mat { width: min(100%, max(260px, 100dvh - 395px)); margin-bottom: 10px; }
+  [data-variant="direct-sales"] .wish-footer { padding-top: 8px; }
+  [data-variant="direct-sales"] .wish-message { font-size: clamp(16px, 1.5vw, 19px); line-height: 1.5; }
+}
+@media (max-width: 960px) {
+  .wish-card[data-variant="direct-sales"] .wish-card-inner {
+    padding: 16px 14px;
+    max-height: calc(100dvh - 112px);
+  }
+  [data-variant="direct-sales"] .dept-photo-expand svg { width: 22px; height: 22px; padding: 4px; }
+}
+/* On narrow cards each thought fits in two lines, breaking at its comma. */
+@media (max-width: 960px) and (min-height: 571px), (max-width: 759px) {
+  [data-variant="direct-sales"] .wish-message span { max-width: 15.6em; margin-inline: auto; text-wrap: wrap; }
+}
+@media (max-width: 960px) and (max-height: 670px) {
+  .wish-card[data-variant="direct-sales"] .wish-card-inner { padding-block: 12px; }
+  [data-variant="direct-sales"] .wish-message { line-height: 1.44; }
+  [data-variant="direct-sales"] .wish-footer { padding-top: 6px; }
+  [data-variant="direct-sales"] .wish-quote-wrap { margin-bottom: 8px; }
+}
+@media (min-width: 560px) and (max-width: 960px) and (max-height: 570px) {
+  .wish-card[data-variant="direct-sales"] { width: min(92vw, 740px); }
+  .wish-card[data-variant="direct-sales"] .wish-card-inner {
+    display: grid;
+    grid-template-columns: min(46%, 68dvh) 1fr;
+    gap: 5px 14px;
+    max-height: calc(100dvh - 98px);
+  }
+  [data-variant="direct-sales"] :is(.card-topbar, .wish-footer) { grid-column: 1 / -1; margin: 0; }
+  [data-variant="direct-sales"] .dept-photo-mat { grid-row: 2 / 4; align-self: center; width: 100%; margin: 0; }
+  [data-variant="direct-sales"] .dept-identity { align-self: end; margin: 0; }
+  [data-variant="direct-sales"] .wish-message { font-size: 15px; }
+  [data-variant="direct-sales"] :is(.dept-divider, .card-sprig) { display: none; }
+}
+@media (max-width: 559px) and (max-height: 580px) {
+  [data-variant="direct-sales"] :is(.card-topbar, .dept-photo-mat, .dept-identity, .wish-quote-wrap) { margin-bottom: 4px; }
+}
+@media (min-width: 560px) and (max-width: 960px) and (max-height: 355px) {
+  .wish-card[data-variant="direct-sales"] .wish-card-inner { grid-template-columns: 60dvh 1fr; gap: 2px 12px; padding-block: 9px; }
+  [data-variant="direct-sales"] .wish-dept-title { font-size: 20px; }
+  [data-variant="direct-sales"] .wish-message { line-height: 1.3; }
+  [data-variant="direct-sales"] .wish-message span + span { margin-top: .1em; }
+  [data-variant="direct-sales"] :is(.card-topbar, .dept-photo-mat, .dept-identity, .wish-quote-wrap) { margin: 0; }
+  [data-variant="direct-sales"] .wish-footer { padding-top: 2px; }
+}
+
 /* Keep the Shanghai skyline and the date in the full-width research print. */
 [data-variant="research"] .dept-photo-stage { aspect-ratio: 2046 / 1152; }
 [data-variant="research"] .wish-division { white-space: normal; line-height: 1.25; text-wrap: balance; }
