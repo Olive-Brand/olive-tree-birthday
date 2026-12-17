@@ -180,8 +180,17 @@ December 25, 2026`,
     division: "International Post-Investment Management · Olive",
     cardVariant: "international-post",
     initials: "投后",
-    photoUrl: null,
-    message: "如橄榄树般深耕厚植、岁岁常青。国际投后管理团队全体同事祝彭总生日快乐，愿新岁自在丰盈！",
+    photoUrl: "assets/departments/dept-04-international-post.webp",
+    photoAlt: "国际投后管理团队的生日贺卡，彭总在舞台灯光下手持话筒微笑",
+    photoLayout: "poster",
+    photoOrientation: "portrait",
+    photoZoom: true,
+    messageLayout: "paragraphs",
+    message: `彭总，生日快乐！
+从每年 LP 大会的台上，到一起工作的每一天，谢谢您始终信任我们，给团队机会，也在我们遇到难处时陪我们一起想办法。
+平时总是您给我们打气，今天换我们把掌声送给您。愿您新的一岁健康快乐，也有更多时间做自己喜欢的事。
+投后团队
+李菁　苏锦聪`,
   },
   {
     id: 4,

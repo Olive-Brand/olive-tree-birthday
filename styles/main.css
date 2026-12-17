@@ -2244,17 +2244,73 @@ body[data-scene="wish"] .has-photo .dept-photo-expand:not([hidden]) {
   [data-variant="fund-ops"] .is-letter span + span { margin-top: .44em; }
 }
 
-/* The wide group portrait stays intact, with the zoom icon in the snow. */
-.wish-card[data-variant="post-investment"] { width: min(54vw, 766px); }
-.wish-card[data-variant="post-investment"] .wish-card-inner {
-  max-height: calc(100dvh - 142px);
-  padding: 18px 24px 16px;
+/* International post-investment: leave the signatures clear of the zoom control. */
+[data-variant="international-post"] .dept-photo-stage { aspect-ratio: 848 / 784; }
+[data-variant="international-post"] .dept-photo-expand svg { align-self: flex-start; }
+[data-variant="international-post"] .quote-ornament { display: none; }
+[data-variant="international-post"] .wish-dept-title {
+  font-size: clamp(21px, 2vw, 29px);
+  letter-spacing: .075em;
+}
+[data-variant="international-post"] .is-letter span:nth-last-child(-n+2) {
+  text-align: right;
+  color: #75511d;
+}
+[data-variant="international-post"] .is-letter span:last-child { margin-top: .12em; }
+@media (min-width: 961px) {
+  .wish-card[data-variant="international-post"] { width: min(64vw, 880px); }
+  .wish-card[data-variant="international-post"] .wish-card-inner {
+    grid-template-columns: 47% minmax(0, 1fr);
+    max-height: calc(100dvh - 136px);
+  }
+  [data-variant="international-post"] .wish-message.is-letter { font-size: clamp(16px, 1.3vw, 18px); }
+}
+@media (max-width: 960px) {
+  .wish-card[data-variant="international-post"] .wish-card-inner { max-height: calc(100dvh - 112px); padding: 16px; }
+  [data-variant="international-post"] .dept-photo-mat { width: min(100%, clamp(202px, 80dvh - 420px, 336px)); margin-bottom: 10px; }
+  [data-variant="international-post"] .dept-identity { margin-bottom: 8px; }
+  [data-variant="international-post"] .wish-quote-wrap { padding: 0 2px; margin-bottom: 12px; }
+  [data-variant="international-post"] .wish-message.is-letter { font-size: 16px; line-height: 1.54; }
+  [data-variant="international-post"] .is-letter span + span { margin-top: .42em; }
 }
 [data-variant="international-post"] .wish-division { white-space: normal; line-height: 1.24; text-wrap: balance; }
 @media (max-width: 370px) {
   [data-variant="international-post"] .card-topbar-left { flex-direction: column; align-items: flex-start; gap: 5px; }
   [data-variant="international-post"] .topbar-sep { display: none; }
-  [data-variant="international-post"] .wish-message { text-wrap: balance; }
+}
+
+@media (max-width: 960px) and (max-height: 735px) {
+  .wish-card[data-variant="international-post"] .wish-card-inner { padding: 12px 13px; }
+  [data-variant="international-post"] .dept-photo-mat { margin-bottom: 6px; }
+  [data-variant="international-post"] .card-topbar { margin-bottom: 6px; }
+  [data-variant="international-post"] .dept-identity { margin-bottom: 6px; }
+  [data-variant="international-post"] .wish-quote-wrap { margin-bottom: 7px; }
+  [data-variant="international-post"] .wish-message.is-letter { line-height: 1.46; letter-spacing: 0; text-align: right; }
+  [data-variant="international-post"] .is-letter span:nth-child(-n+3) { text-align: justify; }
+  [data-variant="international-post"] .is-letter span:nth-last-child(-n+2) { display: inline-block; margin-top: .42em; }
+  [data-variant="international-post"] .is-letter span:last-child { margin-left: .65em; }
+  [data-variant="international-post"] .wish-footer { padding-top: 7px; }
+}
+@media (min-width: 560px) and (max-width: 960px) and (max-height: 570px) {
+  .wish-card[data-variant="international-post"] { width: min(92vw, 756px); }
+  .wish-card[data-variant="international-post"] .wish-card-inner {
+    display: grid;
+    grid-template-columns: min(33%, 50dvh) minmax(0, 1fr);
+    gap: 5px 14px;
+    max-height: calc(100dvh - 98px);
+  }
+  [data-variant="international-post"] :is(.card-topbar, .wish-footer) { grid-column: 1 / -1; margin: 0; }
+  [data-variant="international-post"] .dept-photo-mat { grid-row: 2 / 4; align-self: center; width: 100%; margin: 0; }
+  [data-variant="international-post"] :is(.dept-identity, .wish-quote-wrap) { margin: 0; }
+  [data-variant="international-post"] :is(.dept-divider, .card-sprig) { display: none; }
+  [data-variant="international-post"] .wish-message.is-letter { font-size: 15px; line-height: 1.4; }
+}
+
+/* The wide group portrait stays intact, with the zoom icon in the snow. */
+.wish-card[data-variant="post-investment"] { width: min(54vw, 766px); }
+.wish-card[data-variant="post-investment"] .wish-card-inner {
+  max-height: calc(100dvh - 142px);
+  padding: 18px 24px 16px;
 }
 [data-variant="post-investment"] .wish-division { white-space: normal; line-height: 1.24; }
 [data-variant="post-investment"] .card-topbar { margin-bottom: 10px; }
