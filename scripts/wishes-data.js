@@ -12,6 +12,19 @@ export const OLIVE_WISHES = [
   {
     id: 0,
     leaf: { x: 29.1, y: 22.5, w: 4.1, h: 2.3, rot: 26 },
+    department: "直销团队",
+    division: "Direct Sales · Olive",
+    initials: "直销",
+    photoUrl: "assets/departments/dept-06-direct-sales.webp",
+    photoLayout: "poster",
+    photoAlt: "会安的灯笼与花影下，直销团队八位同事身穿奥黛，围坐在生日蛋糕旁合影。",
+    photoZoom: true,
+    cardVariant: "direct-sales",
+    message: "彭总，平日里我们陪客户看世界，今天想陪您看风景。愿新的一岁，有奔赴山海的豪情，也有享受生活的自在。生日快乐！",
+  },
+  {
+    id: 1,
+    leaf: { x: 45.2, y: 18.1, w: 4.1, h: 2.4, rot: 16 },
     department: "国际基金运营部",
     division: "Global Fund Operations · Olive",
     initials: "国运",
@@ -34,8 +47,8 @@ export const OLIVE_WISHES = [
 —— 运营团队 敬贺`,
   },
   {
-    id: 1,
-    leaf: { x: 45.2, y: 18.1, w: 4.1, h: 2.4, rot: 16 },
+    id: 2,
+    leaf: { x: 49.8, y: 15.8, w: 2.6, h: 5.2, rot: -14 },
     department: "一级基金部",
     division: "Primary Markets · Olive",
     initials: "一级",
@@ -45,8 +58,8 @@ export const OLIVE_WISHES = [
     message: "十年同行，有幸一起看过最美的风景，也一起走过最好的时光。祝我们的彭女士生日快乐，愿往后的日子，继续闪闪发光，被爱包围，也拥有更多美好与远方！",
   },
   {
-    id: 2,
-    leaf: { x: 49.8, y: 15.8, w: 2.6, h: 5.2, rot: -14 },
+    id: 3,
+    leaf: { x: 57.7, y: 14.2, w: 2.6, h: 5.4, rot: 16 },
     department: "二级基金部",
     division: "Secondary Markets · Olive",
     initials: "二级",
@@ -189,8 +202,8 @@ Hedge Fund · FCN · DPM
 December 25, 2026`,
   },
   {
-    id: 3,
-    leaf: { x: 57.7, y: 14.2, w: 2.6, h: 5.4, rot: 16 },
+    id: 4,
+    leaf: { x: 25.0, y: 27.0, w: 2.5, h: 5.4, rot: -12 },
     department: "国际投后管理团队",
     division: "International Post-Investment Management · Olive",
     cardVariant: "international-post",
@@ -207,9 +220,11 @@ December 25, 2026`,
 投后团队
 李菁　苏锦聪`,
   },
+
+  // --- 06 ~ 10 ---
   {
-    id: 4,
-    leaf: { x: 25.0, y: 27.0, w: 2.5, h: 5.4, rot: -12 },
+    id: 5,
+    leaf: { x: 39.2, y: 27.7, w: 3.6, h: 7.4, rot: -34 },
     department: "品牌市场团队",
     division: "Brand & Marketing · Olive",
     initials: "品牌",
@@ -223,21 +238,6 @@ December 25, 2026`,
         { name: "祝福", image: "assets/departments/book-birthday-18f66df80de9.webp", at: 16.43, lines: ["彭总，生日快乐。", "愿新的一岁，", "有许多日子，", "让您在翻过这一页时，", "忍不住想再读一遍。"], gold: "Lola　Jerry\nOlive 品牌部" },
       ],
     },
-  },
-
-  // --- 06 ~ 10 ---
-  {
-    id: 5,
-    leaf: { x: 39.2, y: 27.7, w: 3.6, h: 7.4, rot: -34 },
-    department: "直销团队",
-    division: "Direct Sales · Olive",
-    initials: "直销",
-    photoUrl: "assets/departments/dept-06-direct-sales.webp",
-    photoLayout: "poster",
-    photoAlt: "会安的灯笼与花影下，直销团队八位同事身穿奥黛，围坐在生日蛋糕旁合影。",
-    photoZoom: true,
-    cardVariant: "direct-sales",
-    message: "彭总，平日里我们陪客户看世界，今天想陪您看风景。愿新的一岁，有奔赴山海的豪情，也有享受生活的自在。生日快乐！",
   },
   {
     id: 6,

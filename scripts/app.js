@@ -1,7 +1,7 @@
 import { CARD_ART } from "./card-art.js?v=b971ffeabc49";
 import { mountHR } from "./hr.js?v=792cb1bb5231";
 import { mountBrandCinema } from "./brand-cinema.js?v=7998be615afa";
-import { OLIVE_WISHES } from "./wishes-data.js?v=2483c68168fe";
+import { OLIVE_WISHES } from "./wishes-data.js?v=f53d70b3f90e";
 import { StardustEngine } from "./particles.js?v=25510eb6ec80";
 import { MemoryBook } from "./memory-book.js?v=5b3ce109c62c";
 import { mountWishFilm } from "./wish-film.js?v=e2077ffbfda6";
